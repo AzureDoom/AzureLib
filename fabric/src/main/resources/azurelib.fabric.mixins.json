@@ -14,7 +14,10 @@
     "LivingEntityMixin_AzHitboxDamage",
     "ProjectileUtilMixin_AzHitboxes",
     "ServerGamePacketListenerImplMixin_AzHitboxReach",
-    "PlayerMixin_AzHitboxInteract"
+    "PlayerMixin_AzHitboxInteract",
+    "EntityMixin_AzHitboxPlatforms",
+    "ServerGamePacketListenerImplMixin_AzHitboxPlatforms",
+    "PlayerMixin_AzHitboxPlatforms"
   ],
   "client": [
     "BlockEntityMixin_AzBlockEntityAnimatorCache",

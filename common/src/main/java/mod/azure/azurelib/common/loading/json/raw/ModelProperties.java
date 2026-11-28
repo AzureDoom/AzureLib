@@ -33,8 +33,56 @@ public record ModelProperties(
     double textureWidth,
     @Nullable Double visibleBoundsHeight,
     double[] visibleBoundsOffset,
-    @Nullable Double visibleBoundsWidth
+    @Nullable Double visibleBoundsWidth,
+    @Nullable Boolean clipUvs
 ) {
+
+    public static final String CLIP_UVS_KEY = "azurelib:clip_uvs";
+
+    public ModelProperties(
+        @Nullable Boolean animationArmsDown,
+        @Nullable Boolean animationArmsOutFront,
+        @Nullable Boolean animationDontShowArmor,
+        @Nullable Boolean animationInvertedCrouch,
+        @Nullable Boolean animationNoHeadBob,
+        @Nullable Boolean animationSingleArmAnimation,
+        @Nullable Boolean animationSingleLegAnimation,
+        @Nullable Boolean animationStationaryLegs,
+        @Nullable Boolean animationStatueOfLibertyArms,
+        @Nullable Boolean animationUpsideDown,
+        @Nullable String identifier,
+        @Nullable Boolean preserveModelPose,
+        double textureHeight,
+        double textureWidth,
+        @Nullable Double visibleBoundsHeight,
+        double[] visibleBoundsOffset,
+        @Nullable Double visibleBoundsWidth
+    ) {
+        this(
+            animationArmsDown,
+            animationArmsOutFront,
+            animationDontShowArmor,
+            animationInvertedCrouch,
+            animationNoHeadBob,
+            animationSingleArmAnimation,
+            animationSingleLegAnimation,
+            animationStationaryLegs,
+            animationStatueOfLibertyArms,
+            animationUpsideDown,
+            identifier,
+            preserveModelPose,
+            textureHeight,
+            textureWidth,
+            visibleBoundsHeight,
+            visibleBoundsOffset,
+            visibleBoundsWidth,
+            null
+        );
+    }
+
+    public boolean shouldClipUvs() {
+        return clipUvs == Boolean.TRUE;
+    }
 
     public static JsonDeserializer<ModelProperties> deserializer() throws JsonParseException {
         return (json, type, context) -> {
@@ -58,6 +106,7 @@ public record ModelProperties(
                 GsonHelper.getAsJsonArray(obj, "visible_bounds_offset", null)
             );
             Double visibleBoundsWidth = JsonUtil.getOptionalDouble(obj, "visible_bounds_width");
+            Boolean clipUvs = JsonUtil.getOptionalBoolean(obj, CLIP_UVS_KEY);
 
             return new ModelProperties(
                 animationArmsDown,
@@ -76,7 +125,8 @@ public record ModelProperties(
                 textureWidth,
                 visibleBoundsHeight,
                 visibleBoundsOffset,
-                visibleBoundsWidth
+                visibleBoundsWidth,
+                clipUvs
             );
         };
     }

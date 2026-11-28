@@ -150,7 +150,8 @@ public final class AzBuiltinBakedModelFactory extends AzBakedModelFactory {
             cube,
             (float) properties.textureWidth(),
             (float) properties.textureHeight(),
-            mirror
+            mirror,
+            properties.shouldClipUvs()
         );
 
         return new GeoCube(quads, pivot, rotation, size, inflate, mirror);

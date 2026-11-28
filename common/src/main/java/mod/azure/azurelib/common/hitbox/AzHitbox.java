@@ -17,14 +17,49 @@ public record AzHitbox(
     boolean anchorAtPivot,
     float damageMultiplier,
     Set<String> tags,
-    AzHitboxRole role
+    AzHitboxRole role,
+    AzHitboxCollider collider
 ) {
 
     public AzHitbox {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(bone, "bone");
         Objects.requireNonNull(role, "role");
+        Objects.requireNonNull(collider, "collider");
         tags = Set.copyOf(tags);
+    }
+
+    public AzHitbox(
+        String name,
+        String bone,
+        float sizeX,
+        float sizeY,
+        float sizeZ,
+        float offsetX,
+        float offsetY,
+        float offsetZ,
+        float inflate,
+        boolean anchorAtPivot,
+        float damageMultiplier,
+        Set<String> tags,
+        AzHitboxRole role
+    ) {
+        this(
+            name,
+            bone,
+            sizeX,
+            sizeY,
+            sizeZ,
+            offsetX,
+            offsetY,
+            offsetZ,
+            inflate,
+            anchorAtPivot,
+            damageMultiplier,
+            tags,
+            role,
+            AzHitboxCollider.NONE
+        );
     }
 
     public static boolean isPickable(AzHitbox hitbox) {
@@ -51,6 +86,10 @@ public record AzHitbox(
         return tags.contains(tag);
     }
 
+    public boolean hasCollider() {
+        return collider.collides();
+    }
+
     public static final class Builder {
 
         private final String name;
@@ -70,6 +109,8 @@ public record AzHitbox(
         private final Set<String> tags = new LinkedHashSet<>();
 
         private AzHitboxRole role = AzHitboxRole.COMBAT;
+
+        private AzHitboxCollider collider = AzHitboxCollider.NONE;
 
         private Builder(String name, String bone) {
             this.name = name;
@@ -131,6 +172,19 @@ public record AzHitbox(
             return role(AzHitboxRole.ANCHOR);
         }
 
+        public Builder collider(AzHitboxCollider collider) {
+            this.collider = collider;
+            return this;
+        }
+
+        public Builder solid() {
+            return collider(AzHitboxCollider.SOLID);
+        }
+
+        public Builder platform() {
+            return collider(AzHitboxCollider.PLATFORM);
+        }
+
         public AzHitbox build() {
             return new AzHitbox(
                 name,
@@ -145,7 +199,8 @@ public record AzHitbox(
                 anchorAtPivot,
                 damageMultiplier,
                 tags,
-                role
+                role,
+                collider
             );
         }
     }

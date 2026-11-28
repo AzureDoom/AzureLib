@@ -127,6 +127,15 @@ public abstract class AzBakedModelFactory {
 
     private static final Matrix4fc IDENTITY = new Matrix4f();
 
+    private static final Direction[] QUAD_DIRECTIONS = {
+        Direction.WEST,
+        Direction.EAST,
+        Direction.NORTH,
+        Direction.SOUTH,
+        Direction.UP,
+        Direction.DOWN
+    };
+
     /**
      * Construct a {@link GeoSkinnedMesh} from an {@code azurelib:skinned_meshes} entry. The mesh is unbound; it gets
      * its bind pose from {@link #bindSkinnedMeshes}. Influences are clamped to {@link GeoSkinnedMesh#MAX_INFLUENCES}
@@ -255,26 +264,24 @@ public abstract class AzBakedModelFactory {
         float textureHeight,
         boolean mirror
     ) {
+        return buildQuads(uvUnion, vertices, cube, textureWidth, textureHeight, mirror, false);
+    }
+
+    public GeoQuad[] buildQuads(
+        UVUnion uvUnion,
+        VertexSet vertices,
+        Cube cube,
+        float textureWidth,
+        float textureHeight,
+        boolean mirror,
+        boolean clipUvs
+    ) {
         GeoQuad[] quads = new GeoQuad[6];
 
-        quads[0] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.WEST)
-        );
-        quads[1] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.EAST)
-        );
-        quads[2] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.NORTH)
-        );
-        quads[3] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.SOUTH)
-        );
-        quads[4] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.UP)
-        );
-        quads[5] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.DOWN)
-        );
+        for (int i = 0; i < QUAD_DIRECTIONS.length; i++) {
+            GeoQuad quad = buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, QUAD_DIRECTIONS[i]);
+            quads[i] = dropIfDegenerate(clipUvs ? GeoQuad.clipToTexture(quad) : quad);
+        }
 
         return quads;
     }
