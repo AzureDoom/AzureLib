@@ -235,16 +235,18 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
             AzGlowCoverage.register(this.glowLayer, mask);
         }
 
-        if (animated)
-            ((AnimatableTexture) originalTexture).animationContents.animatedTexture.setGlowMaskTexture(
-                this,
-                baseImage,
-                mask
-            );
-
         return () -> {
-            if (!animated)
-                uploadSimple(getId(), mask, blur, clamp);
+            if (animated) {
+                ((AnimatableTexture) originalTexture).animationContents.animatedTexture.setGlowMaskTexture(
+                    this,
+                    baseImage,
+                    mask
+                );
+                baseImage.close();
+                return;
+            }
+
+            uploadSimple(getId(), mask, blur, clamp);
 
             if (originalTexture instanceof DynamicTexture dynamicTexture) {
                 dynamicTexture.upload();
@@ -252,6 +254,10 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
                 uploadSimple(originalTexture.getId(), baseImage, blur, clamp);
             }
         };
+    }
+
+    public static RenderType getRenderTypeForTexture(ResourceLocation texture, boolean outline) {
+        return GLOWING_RENDER_TYPE.apply(texture, outline);
     }
 
     /**
