@@ -102,14 +102,11 @@ public class AnimatableTexture extends SimpleTexture {
     }
 
     private static boolean hasAnimationMetadata(ResourceLocation texture) {
-        ResourceLocation mcmeta = new ResourceLocation(
-            texture.getResourceDomain(),
-            texture.getResourcePath() + ".mcmeta"
-        );
-
         try {
-            Minecraft.getMinecraft().getResourceManager().getResource(mcmeta).getInputStream().close();
-            return true;
+            IResource resource = Minecraft.getMinecraft().getResourceManager().getResource(texture);
+            try (InputStream stream = resource.getInputStream()) {
+                return resource.hasMetadata() && resource.getMetadata("animation") != null;
+            }
         } catch (Exception e) {
             return false;
         }
@@ -138,6 +135,10 @@ public class AnimatableTexture extends SimpleTexture {
                     clamp = textureMeta.getTextureClamp();
                 }
             }
+        }
+
+        if (image == null) {
+            throw new IOException("Invalid texture image: " + this.textureLocation);
         }
 
         AnimationContents previous = this.animationContents;
@@ -186,6 +187,12 @@ public class AnimatableTexture extends SimpleTexture {
     void setGlowMaskTexture(AutoGlowingTexture texture, BufferedImage baseImage, BufferedImage glowMask) {
         if (this.animationContents != null)
             this.animationContents.animatedTexture.setGlowMaskTexture(texture, baseImage, glowMask);
+    }
+
+    void setEmissiveMapTexture(EmissiveMapTexture texture, BufferedImage image) {
+        if (this.animationContents != null) {
+            this.animationContents.animatedTexture.setEmissiveMapTexture(texture, image);
+        }
     }
 
     void forceFrameUpload() {
@@ -290,18 +297,18 @@ public class AnimatableTexture extends SimpleTexture {
 
         private Texture generateAnimatedTexture(BufferedImage image, AnimationMetadataSection animMeta) {
             if (
-                this.frameWidth <= 0 || this.frameHeight <= 0 || !AzureLibUtil.isMultipleOf(
-                    image.getWidth(),
-                    this.frameWidth
-                ) || !AzureLibUtil.isMultipleOf(image.getHeight(), this.frameHeight)
+                    this.frameWidth <= 0 || this.frameHeight <= 0 || !AzureLibUtil.isMultipleOf(
+                            image.getWidth(),
+                            this.frameWidth
+                    ) || !AzureLibUtil.isMultipleOf(image.getHeight(), this.frameHeight)
             ) {
                 AzureLib.LOGGER.error(
-                    "Image {} size {},{} is not multiple of frame size {},{}",
-                    AnimatableTexture.this.textureLocation,
-                    image.getWidth(),
-                    image.getHeight(),
-                    this.frameWidth,
-                    this.frameHeight
+                        "Image {} size {},{} is not multiple of frame size {},{}",
+                        AnimatableTexture.this.textureLocation,
+                        image.getWidth(),
+                        image.getHeight(),
+                        this.frameWidth,
+                        this.frameHeight
                 );
                 return null;
             }
@@ -326,18 +333,18 @@ public class AnimatableTexture extends SimpleTexture {
                 for (Frame frame : frames) {
                     if (frame.time <= 0) {
                         AzureLib.LOGGER.warn(
-                            "Invalid frame duration on sprite {} frame {}: {}",
-                            AnimatableTexture.this.textureLocation,
-                            index,
-                            frame.time
+                                "Invalid frame duration on sprite {} frame {}: {}",
+                                AnimatableTexture.this.textureLocation,
+                                index,
+                                frame.time
                         );
                         unusedFrames.add(frame.index);
                     } else if (frame.index < 0 || frame.index >= frameCount) {
                         AzureLib.LOGGER.warn(
-                            "Invalid frame index on sprite {} frame {}: {}",
-                            AnimatableTexture.this.textureLocation,
-                            index,
-                            frame.index
+                                "Invalid frame index on sprite {} frame {}: {}",
+                                AnimatableTexture.this.textureLocation,
+                                index,
+                                frame.index
                         );
                         unusedFrames.add(frame.index);
                     }
@@ -347,16 +354,18 @@ public class AnimatableTexture extends SimpleTexture {
 
                 if (!unusedFrames.isEmpty())
                     AzureLib.LOGGER.warn(
-                        "Unused frames in sprite {}: {}",
-                        AnimatableTexture.this.textureLocation,
-                        Arrays.toString(unusedFrames.toArray())
+                            "Unused frames in sprite {}: {}",
+                            AnimatableTexture.this.textureLocation,
+                            Arrays.toString(unusedFrames.toArray())
                     );
             }
 
-            return frames.size() <= 1
-                ? null
-                : new Texture(image, frames.toArray(new Frame[0]), columns, false); // 1.7.10 animation metadata has no
-                                                                                    // "interpolate" flag
+            frames.removeIf(frame -> frame.time <= 0 || frame.index < 0 || frame.index >= frameCount);
+
+            return frames.isEmpty()
+                    ? null
+                    : new Texture(image, frames.toArray(new Frame[0]), columns, false); // 1.7.10 animation metadata has no
+            // "interpolate" flag
         }
 
         public class Texture {
@@ -376,6 +385,21 @@ public class AnimatableTexture extends SimpleTexture {
             protected BufferedImage glowmaskImage = null;
 
             protected BufferedImage glowmaskInterpolatedFrame = null;
+
+            private final Map<ResourceLocation, EmissiveFrame> emissiveFrames = new HashMap<>();
+
+            private final class EmissiveFrame {
+                final EmissiveMapTexture texture;
+                final BufferedImage image;
+                final int[] pixels;
+                int allocatedId = -1;
+
+                EmissiveFrame(EmissiveMapTexture texture, BufferedImage image) {
+                    this.texture = texture;
+                    this.image = image;
+                    this.pixels = argbPixels(image);
+                }
+            }
 
             private int currentFrame;
 
@@ -420,9 +444,9 @@ public class AnimatableTexture extends SimpleTexture {
             }
 
             public void setGlowMaskTexture(
-                AutoGlowingTexture texture,
-                BufferedImage baseImage,
-                BufferedImage glowMask
+                    AutoGlowingTexture texture,
+                    BufferedImage baseImage,
+                    BufferedImage glowMask
             ) {
                 this.glowMaskTextureId = texture.getGlTextureId();
                 this.glowmaskImage = glowMask;
@@ -432,6 +456,35 @@ public class AnimatableTexture extends SimpleTexture {
                 this.glowmaskPixels = null;
                 this.allocatedBaseId = -1;
                 this.allocatedGlowmaskId = -1;
+            }
+
+            void setEmissiveMapTexture(EmissiveMapTexture texture, BufferedImage image) {
+                if (image.getWidth() != this.baseImage.getWidth()
+                        || image.getHeight() != this.baseImage.getHeight()) {
+                    return;
+                }
+                ResourceLocation location = texture.generatedLocation();
+                EmissiveFrame existing = this.emissiveFrames.get(location);
+                if (existing != null && existing.texture == texture && existing.image == image) {
+                    return;
+                }
+                EmissiveFrame frame = new EmissiveFrame(texture, image);
+                this.emissiveFrames.put(location, frame);
+                texture.registerAnimatedCoverage(image, AnimationContents.this.frameWidth,
+                        AnimationContents.this.frameHeight);
+                uploadEmissive(frame, this.currentFrame);
+            }
+
+            private void uploadEmissive(EmissiveFrame frame, int frameIndex) {
+                int id = frame.texture.getGlTextureId();
+                int width = AnimationContents.this.frameWidth;
+                int height = AnimationContents.this.frameHeight;
+                if (frame.allocatedId != id) {
+                    TextureUtil.allocateTexture(id, width, height);
+                    frame.allocatedId = id;
+                }
+                copyFrame(frame.pixels, frame.image.getWidth(), frameIndex, this.frameBuffer);
+                TextureUtil.uploadTexture(id, this.frameBuffer, width, height);
             }
 
             private int[] basePixels() {
@@ -487,6 +540,9 @@ public class AnimatableTexture extends SimpleTexture {
             void invalidateAllocations() {
                 this.allocatedBaseId = -1;
                 this.allocatedGlowmaskId = -1;
+                for (EmissiveFrame frame : this.emissiveFrames.values()) {
+                    frame.allocatedId = -1;
+                }
             }
 
             void uploadFrame(int frameIndex) {
@@ -497,46 +553,30 @@ public class AnimatableTexture extends SimpleTexture {
                     copyFrame(glowmaskPixels(), this.glowmaskImage.getWidth(), frameIndex, this.frameBuffer);
                     upload(this.glowMaskTextureId, this.frameBuffer, true);
                 }
+                java.util.Iterator<EmissiveFrame> iterator = this.emissiveFrames.values().iterator();
+                while (iterator.hasNext()) {
+                    EmissiveFrame frame = iterator.next();
+                    if (!frame.texture.isCurrentImage(frame.image)) {
+                        iterator.remove();
+                    } else {
+                        uploadEmissive(frame, frameIndex);
+                    }
+                }
             }
 
             public void setCurrentFrame(int ticks) {
-                ticks %= this.totalFrameTime;
-
-                if (ticks == this.currentSubframe)
-                    return;
-
-                int lastSubframe = this.currentSubframe;
+                int elapsed = Math.floorMod(ticks, this.totalFrameTime);
                 int lastFrame = this.currentFrame;
-                int time = 0;
-
                 for (Frame frame : this.frames) {
-                    time += frame.time;
-
-                    if (ticks < time) {
+                    if (elapsed < frame.time) {
                         this.currentFrame = frame.index;
-                        this.currentSubframe = ticks % frame.time;
+                        this.currentSubframe = elapsed;
                         break;
                     }
+                    elapsed -= frame.time;
                 }
-
-                if (this.currentFrame != lastFrame && this.currentSubframe == 0) {
+                if (this.currentFrame != lastFrame) {
                     uploadFrame(this.currentFrame);
-                } else if (this.currentSubframe != lastSubframe && this.interpolating) {
-                    generateInterpolatedFrame(
-                        AnimatableTexture.this.getGlTextureId(),
-                        basePixels(),
-                        this.baseImage.getWidth(),
-                        false
-                    );
-
-                    if (this.glowmaskImage != null && this.glowMaskTextureId != -1) {
-                        generateInterpolatedFrame(
-                            this.glowMaskTextureId,
-                            glowmaskPixels(),
-                            this.glowmaskImage.getWidth(),
-                            true
-                        );
-                    }
                 }
             }
 
@@ -578,7 +618,7 @@ public class AnimatableTexture extends SimpleTexture {
                     int blendedBlue = interpolate(frameProgress, prevFramePixel & 255, nextFramePixel & 255);
 
                     this.frameBuffer[i] =
-                        prevFramePixel & 0xFF000000 | blendedRed << 16 | blendedGreen << 8 | blendedBlue;
+                            prevFramePixel & 0xFF000000 | blendedRed << 16 | blendedGreen << 8 | blendedBlue;
                 }
 
                 upload(textureId, this.frameBuffer, glowmask);
