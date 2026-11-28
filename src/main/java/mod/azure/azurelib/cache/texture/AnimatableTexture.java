@@ -187,10 +187,19 @@ public class AnimatableTexture extends SimpleTexture {
             this.animationContents.animatedTexture.setGlowMaskTexture(texture, baseImage, glowMask);
     }
 
+    void setEmissiveMapTexture(EmissiveMapTexture texture, BufferedImage emissiveMap) {
+        if (this.animationContents != null) {
+            this.animationContents.animatedTexture.setEmissiveMapTexture(texture, emissiveMap);
+        }
+    }
+
     void forceFrameUpload() {
         if (this.animationContents != null) {
-            this.animationContents.animatedTexture.invalidateAllocations();
-            this.animationContents.animatedTexture.uploadFrame(this.animationContents.animatedTexture.currentFrame);
+            AnimationContents.Texture texture =
+                this.animationContents.animatedTexture;
+
+            texture.invalidateAllocations();
+            texture.uploadCurrentFrame();
         }
     }
 
@@ -250,6 +259,22 @@ public class AnimatableTexture extends SimpleTexture {
 
         int time() {
             return this.time;
+        }
+    }
+
+    private static final class EmissiveAttachment {
+
+        private final EmissiveMapTexture texture;
+
+        private final BufferedImage image;
+
+        private int[] pixels;
+
+        private int allocatedTextureId = -1;
+
+        private EmissiveAttachment(EmissiveMapTexture texture, BufferedImage image) {
+            this.texture = texture;
+            this.image = image;
         }
     }
 
@@ -352,6 +377,12 @@ public class AnimatableTexture extends SimpleTexture {
                     );
             }
 
+            frames.removeIf(
+                frame -> frame.time() <= 0
+                    || frame.index() < 0
+                    || frame.index() >= frameCount
+            );
+
             return frames.size() <= 1
                 ? null
                 : new Texture(image, frames.toArray(new Frame[0]), columns, animMeta.isInterpolate());
@@ -390,6 +421,12 @@ public class AnimatableTexture extends SimpleTexture {
             private int allocatedBaseId = -1;
 
             private int allocatedGlowmaskId = -1;
+
+            private final Map<ResourceLocation, EmissiveAttachment> emissiveAttachments = new HashMap<>();
+
+            private int lastAnimationTick = -1;
+
+            private int currentFramePosition;
 
             private Texture(BufferedImage baseImage, Frame[] frames, int framePanelSize, boolean interpolating) {
                 this.baseImage = baseImage;
@@ -432,6 +469,27 @@ public class AnimatableTexture extends SimpleTexture {
                 this.allocatedGlowmaskId = -1;
             }
 
+            public void setEmissiveMapTexture(EmissiveMapTexture texture, BufferedImage emissiveMap) {
+                ResourceLocation location = texture.generatedLocation();
+                EmissiveAttachment attachment = this.emissiveAttachments.get(location);
+
+                if (attachment != null && attachment.texture == texture && attachment.image == emissiveMap
+                    && attachment.allocatedTextureId == texture.getGlTextureId()) {
+                    return;
+                }
+
+                attachment = new EmissiveAttachment(texture, emissiveMap);
+                this.emissiveAttachments.put(location, attachment);
+
+                texture.registerAnimatedCoverage(
+                    emissiveMap,
+                    AnimationContents.this.frameWidth,
+                    AnimationContents.this.frameHeight
+                );
+
+                uploadCurrentEmissiveMapFrame(attachment);
+            }
+
             private int[] basePixels() {
                 if (this.basePixels == null) {
                     this.basePixels = argbPixels(this.baseImage);
@@ -448,10 +506,22 @@ public class AnimatableTexture extends SimpleTexture {
                 return this.glowmaskPixels;
             }
 
+            private int[] emissiveMapPixels(EmissiveAttachment attachment) {
+                if (attachment.pixels == null) {
+                    attachment.pixels = argbPixels(attachment.image);
+                }
+
+                return attachment.pixels;
+            }
+
             private int[] argbPixels(BufferedImage image) {
                 int width = image.getWidth();
                 int height = image.getHeight();
                 return image.getRGB(0, 0, width, height, null, 0, width);
+            }
+
+            private boolean hasEmissiveMap(EmissiveAttachment attachment) {
+                return attachment.texture.isCurrentImage(attachment.image);
             }
 
             private void copyFrame(int[] sheet, int sheetWidth, int frameIndex, int[] dest) {
@@ -482,86 +552,153 @@ public class AnimatableTexture extends SimpleTexture {
                 TextureUtil.uploadTexture(textureId, pixels, frameWidth, frameHeight);
             }
 
+            private void uploadEmissiveMap(EmissiveAttachment attachment, int[] pixels) {
+                int textureId = attachment.texture.getGlTextureId();
+
+                int frameWidth = AnimationContents.this.frameWidth;
+                int frameHeight = AnimationContents.this.frameHeight;
+
+                if (attachment.allocatedTextureId != textureId) {
+                    TextureUtil.allocateTexture(
+                        textureId,
+                        frameWidth,
+                        frameHeight
+                    );
+
+                    attachment.allocatedTextureId = textureId;
+                }
+
+                TextureUtil.uploadTexture(
+                    textureId,
+                    pixels,
+                    frameWidth,
+                    frameHeight
+                );
+            }
+
+            private void uploadEmissiveMapFrame(EmissiveAttachment attachment, int frameIndex) {
+                if (!hasEmissiveMap(attachment)) {
+                    return;
+                }
+
+                copyFrame(
+                    emissiveMapPixels(attachment),
+                    attachment.image.getWidth(),
+                    frameIndex,
+                    this.frameBuffer
+                );
+
+                uploadEmissiveMap(attachment, this.frameBuffer);
+            }
+
             void invalidateAllocations() {
                 this.allocatedBaseId = -1;
                 this.allocatedGlowmaskId = -1;
+                for (EmissiveAttachment attachment : this.emissiveAttachments.values()) {
+                    attachment.allocatedTextureId = -1;
+                }
             }
 
             void uploadFrame(int frameIndex) {
-                copyFrame(basePixels(), this.baseImage.getWidth(), frameIndex, this.frameBuffer);
-                upload(AnimatableTexture.this.getGlTextureId(), this.frameBuffer, false);
+                copyFrame(
+                    basePixels(),
+                    this.baseImage.getWidth(),
+                    frameIndex,
+                    this.frameBuffer
+                );
 
-                if (this.glowmaskImage != null && this.glowMaskTextureId != -1) {
-                    copyFrame(glowmaskPixels(), this.glowmaskImage.getWidth(), frameIndex, this.frameBuffer);
-                    upload(this.glowMaskTextureId, this.frameBuffer, true);
+                upload(
+                    AnimatableTexture.this.getGlTextureId(),
+                    this.frameBuffer,
+                    false
+                );
+
+                if (
+                    this.glowmaskImage != null
+                        && this.glowMaskTextureId != -1
+                ) {
+                    copyFrame(
+                        glowmaskPixels(),
+                        this.glowmaskImage.getWidth(),
+                        frameIndex,
+                        this.frameBuffer
+                    );
+
+                    upload(
+                        this.glowMaskTextureId,
+                        this.frameBuffer,
+                        true
+                    );
+                }
+
+                this.emissiveAttachments.values().removeIf(attachment -> !hasEmissiveMap(attachment));
+
+                for (EmissiveAttachment attachment : this.emissiveAttachments.values()) {
+                    uploadEmissiveMapFrame(attachment, frameIndex);
                 }
             }
 
             public void setCurrentFrame(int ticks) {
-                ticks %= this.totalFrameTime;
+                ticks = Math.floorMod(ticks, this.totalFrameTime);
 
-                if (ticks == this.currentSubframe)
+                if (ticks == this.lastAnimationTick) {
                     return;
+                }
 
+                this.lastAnimationTick = ticks;
+
+                int lastFramePosition = this.currentFramePosition;
                 int lastSubframe = this.currentSubframe;
-                int lastFrame = this.currentFrame;
-                int time = 0;
+                int elapsed = 0;
 
-                for (Frame frame : this.frames) {
-                    time += frame.time;
+                for (int i = 0; i < this.frames.length; i++) {
+                    Frame frame = this.frames[i];
 
-                    if (ticks < time) {
-                        this.currentFrame = frame.index;
-                        this.currentSubframe = ticks % frame.time;
+                    if (ticks < elapsed + frame.time()) {
+                        this.currentFramePosition = i;
+                        this.currentFrame = frame.index();
+                        this.currentSubframe = ticks - elapsed;
                         break;
                     }
+
+                    elapsed += frame.time();
                 }
 
-                if (this.currentFrame != lastFrame && this.currentSubframe == 0) {
-                    uploadFrame(this.currentFrame);
-                } else if (this.currentSubframe != lastSubframe && this.interpolating) {
-                    generateInterpolatedFrame(
-                        AnimatableTexture.this.getGlTextureId(),
-                        basePixels(),
-                        this.baseImage.getWidth(),
-                        false
-                    );
+                boolean frameChanged =
+                    this.currentFramePosition != lastFramePosition;
 
-                    if (this.glowmaskImage != null && this.glowMaskTextureId != -1) {
-                        generateInterpolatedFrame(
-                            this.glowMaskTextureId,
-                            glowmaskPixels(),
-                            this.glowmaskImage.getWidth(),
-                            true
-                        );
+                boolean subframeChanged =
+                    this.currentSubframe != lastSubframe;
+
+                if (!frameChanged && !subframeChanged) {
+                    return;
+                }
+
+                if (!this.interpolating || this.currentSubframe == 0) {
+                    if (frameChanged || this.interpolating) {
+                        uploadFrame(this.currentFrame);
                     }
-                }
-            }
 
-            private Frame frameForIndex(int frameIndex) {
-                for (Frame frame : this.frames) {
-                    if (frame.index == frameIndex)
-                        return frame;
+                    return;
                 }
 
-                return this.frames[0];
-            }
-
-            private int framePosition(Frame target) {
-                for (int i = 0; i < this.frames.length; i++) {
-                    if (this.frames[i] == target)
-                        return i;
-                }
-
-                return 0;
+                uploadCurrentFrame();
             }
 
             private void generateInterpolatedFrame(int textureId, int[] sheet, int sheetWidth, boolean glowmask) {
-                Frame frame = frameForIndex(this.currentFrame);
-                double frameProgress = 1 - (double) this.currentSubframe / (double) frame.time();
-                int nextFrameIndex = this.frames[(framePosition(frame) + 1) % this.frames.length].index();
+                Frame frame = this.frames[this.currentFramePosition];
+                double frameProgress = 1.0D - (double) this.currentSubframe / frame.time();
+                int nextFrameIndex = this.frames[(this.currentFramePosition + 1) % this.frames.length].index();
 
                 if (frame.index() == nextFrameIndex) {
+                    copyFrame(
+                        sheet,
+                        sheetWidth,
+                        frame.index(),
+                        this.frameBuffer
+                    );
+
+                    upload(textureId, this.frameBuffer, glowmask);
                     return;
                 }
 
@@ -582,8 +719,129 @@ public class AnimatableTexture extends SimpleTexture {
                 upload(textureId, this.frameBuffer, glowmask);
             }
 
+            private void generateInterpolatedEmissiveMapFrame(
+                EmissiveAttachment attachment,
+                int frameIndex,
+                int nextFrameIndex,
+                double frameProgress
+            ) {
+                if (!hasEmissiveMap(attachment)) {
+                    return;
+                }
+
+                if (frameIndex == nextFrameIndex) {
+                    uploadEmissiveMapFrame(attachment, frameIndex);
+                    return;
+                }
+
+                int[] sheet = emissiveMapPixels(attachment);
+                int sheetWidth = attachment.image.getWidth();
+
+                copyFrame(
+                    sheet,
+                    sheetWidth,
+                    frameIndex,
+                    this.frameBuffer
+                );
+
+                copyFrame(
+                    sheet,
+                    sheetWidth,
+                    nextFrameIndex,
+                    this.nextFrameBuffer
+                );
+
+                for (int i = 0; i < this.frameBuffer.length; i++) {
+                    int previous = this.frameBuffer[i];
+                    int next = this.nextFrameBuffer[i];
+
+                    int alpha = interpolate(
+                        frameProgress,
+                        previous >>> 24,
+                        next >>> 24
+                    );
+
+                    int red = interpolate(
+                        frameProgress,
+                        previous >> 16 & 255,
+                        next >> 16 & 255
+                    );
+
+                    int green = interpolate(
+                        frameProgress,
+                        previous >> 8 & 255,
+                        next >> 8 & 255
+                    );
+
+                    int blue = interpolate(
+                        frameProgress,
+                        previous & 255,
+                        next & 255
+                    );
+
+                    this.frameBuffer[i] =
+                        alpha << 24 | red << 16 | green << 8 | blue;
+                }
+
+                uploadEmissiveMap(attachment, this.frameBuffer);
+            }
+
+            private void uploadCurrentEmissiveMapFrame(EmissiveAttachment attachment) {
+                if (!hasEmissiveMap(attachment)) {
+                    return;
+                }
+
+                if (!this.interpolating || this.currentSubframe == 0) {
+                    uploadEmissiveMapFrame(attachment, this.currentFrame);
+                    return;
+                }
+
+                Frame frame = this.frames[this.currentFramePosition];
+
+                int nextFrameIndex = this.frames[(this.currentFramePosition + 1) % this.frames.length].index();
+
+                double frameProgress =
+                    1.0D - (double) this.currentSubframe / frame.time();
+
+                generateInterpolatedEmissiveMapFrame(
+                    attachment,
+                    frame.index(),
+                    nextFrameIndex,
+                    frameProgress
+                );
+            }
+
             private int interpolate(double frameProgress, double prevColour, double nextColour) {
                 return (int) (frameProgress * prevColour + (1 - frameProgress) * nextColour);
+            }
+
+            private void uploadCurrentFrame() {
+                if (!this.interpolating || this.currentSubframe == 0) {
+                    uploadFrame(this.currentFrame);
+                    return;
+                }
+
+                generateInterpolatedFrame(
+                    AnimatableTexture.this.getGlTextureId(),
+                    basePixels(),
+                    this.baseImage.getWidth(),
+                    false
+                );
+
+                if (this.glowmaskImage != null && this.glowMaskTextureId != -1) {
+                    generateInterpolatedFrame(
+                        this.glowMaskTextureId,
+                        glowmaskPixels(),
+                        this.glowmaskImage.getWidth(),
+                        true
+                    );
+                }
+
+                this.emissiveAttachments.values().removeIf(attachment -> !hasEmissiveMap(attachment));
+
+                for (EmissiveAttachment attachment : this.emissiveAttachments.values()) {
+                    uploadCurrentEmissiveMapFrame(attachment);
+                }
             }
         }
     }
