@@ -76,7 +76,7 @@ public class AutoGlowingTexture extends AzAbstractTexture {
             throw new IOException("Failed to load original texture: " + this.textureBase, e);
         }
 
-        Resource textureBaseResource = resourceManager.getResource(this.textureBase).get();
+        Resource textureBaseResource = resourceManager.getResourceOrThrow(this.textureBase);
         NativeImage baseImage = originalTexture instanceof DynamicTexture dynamicTexture
             ? dynamicTexture.getPixels()
             : NativeImage.read(textureBaseResource.open());
@@ -102,6 +102,9 @@ public class AutoGlowingTexture extends AzAbstractTexture {
                         glowImage.getHeight(),
                         this.glowLayer
                     );
+                    glowImage.close();
+                    if (!(originalTexture instanceof DynamicTexture))
+                        baseImage.close();
                     AzGlowCoverage.unregister(this.glowLayer);
                     return null;
                 }
@@ -138,6 +141,8 @@ public class AutoGlowingTexture extends AzAbstractTexture {
                 this.textureBase,
                 expectedGlowmask
             );
+            if (!(originalTexture instanceof DynamicTexture))
+                baseImage.close();
             AzGlowCoverage.unregister(this.glowLayer);
             return null;
         }
@@ -152,17 +157,17 @@ public class AutoGlowingTexture extends AzAbstractTexture {
             AzGlowCoverage.register(this.glowLayer, mask);
         }
 
-        if (animated)
-            ((AnimatableTexture) originalTexture).animationContents.animatedTexture.setGlowMaskTexture(
-                this,
-                baseImage,
-                mask
-            );
-
         return () -> {
-            if (!animated)
-                uploadSimple(getId(), mask, blur, clamp);
-
+            if (animated) {
+                ((AnimatableTexture) originalTexture).animationContents.animatedTexture.setGlowMaskTexture(
+                    this,
+                    baseImage,
+                    mask
+                );
+                baseImage.close();
+                return;
+            }
+            uploadSimple(getId(), mask, blur, clamp);
             if (originalTexture instanceof DynamicTexture dynamicTexture) {
                 dynamicTexture.upload();
             } else {

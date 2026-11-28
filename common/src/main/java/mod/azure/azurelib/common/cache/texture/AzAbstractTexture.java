@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -140,7 +141,7 @@ public abstract class AzAbstractTexture extends SimpleTexture {
     }
 
     @Override
-    public void load(ResourceManager resourceManager) throws IOException {
+    public void load(@NotNull ResourceManager resourceManager) throws IOException {
         RenderCall renderCall = loadTexture(resourceManager, Minecraft.getInstance());
 
         if (renderCall == null)
@@ -209,6 +210,10 @@ public abstract class AzAbstractTexture extends SimpleTexture {
      *
      * @param texture The texture of the resource to apply a glow layer to
      */
+    public static RenderType getRenderTypeForTexture(ResourceLocation texture, boolean outline) {
+        return GLOWING_RENDER_TYPE.apply(texture, outline);
+    }
+
     public static RenderType getRenderType(ResourceLocation texture) {
         return GLOWING_RENDER_TYPE.apply(getEmissiveResource(texture), false);
     }
