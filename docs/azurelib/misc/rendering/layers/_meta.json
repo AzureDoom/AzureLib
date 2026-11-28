@@ -11,6 +11,10 @@
         "name": "Adding Auto Glow Texture",
         "icon": "Layers"
     },
+    "adding_emissive_map.mdx": {
+        "name": "Adding Emissive Maps",
+        "icon": "Layers"
+    },
     "adding_blockitem_layer.mdx": {
         "name": "Adding Block and Item Layer",
         "icon": "Layers"

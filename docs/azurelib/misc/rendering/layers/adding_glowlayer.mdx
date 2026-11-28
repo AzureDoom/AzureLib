@@ -77,7 +77,7 @@ For a tint that changes with the entity's state, pass a function instead. It rec
 ))
 ```
 
-Because the function runs every frame, you can also use it to pulse the glow, for example by driving the color from `Mc.age(context.animatable())` and `context.partialTick()`.
+Because the function runs every frame, you can also use it to pulse the glow, for example by driving the color from `context.animatable().ticksExisted` and `context.partialTick()`.
 
 **How tinting works:**
 
@@ -87,16 +87,74 @@ Because the function runs every frame, you can also use it to pulse the glow, fo
 - The tint's alpha fades the glow. It multiplies the renderer's own alpha, so an already translucent entity's glow fades further.
 - The tint only affects the glow layer. The rest of the model renders as normal.
 
+### Step 4: Custom Glow Textures and Multiple Layers (Optional)
+
+By default, `AzAutoGlowingLayer` uses the automatically generated `_glowmask` texture. Use `withTexture` to supply a finished glow overlay directly instead.
+
+```java
+private static final ResourceLocation HEART_TEXTURE =
+    new ResourceLocation("yourmodid", "textures/entity/example_heart_glow.png");
+
+private static final ResourceLocation BODY_TEXTURE =
+    new ResourceLocation("yourmodid", "textures/entity/example_body_glow.png");
+```
+
+Register a separate layer for each overlay:
+
+```java
+.addRenderLayer(
+    new AzAutoGlowingLayer<UUID, ExampleEntity>()
+        .withTexture(BODY_TEXTURE)
+)
+.addRenderLayer(
+    new AzAutoGlowingLayer<UUID, ExampleEntity>(context -> {
+        double time = context.animatable().ticksExisted + context.partialTick();
+        int alpha = (int) Math.round(
+            (0.5D + Math.sin(time * 0.1D) * 0.5D) * 255D
+        );
+
+        return (alpha << 24) | 0x00FFFFFF;
+    }).withTexture(HEART_TEXTURE)
+)
+```
+
+The body glow remains constant while the heart glow pulses independently.
+
+Unlike the default automatic glowmask, a custom texture is rendered directly:
+
+- Use a colored RGBA overlay with transparent pixels wherever no glow is wanted. Opaque black is not a transparent pixel.
+- Match the model's UV layout so the overlay aligns with the base texture.
+- The original base texture is not modified by the custom overlay.
+- Custom overlays do not require a `_glowmask` suffix and bypass the generated glowmask's quad coverage optimization.
+- Custom animated overlays can use their own `.png.mcmeta` file rather than inheriting the base texture's animation.
+
+**Dynamic texture selection:**
+
+The `withTexture` method also accepts a function that receives the render context and returns a `ResourceLocation`. For example:
+
+```java
+.addRenderLayer(
+    new AzAutoGlowingLayer<UUID, ExampleEntity>()
+        .withTexture(context ->
+            context.animatable().isBurning() ? ACTIVE_TEXTURE : IDLE_TEXTURE
+        )
+)
+```
+
+Returning `null` from the function skips that layer for the current render. Each layer can have its own fixed or dynamic tint, including alpha for independently fading the effect.
+
+When chaining `withTexture`, specify the renderer's key and entity types explicitly (for example, `<UUID, ExampleEntity>` for an entity renderer, with `java.util.UUID` imported). Replace the resource constants with your own texture locations.
+
 ### Troubleshooting
 
 1. **Glow Effect Not Visible:**
    - Symptom: Entity model renders completely black on the exterior of the model.
    - Verify that your `_glowmask` texture is in the correct file path.
-   - Ensure the glow texture is named correctly (must include `_glowmask`).
+   - Ensure the default glow texture uses `_glowmask`, or verify the explicit resource location passed to `withTexture`.
 
 2. **Texture Not Found:**
    - Double-check that your main texture file is correctly registered in the renderer.
-   - Confirm the model uses a texture location that matches your `_glowmask` texture pairing logic.
+   - For automatic lookup, confirm the model uses a texture location that matches your `_glowmask` texture pairing logic. For custom overlays, verify the supplied resource location and transparency.
 
 3. **Render Issues:**
    - Make sure your glow texture dimensions match the base texture.
@@ -108,9 +166,9 @@ Because the function runs every frame, you can also use it to pulse the glow, fo
 
 ### Advanced Configuration (Optional)
 
-The `AzAutoGlowingLayer` renders the glow unlit and at full brightness; on Beta 1.7.3 its emissive render types always draw full-bright. To customize its behavior, extend the `AzAutoGlowingLayer` class and override its methods:
+The `AzAutoGlowingLayer` renders the glow unlit and at full brightness; its emissive render types always draw full-bright. To customize its behavior, extend the `AzAutoGlowingLayer` class and override its methods:
 
-- `getPackedLight(context)`: the light value passed for the glow render (ignored by the default emissive render types on Beta 1.7.3).
+- `getPackedLight(context)`: the light value passed for the glow render (ignored by the default emissive render types).
 - `getGlowColor(context)`: the ARGB tint for the glow. Override this instead of passing a function to the constructor if your tint logic is easier to keep in a subclass.
 - `determineRenderType(context)`: the render type used for the glow, including how invisible and glowing (outlined) entities are handled.
 - `sortsTranslucency()`: returns `false`, so the glow stays drawn on top of the model when its renderer has translucency sorting on. There's rarely a reason to change this.
