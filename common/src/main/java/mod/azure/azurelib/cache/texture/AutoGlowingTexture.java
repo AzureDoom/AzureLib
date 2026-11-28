@@ -27,7 +27,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.function.BiFunction;
@@ -42,7 +41,7 @@ import mod.azure.azurelib.resource.GeoGlowingTextureMeta;
 public class AutoGlowingTexture extends GeoAbstractTexture {
 
     private static final RenderStateShard.ShaderStateShard SHADER_STATE = new RenderStateShard.ShaderStateShard(
-        GameRenderer::getRendertypeEntityTranslucentEmissiveShader
+        GameRenderer::getRendertypeEyesShader
     );
 
     private static final RenderStateShard.TransparencyStateShard TRANSPARENCY_STATE =
@@ -107,9 +106,9 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
 
     /**
      * Get the emissive resource equivalent of the input resource path.<br>
-     * Additionally prepares the texture manager for the missing texture if the resource is not present
+     * Additionally, prepares the texture manager for the missing texture if the resource is not present
      *
-     * @return The glowlayer resourcepath for the provided input path
+     * @return The glowlayer resource path for the provided input path
      */
     public static ResourceLocation getEmissiveResource(ResourceLocation baseResource) {
         ResourceLocation path = EMISSIVE_PATHS.computeIfAbsent(baseResource, base -> appendToPath(base, APPENDIX));
@@ -136,45 +135,49 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
                 var tm = mc.getTextureManager();
                 var tex = tm.getTexture(this.textureBase);
 
-                if (
-                    !(tex instanceof AnimatableTexture)
-                        && resourceManager.getResource(this.textureBase)
-                            .flatMap(r -> {
-                                try {
-                                    return r.metadata().getSection(AnimationMetadataSection.SERIALIZER);
-                                } catch (IOException e) {
-                                    return Optional.empty();
-                                }
-                            })
-                            .isPresent()
-                ) {
-                    var ours = new AnimatableTexture(this.textureBase);
-                    tm.register(this.textureBase, ours);
-                    tex = ours;
+                if (!(tex instanceof AnimatableTexture)) {
+                    boolean hasAnimationMetadata = false;
+
+                    try {
+                        var resource = resourceManager.getResourceOrThrow(this.textureBase);
+
+                        hasAnimationMetadata =
+                            resource.metadata().getSection(AnimationMetadataSection.SERIALIZER).isPresent();
+                    } catch (IOException ignored) {}
+
+                    if (hasAnimationMetadata) {
+                        var ours = new AnimatableTexture(this.textureBase);
+                        tm.register(this.textureBase, ours);
+                        tex = ours;
+                    }
                 }
 
                 return tex;
             }).get();
         } catch (InterruptedException | ExecutionException e) {
-            throw new IOException("Failed to load original texture: " + this.textureBase, e);
+            throw new IOException(
+                "Failed to load original texture: " + this.textureBase,
+                e
+            );
         }
 
-        Resource textureBaseResource = resourceManager.getResource(this.textureBase).get();
+        Resource textureBaseResource = resourceManager.getResourceOrThrow(this.textureBase);
         NativeImage baseImage = originalTexture instanceof DynamicTexture dynamicTexture
             ? dynamicTexture.getPixels()
             : NativeImage.read(textureBaseResource.open());
         NativeImage glowImage = null;
-        Optional<TextureMetadataSection> textureBaseMeta = textureBaseResource.metadata()
-            .getSection(TextureMetadataSection.SERIALIZER);
-        boolean blur = textureBaseMeta.isPresent() && textureBaseMeta.get().isBlur();
-        boolean clamp = textureBaseMeta.isPresent() && textureBaseMeta.get().isClamp();
+        TextureMetadataSection textureBaseMeta = textureBaseResource.metadata()
+            .getSection(TextureMetadataSection.SERIALIZER)
+            .orElse(null);
+        boolean blur = textureBaseMeta != null && textureBaseMeta.isBlur();
+        boolean clamp = textureBaseMeta != null && textureBaseMeta.isClamp();
 
         try {
-            Optional<Resource> glowLayerResource = resourceManager.getResource(this.glowLayer);
+            Resource glowLayerResource = resourceManager.getResource(this.glowLayer).orElse(null);
             GeoGlowingTextureMeta glowLayerMeta = null;
 
-            if (glowLayerResource.isPresent()) {
-                glowImage = NativeImage.read(glowLayerResource.get().open());
+            if (glowLayerResource != null) {
+                glowImage = NativeImage.read(glowLayerResource.open());
 
                 if (baseImage.getWidth() != glowImage.getWidth() || baseImage.getHeight() != glowImage.getHeight()) {
                     AzureLib.LOGGER.error(
@@ -185,17 +188,22 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
                         glowImage.getHeight(),
                         this.glowLayer
                     );
+                    glowImage.close();
+                    if (!(originalTexture instanceof DynamicTexture)) {
+                        baseImage.close();
+                    }
                     AzGlowCoverage.unregister(this.glowLayer);
                     return null;
                 }
 
                 glowLayerMeta = GeoGlowingTextureMeta.fromExistingImage(glowImage);
             } else {
-                Optional<GeoGlowingTextureMeta> meta = textureBaseResource.metadata()
-                    .getSection(GeoGlowingTextureMeta.DESERIALIZER);
+                GeoGlowingTextureMeta meta = textureBaseResource.metadata()
+                    .getSection(GeoGlowingTextureMeta.DESERIALIZER)
+                    .orElse(null);
 
-                if (meta.isPresent()) {
-                    glowLayerMeta = meta.get();
+                if (meta != null) {
+                    glowLayerMeta = meta;
                     glowImage = new NativeImage(baseImage.getWidth(), baseImage.getHeight(), true);
                 }
             }
@@ -221,6 +229,9 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
                 this.textureBase,
                 expectedGlowmask
             );
+            if (!(originalTexture instanceof DynamicTexture)) {
+                baseImage.close();
+            }
             AzGlowCoverage.unregister(this.glowLayer);
             return null;
         }
@@ -235,16 +246,18 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
             AzGlowCoverage.register(this.glowLayer, mask);
         }
 
-        if (animated)
-            ((AnimatableTexture) originalTexture).animationContents.animatedTexture.setGlowMaskTexture(
-                this,
-                baseImage,
-                mask
-            );
-
         return () -> {
-            if (!animated)
-                uploadSimple(getId(), mask, blur, clamp);
+            if (animated) {
+                ((AnimatableTexture) originalTexture).animationContents.animatedTexture.setGlowMaskTexture(
+                    this,
+                    baseImage,
+                    mask
+                );
+                baseImage.close();
+                return;
+            }
+
+            uploadSimple(getId(), mask, blur, clamp);
 
             if (originalTexture instanceof DynamicTexture dynamicTexture) {
                 dynamicTexture.upload();
@@ -252,6 +265,10 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
                 uploadSimple(originalTexture.getId(), baseImage, blur, clamp);
             }
         };
+    }
+
+    public static RenderType getRenderTypeForTexture(ResourceLocation texture, boolean outline) {
+        return GLOWING_RENDER_TYPE.apply(texture, outline);
     }
 
     /**

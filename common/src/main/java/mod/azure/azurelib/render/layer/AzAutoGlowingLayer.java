@@ -1,18 +1,23 @@
 package mod.azure.azurelib.render.layer;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
+import javax.annotation.Nullable;
 
+import mod.azure.azurelib.cache.texture.AnimatableTexture;
 import mod.azure.azurelib.cache.texture.AutoGlowingTexture;
 import mod.azure.azurelib.cache.texture.AzGlowCoverage;
 import mod.azure.azurelib.core.object.Color;
 import mod.azure.azurelib.model.AzBone;
 import mod.azure.azurelib.render.AzQuadFilter;
+import mod.azure.azurelib.render.AzRendererPipeline;
 import mod.azure.azurelib.render.AzRendererPipelineContext;
 import mod.azure.azurelib.util.client.ClientUtils;
 
@@ -23,10 +28,12 @@ import mod.azure.azurelib.util.client.ClientUtils;
  * The glow can be tinted by passing a color (or a function of the render context) to the constructor:
  * </p>
  *
- * <pre>{@code
+ * <pre>
+ * {@code
  * .addRenderLayer(new AzAutoGlowingLayer<>(Color.RED))
  * .addRenderLayer(new AzAutoGlowingLayer<>(context -> isAngry(context.animatable()) ? 0xFFFF4040 : 0xFFFFFFFF))
- * }</pre>
+ * }
+ * </pre>
  * <p>
  * The tint is an ARGB color multiplied with the renderer's own color, so white leaves the glow untouched and lower
  * alpha fades the glow out. Tinting works best on white or gray glow textures, since the tint multiplies the texture's
@@ -43,6 +50,12 @@ public class AzAutoGlowingLayer<K, T> implements AzRenderLayer<K, T> {
     @Nullable
     private final ToIntFunction<AzRendererPipelineContext<K, T>> glowColor;
 
+    @Nullable
+    private Function<AzRendererPipelineContext<K, T>, ResourceLocation> textureProvider;
+
+    @Nullable
+    private ResourceLocation activeGlowTexture;
+
     /**
      * Creates a glow layer that renders the glow texture with the renderer's normal color.
      */
@@ -56,7 +69,7 @@ public class AzAutoGlowingLayer<K, T> implements AzRenderLayer<K, T> {
      * @param glowColor The color to tint the glow with
      */
     public AzAutoGlowingLayer(Color glowColor) {
-        var argb = glowColor.getColor();
+        int argb = glowColor.getColor();
         this.glowColor = argb == NO_TINT ? null : context -> argb;
     }
 
@@ -75,52 +88,57 @@ public class AzAutoGlowingLayer<K, T> implements AzRenderLayer<K, T> {
 
     @Override
     public void render(AzRendererPipelineContext<K, T> context) {
-        var renderPipeline = context.rendererPipeline();
-        var renderType = determineRenderType(context);
+        AzRendererPipeline<K, T> renderPipeline = context.rendererPipeline();
+        ResourceLocation previousGlowTexture = this.activeGlowTexture;
+        this.activeGlowTexture = null;
 
-        var prevRenderType = context.renderType();
-        var prevVertexConsumer = context.vertexConsumer();
-        var prevPackedLight = context.packedLight();
-        var prevRed = context.red();
-        var prevGreen = context.green();
-        var prevBlue = context.blue();
-        var prevAlpha = context.alpha();
+        RenderType prevRenderType = context.renderType();
+        VertexConsumer prevVertexConsumer = context.vertexConsumer();
+        int prevPackedLight = context.packedLight();
+        float prevRed = context.red();
+        float prevGreen = context.green();
+        float prevBlue = context.blue();
+        float prevAlpha = context.alpha();
 
-        if (renderType != null) {
-            var tint = getGlowColor(context);
+        try {
+            RenderType renderType = determineRenderType(context);
+            if (renderType != null) {
+                int tint = getGlowColor(context);
 
-            if (tint != NO_TINT) {
-                context.setRed(prevRed * ((tint >> 16) & 0xFF) / 255F);
-                context.setGreen(prevGreen * ((tint >> 8) & 0xFF) / 255F);
-                context.setBlue(prevBlue * (tint & 0xFF) / 255F);
-                context.setAlpha(prevAlpha * (tint >>> 24) / 255F);
-            }
+                if (tint != NO_TINT) {
+                    context.setRed(prevRed * ((tint >> 16) & 0xFF) / 255F);
+                    context.setGreen(prevGreen * ((tint >> 8) & 0xFF) / 255F);
+                    context.setBlue(prevBlue * (tint & 0xFF) / 255F);
+                    context.setAlpha(prevAlpha * (tint >>> 24) / 255F);
+                }
 
-            var filter = glowFilter(context);
+                AzQuadFilter filter = glowFilter(context);
 
-            if (!(filter instanceof AzGlowCoverage coverage && coverage.isNothing())) {
-                context.setRenderType(renderType);
-                context.setPackedLight(getPackedLight(context));
-                context.setVertexConsumer(context.multiBufferSource().getBuffer(renderType));
+                if (!(filter instanceof AzGlowCoverage && ((AzGlowCoverage) filter).isNothing())) {
+                    context.setRenderType(renderType);
+                    context.setPackedLight(getPackedLight(context));
+                    context.setVertexConsumer(context.multiBufferSource().getBuffer(renderType));
 
-                var prevFilter = context.quadFilter();
-                context.setQuadFilter(filter);
+                    AzQuadFilter prevFilter = context.quadFilter();
+                    context.setQuadFilter(filter);
 
-                try {
-                    renderPipeline.reRender(context);
-                } finally {
-                    context.setQuadFilter(prevFilter);
+                    try {
+                        renderPipeline.reRender(context);
+                    } finally {
+                        context.setQuadFilter(prevFilter);
+                    }
                 }
             }
+        } finally {
+            this.activeGlowTexture = previousGlowTexture;
+            context.setRenderType(prevRenderType);
+            context.setVertexConsumer(prevVertexConsumer);
+            context.setPackedLight(prevPackedLight);
+            context.setRed(prevRed);
+            context.setGreen(prevGreen);
+            context.setBlue(prevBlue);
+            context.setAlpha(prevAlpha);
         }
-
-        context.setRenderType(prevRenderType);
-        context.setVertexConsumer(prevVertexConsumer);
-        context.setPackedLight(prevPackedLight);
-        context.setRed(prevRed);
-        context.setGreen(prevGreen);
-        context.setBlue(prevBlue);
-        context.setAlpha(prevAlpha);
     }
 
     @Override
@@ -135,6 +153,15 @@ public class AzAutoGlowingLayer<K, T> implements AzRenderLayer<K, T> {
         return false;
     }
 
+    public AzAutoGlowingLayer<K, T> withTexture(ResourceLocation texture) {
+        return withTexture(context -> texture);
+    }
+
+    public AzAutoGlowingLayer<K, T> withTexture(Function<AzRendererPipelineContext<K, T>, ResourceLocation> provider) {
+        this.textureProvider = provider;
+        return this;
+    }
+
     /**
      * Which quads to draw for the glow, by their UVs. The default keeps only quads whose UV area holds non-transparent
      * pixels in the glowmask, since the rest draw nothing.
@@ -147,19 +174,31 @@ public class AzAutoGlowingLayer<K, T> implements AzRenderLayer<K, T> {
      * @return the filter, or {@code null} to draw every quad
      */
     protected @Nullable AzQuadFilter glowFilter(AzRendererPipelineContext<K, T> context) {
-        if (customRenderType) {
+        if (customRenderType || !usesGeneratedGlowTexture()) {
             return null;
         }
 
-        var texture = context.rendererPipeline()
-            .config()
-            .textureLocation(context.currentEntity(), context.animatable());
-        return texture == null ? null : AzGlowCoverage.get(AutoGlowingTexture.getEmissiveResource(texture));
+        ResourceLocation texture = this.activeGlowTexture == null
+            ? getGlowTexture(context)
+            : this.activeGlowTexture;
+        return texture == null ? null : AzGlowCoverage.get(texture);
+    }
+
+    protected boolean usesGeneratedGlowTexture() {
+        return this.textureProvider == null;
+    }
+
+    protected boolean hasTextureProvider() {
+        return this.textureProvider != null;
+    }
+
+    protected @Nullable ResourceLocation getProvidedTexture(AzRendererPipelineContext<K, T> context) {
+        return this.textureProvider == null ? null : this.textureProvider.apply(context);
     }
 
     private static boolean overridesDetermineRenderType(Class<?> type) {
         for (
-            var current = type; current != null && current != AzAutoGlowingLayer.class; current = current
+            Class<?> current = type; current != null && current != AzAutoGlowingLayer.class; current = current
                 .getSuperclass()
         ) {
             try {
@@ -202,32 +241,53 @@ public class AzAutoGlowingLayer<K, T> implements AzRenderLayer<K, T> {
      * @return The appropriate RenderType for rendering the entity.
      */
     protected RenderType determineRenderType(AzRendererPipelineContext<K, T> context) {
-        var animatable = context.animatable();
-        var config = context.rendererPipeline().config();
-        var textureLocation = config.textureLocation(context.currentEntity(), animatable);
+        T animatable = context.animatable();
+        ResourceLocation textureLocation = getGlowTexture(context);
+        this.activeGlowTexture = textureLocation;
 
-        if (!(animatable instanceof Entity entity)) {
-            return AutoGlowingTexture.getRenderType(textureLocation);
+        if (textureLocation == null) {
+            return null;
         }
 
-        var isInvisible = entity.isInvisible();
-        var appearsGlowing = Minecraft.getInstance().shouldEntityAppearGlowing(entity);
-        var isPlayerInvisible = entity.isInvisibleTo(ClientUtils.getClientPlayer());
+        if (!(animatable instanceof Entity entity)) {
+            return AutoGlowingTexture.getRenderTypeForTexture(textureLocation, false);
+        }
+
+        boolean isInvisible = entity.isInvisible();
+        boolean appearsGlowing = Minecraft.getInstance().shouldEntityAppearGlowing(entity);
+        boolean isPlayerInvisible = entity.isInvisibleTo(ClientUtils.getClientPlayer());
 
         if (isInvisible) {
             if (!isPlayerInvisible) {
-                return RenderType.itemEntityTranslucentCull(AutoGlowingTexture.getEmissiveResource(textureLocation));
+                return RenderType.itemEntityTranslucentCull(textureLocation);
             }
             if (appearsGlowing) {
-                return RenderType.outline(AutoGlowingTexture.getEmissiveResource(textureLocation));
+                return RenderType.outline(textureLocation);
             }
             return null;
         }
 
         if (appearsGlowing) {
-            return AutoGlowingTexture.getOutlineRenderType(textureLocation);
+            return AutoGlowingTexture.getRenderTypeForTexture(textureLocation, true);
         }
 
-        return AutoGlowingTexture.getRenderType(textureLocation);
+        return AutoGlowingTexture.getRenderTypeForTexture(textureLocation, false);
+    }
+
+    protected @Nullable ResourceLocation getGlowTexture(AzRendererPipelineContext<K, T> context) {
+        if (hasTextureProvider()) {
+            ResourceLocation texture = getProvidedTexture(context);
+
+            if (texture != null) {
+                AnimatableTexture.setAndUpdate(texture);
+            }
+
+            return texture;
+        }
+
+        ResourceLocation baseTexture = context.rendererPipeline()
+            .config()
+            .textureLocation(context.currentEntity(), context.animatable());
+        return baseTexture == null ? null : AutoGlowingTexture.getEmissiveResource(baseTexture);
     }
 }
