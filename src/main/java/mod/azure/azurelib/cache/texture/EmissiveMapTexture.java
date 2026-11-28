@@ -1,7 +1,5 @@
 package mod.azure.azurelib.cache.texture;
 
-import mod.azure.azurelib.AzureLib;
-import mod.azure.azurelib.render.vertex.RenderType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.ITextureObject;
 import net.minecraft.client.renderer.texture.TextureUtil;
@@ -10,20 +8,24 @@ import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.client.resources.data.TextureMetadataSection;
 import net.minecraft.util.ResourceLocation;
 
-import javax.annotation.Nullable;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
-import javax.imageio.ImageIO;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nullable;
+import javax.imageio.ImageIO;
+
+import mod.azure.azurelib.AzureLib;
+import mod.azure.azurelib.render.vertex.RenderType;
 
 public class EmissiveMapTexture extends GeoAbstractTexture {
 
     private static final String APPENDIX = "_emissive";
 
-    private static final Map<ResourceLocation, Map<ResourceLocation, ResourceLocation>> EMISSIVE_PATHS = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Map<ResourceLocation, ResourceLocation>> EMISSIVE_PATHS =
+        new ConcurrentHashMap<>();
 
     @Nullable
     private BufferedImage generatedImage;
@@ -35,16 +37,16 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
     private final ResourceLocation generatedLocation;
 
     public EmissiveMapTexture(
-            ResourceLocation textureBase,
-            ResourceLocation emissiveMap
+        ResourceLocation textureBase,
+        ResourceLocation emissiveMap
     ) {
         this(textureBase, emissiveMap, emissiveMap);
     }
 
     public EmissiveMapTexture(
-            ResourceLocation textureBase,
-            ResourceLocation emissiveMap,
-            ResourceLocation generatedLocation
+        ResourceLocation textureBase,
+        ResourceLocation emissiveMap,
+        ResourceLocation generatedLocation
     ) {
         this.textureBase = textureBase;
         this.emissiveMap = emissiveMap;
@@ -57,10 +59,13 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
 
     public static ResourceLocation getEmissiveResource(ResourceLocation baseResource, ResourceLocation emissiveMap) {
         ResourceLocation path = EMISSIVE_PATHS.computeIfAbsent(baseResource, base -> new ConcurrentHashMap<>())
-                .computeIfAbsent(emissiveMap, map -> new ResourceLocation(
-                        "azurelib",
-                        "generated/emissive/" + encodeLocation(baseResource) + "/" + encodeLocation(map) + ".png"
-                ));
+            .computeIfAbsent(
+                emissiveMap,
+                map -> new ResourceLocation(
+                    "azurelib",
+                    "generated/emissive/" + encodeLocation(baseResource) + "/" + encodeLocation(map) + ".png"
+                )
+            );
 
         AnimatableTexture.ensureLoaded(baseResource);
 
@@ -116,7 +121,7 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
 
                 if (resource.hasMetadata()) {
                     TextureMetadataSection metadata =
-                            (TextureMetadataSection) resource.getMetadata("texture");
+                        (TextureMetadataSection) resource.getMetadata("texture");
 
                     if (metadata != null) {
                         blur = metadata.getTextureBlur();
@@ -135,28 +140,28 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
         }
 
         if (
-                baseImage == null ||
-                        emissiveImage == null ||
-                        baseImage.getWidth() != emissiveImage.getWidth() ||
-                        baseImage.getHeight() != emissiveImage.getHeight()
+            baseImage == null ||
+                emissiveImage == null ||
+                baseImage.getWidth() != emissiveImage.getWidth() ||
+                baseImage.getHeight() != emissiveImage.getHeight()
         ) {
             AzureLib.LOGGER.error(
-                    "Invalid emissive map: {}",
-                    this.emissiveMap
+                "Invalid emissive map: {}",
+                this.emissiveMap
             );
             return emptyTexture();
         }
 
         BufferedImage generated = createEmissiveImage(
-                baseImage,
-                emissiveImage
+            baseImage,
+            emissiveImage
         );
 
         this.generatedImage = generated;
 
         AzGlowCoverage.register(
-                this.generatedLocation,
-                generated
+            this.generatedLocation,
+            generated
         );
 
         TextureUtil.uploadTextureImageAllocate(getGlTextureId(), generated, blur, clamp);
@@ -164,10 +169,10 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
         final boolean finalClamp = clamp;
 
         return () -> uploadSimple(
-                getGlTextureId(),
-                generated,
-                finalBlur,
-                finalClamp
+            getGlTextureId(),
+            generated,
+            finalBlur,
+            finalClamp
         );
     }
 
@@ -175,18 +180,18 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
         this.generatedImage = null;
 
         BufferedImage empty = new BufferedImage(
-                1,
-                1,
-                BufferedImage.TYPE_INT_ARGB
+            1,
+            1,
+            BufferedImage.TYPE_INT_ARGB
         );
 
         AzGlowCoverage.register(this.generatedLocation, empty);
 
         return () -> uploadSimple(
-                getGlTextureId(),
-                empty,
-                false,
-                false
+            getGlTextureId(),
+            empty,
+            false,
+            false
         );
     }
 
@@ -196,17 +201,17 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
         }
 
         ITextureObject originalTexture = Minecraft.getMinecraft()
-                .getTextureManager()
-                .getTexture(this.textureBase);
+            .getTextureManager()
+            .getTexture(this.textureBase);
 
         if (originalTexture instanceof AnimatableTexture) {
             AnimatableTexture animated =
-                    (AnimatableTexture) originalTexture;
+                (AnimatableTexture) originalTexture;
 
             if (animated.isAnimated()) {
                 animated.setEmissiveMapTexture(
-                        this,
-                        this.generatedImage
+                    this,
+                    this.generatedImage
                 );
             }
         }
@@ -214,33 +219,33 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
 
     boolean isCurrentImage(BufferedImage image) {
         return this.generatedImage == image
-                && Minecraft.getMinecraft().getTextureManager().getTexture(this.generatedLocation) == this;
+            && Minecraft.getMinecraft().getTextureManager().getTexture(this.generatedLocation) == this;
     }
 
     void registerAnimatedCoverage(
-            BufferedImage image,
-            int frameWidth,
-            int frameHeight
+        BufferedImage image,
+        int frameWidth,
+        int frameHeight
     ) {
         AzGlowCoverage.registerFrames(
-                this.generatedLocation,
-                image,
-                frameWidth,
-                frameHeight
+            this.generatedLocation,
+            image,
+            frameWidth,
+            frameHeight
         );
     }
 
     static BufferedImage createEmissiveImage(
-            BufferedImage base,
-            BufferedImage mask
+        BufferedImage base,
+        BufferedImage mask
     ) {
         int width = base.getWidth();
         int height = base.getHeight();
 
         BufferedImage result = new BufferedImage(
-                width,
-                height,
-                BufferedImage.TYPE_INT_ARGB
+            width,
+            height,
+            BufferedImage.TYPE_INT_ARGB
         );
 
         for (int y = 0; y < height; y++) {
@@ -254,15 +259,15 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
                 int intensity = getIntensity(maskPixel);
 
                 int alpha = Math.round(
-                        intensity
-                                * (baseAlpha / 255F)
-                                * (maskAlpha / 255F)
+                    intensity
+                        * (baseAlpha / 255F)
+                        * (maskAlpha / 255F)
                 );
 
                 result.setRGB(
-                        x,
-                        y,
-                        (alpha << 24) | (basePixel & 0x00FFFFFF)
+                    x,
+                    y,
+                    (alpha << 24) | (basePixel & 0x00FFFFFF)
                 );
             }
         }
@@ -280,17 +285,17 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
 
     public static RenderType getRenderType(ResourceLocation texture) {
         return RenderType.emissive(
-                getEmissiveResource(texture),
-                false
+            getEmissiveResource(texture),
+            false
         );
     }
 
     public static RenderType getOutlineRenderType(
-            ResourceLocation texture
+        ResourceLocation texture
     ) {
         return RenderType.emissive(
-                getEmissiveResource(texture),
-                true
+            getEmissiveResource(texture),
+            true
         );
     }
 }
