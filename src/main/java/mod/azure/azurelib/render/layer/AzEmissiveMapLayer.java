@@ -1,13 +1,13 @@
 package mod.azure.azurelib.render.layer;
 
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
+import javax.annotation.Nullable;
+
 import mod.azure.azurelib.cache.texture.EmissiveMapTexture;
 import mod.azure.azurelib.core.object.Color;
 import mod.azure.azurelib.render.AzRendererPipelineContext;
 import mod.azure.azurelib.util.ResourceLocation;
-
-import javax.annotation.Nullable;
-import java.util.function.Function;
-import java.util.function.ToIntFunction;
 
 /**
  * Renders a grayscale emissive intensity map over the base texture. Black pixels produce no emission, white pixels

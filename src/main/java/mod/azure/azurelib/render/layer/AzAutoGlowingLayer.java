@@ -18,7 +18,6 @@ import mod.azure.azurelib.render.vertex.LightTexture;
 import mod.azure.azurelib.render.vertex.RenderType;
 import mod.azure.azurelib.render.vertex.VertexConsumer;
 import mod.azure.azurelib.util.ResourceLocation;
-import mod.azure.azurelib.util.client.ClientUtils;
 
 /**
  * A {@link AzRenderLayer} dedicated to rendering the auto-generated glow layer functionality provided by AzureLib. This
