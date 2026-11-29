@@ -115,6 +115,39 @@ To find an exact point on a bone (a muzzle, a hand) rather than a box, use a [bo
 
 Give anchors a non-zero size; a box with no size is treated as empty. On a multiplayer server, anchors follow the pose reported by nearby clients, so they trail the animation by a few ticks and are unavailable when no player is near the mob. Keep a fallback for that case, and time server-side checks slightly after the keyframe they belong to.
 
+### Standing on hitboxes
+
+Any hitbox can also be a collider, separate from its role:
+
+| Method | Effect |
+| --- | --- |
+| `platform()` | Entities can stand on top of it, like a Happy Ghast. They pass through it from below and the sides. |
+| `solid()` | Blocks movement from every side, like a boat or shulker. |
+
+```java
+private static final AzHitboxSet HITBOXES = AzHitboxSet.builder()
+    .add("deck", "platform", h -> h.anchor().platform())
+    .build();
+```
+
+Entities standing on a collider move and turn with it, whether the entity walks, turns, or an animation moves the bone, so lifts, elevators and turntables carry players along. Sneaking players stop at a collider's edge the same way they stop at a block's edge.
+
+Override these on the holder to adjust colliders:
+
+```java
+@Override
+public boolean canCollideWithHitbox(AzHitbox hitbox, Entity entity) {
+    return entity instanceof PlayerEntity;
+}
+
+@Override
+public boolean shouldRotateHitboxRiders(AzHitbox hitbox) {
+    return false;
+}
+```
+
+Colliders use the world-axis box that encloses the hitbox, so keep platform bones level; a tilted hitbox collides as its enclosing box. Rider rotation follows the hitbox's heading, so a hitbox whose bone points straight up or down does not turn riders. Colliders on mobs only work on the server while its hitbox pose is live, so keep a player near or keep `serverSync` on.
+
 ## Reacting to hits
 
 `onHitboxHit` runs at the start of `LivingEntity#damage(Entity, int)`, on the server (or in the single player world), and returns the damage to apply:
