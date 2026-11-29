@@ -1,10 +1,10 @@
 package mod.azure.azurelib.common.render.layer;
 
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 
 import mod.azure.azurelib.common.cache.texture.EmissiveMapTexture;
 import mod.azure.azurelib.common.render.AzRendererPipelineContext;
