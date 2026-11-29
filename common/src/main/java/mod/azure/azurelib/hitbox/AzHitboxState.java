@@ -71,12 +71,20 @@ public final class AzHitboxState {
 
     private long cacheEnabledMask;
 
+    final double[] colliderHistory;
+
+    final boolean[] colliderHistoryValid;
+
+    long colliderHistoryTime = Long.MIN_VALUE;
+
     AzHitboxState(AzHitboxSet set) {
         this.set = set;
         this.count = set.size();
         this.pose = new float[count * FLOATS_PER_BOX];
         this.active = new boolean[count];
         this.worldCache = new AzOrientedBox[count];
+        this.colliderHistory = new double[count * 4];
+        this.colliderHistoryValid = new boolean[count];
     }
 
     public AzHitboxSet set() {
