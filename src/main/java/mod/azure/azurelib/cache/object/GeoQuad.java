@@ -126,4 +126,90 @@ public final class GeoQuad {
 
         return new GeoQuad(vertices, normal, direction);
     }
+
+    private static final float UV_EPSILON = 1.0E-5f;
+
+    public static GeoQuad clipToTexture(GeoQuad quad) {
+        if (quad == null) {
+            return null;
+        }
+
+        GeoVertex[] vertices = quad.vertices();
+        float minU = Float.POSITIVE_INFINITY, maxU = Float.NEGATIVE_INFINITY;
+        float minV = Float.POSITIVE_INFINITY, maxV = Float.NEGATIVE_INFINITY;
+
+        for (GeoVertex vertex : vertices) {
+            minU = Math.min(minU, vertex.texU());
+            maxU = Math.max(maxU, vertex.texU());
+            minV = Math.min(minV, vertex.texV());
+            maxV = Math.max(maxV, vertex.texV());
+        }
+
+        if (
+            minU >= -UV_EPSILON && maxU <= 1f + UV_EPSILON && minV >= -UV_EPSILON && maxV <= 1f + UV_EPSILON
+        ) {
+            return quad;
+        }
+
+        float clipMinU = Math.max(minU, 0f), clipMaxU = Math.min(maxU, 1f);
+        float clipMinV = Math.max(minV, 0f), clipMaxV = Math.min(maxV, 1f);
+
+        if (!rangeVisible(minU, maxU, clipMinU, clipMaxU) || !rangeVisible(minV, maxV, clipMinV, clipMaxV)) {
+            return null;
+        }
+
+        GeoVertex v0 = vertices[0];
+        GeoVertex v1 = vertices[1];
+        GeoVertex v3 = vertices[3];
+        float du1 = v1.texU() - v0.texU(), dv1 = v1.texV() - v0.texV();
+        float du2 = v3.texU() - v0.texU(), dv2 = v3.texV() - v0.texV();
+        float det = du1 * dv2 - dv1 * du2;
+        GeoVertex[] clipped = new GeoVertex[vertices.length];
+
+        if (Math.abs(det) < 1.0E-12f) {
+            for (int i = 0; i < vertices.length; i++) {
+                GeoVertex vertex = vertices[i];
+                clipped[i] = vertex.withUVs(
+                    clamp(vertex.texU(), clipMinU, clipMaxU),
+                    clamp(vertex.texV(), clipMinV, clipMaxV)
+                );
+            }
+
+            return new GeoQuad(clipped, quad.normal(), quad.direction());
+        }
+
+        Vector3f p0 = v0.position();
+        Vector3f p1 = v1.position();
+        Vector3f p3 = v3.position();
+
+        for (int i = 0; i < vertices.length; i++) {
+            GeoVertex vertex = vertices[i];
+            float u = clamp(vertex.texU(), clipMinU, clipMaxU);
+            float v = clamp(vertex.texV(), clipMinV, clipMaxV);
+            float du = u - v0.texU(), dv = v - v0.texV();
+            float a = (du * dv2 - dv * du2) / det;
+            float b = (dv * du1 - du * dv1) / det;
+            Vector3f position = new Vector3f(
+                p0.x() + a * (p1.x() - p0.x()) + b * (p3.x() - p0.x()),
+                p0.y() + a * (p1.y() - p0.y()) + b * (p3.y() - p0.y()),
+                p0.z() + a * (p1.z() - p0.z()) + b * (p3.z() - p0.z())
+            );
+
+            clipped[i] = new GeoVertex(position, u, v);
+        }
+
+        return new GeoQuad(clipped, quad.normal(), quad.direction());
+    }
+
+    private static boolean rangeVisible(float min, float max, float clipMin, float clipMax) {
+        if (max - min <= UV_EPSILON) {
+            return min >= -UV_EPSILON && max <= 1f + UV_EPSILON;
+        }
+
+        return clipMax - clipMin > UV_EPSILON;
+    }
+
+    private static float clamp(float value, float min, float max) {
+        return value < min ? min : Math.min(value, max);
+    }
 }

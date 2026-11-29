@@ -1,5 +1,6 @@
 package mod.azure.azurelib.hitbox;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
 
@@ -18,6 +19,14 @@ public interface AzHitboxHolder {
     }
 
     default boolean isHitboxEnabled(AzHitbox hitbox) {
+        return true;
+    }
+
+    default boolean canCollideWithHitbox(AzHitbox hitbox, Entity entity) {
+        return true;
+    }
+
+    default boolean shouldRotateHitboxRiders(AzHitbox hitbox) {
         return true;
     }
 }

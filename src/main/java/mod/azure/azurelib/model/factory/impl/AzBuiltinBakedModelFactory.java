@@ -35,7 +35,7 @@ public final class AzBuiltinBakedModelFactory extends AzBakedModelFactory {
 
     @Override
     public AzBakedModel constructGeoModel(GeometryTree geometryTree) {
-        ArrayList<AzBone> bones = new ArrayList<AzBone>();
+        ArrayList<AzBone> bones = new ArrayList<>();
 
         for (BoneStructure boneStructure : geometryTree.topLevelBones().values()) {
             bones.add(constructBone(boneStructure, geometryTree.properties(), null));
@@ -155,7 +155,8 @@ public final class AzBuiltinBakedModelFactory extends AzBakedModelFactory {
             cube,
             (float) properties.textureWidth(),
             (float) properties.textureHeight(),
-            mirror
+            mirror,
+            properties.shouldClipUvs()
         );
 
         return new GeoCube(quads, pivot, rotation, size, inflate, mirror);
