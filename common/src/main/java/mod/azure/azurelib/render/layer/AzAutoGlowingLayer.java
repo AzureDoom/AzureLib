@@ -6,10 +6,10 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 
 import mod.azure.azurelib.cache.texture.AnimatableTexture;
 import mod.azure.azurelib.cache.texture.AutoGlowingTexture;
