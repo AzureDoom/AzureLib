@@ -255,26 +255,31 @@ public abstract class AzBakedModelFactory {
         float textureHeight,
         boolean mirror
     ) {
-        GeoQuad[] quads = new GeoQuad[6];
+        return buildQuads(uvUnion, vertices, cube, textureWidth, textureHeight, mirror, false);
+    }
 
-        quads[0] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.WEST)
-        );
-        quads[1] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.EAST)
-        );
-        quads[2] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.NORTH)
-        );
-        quads[3] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.SOUTH)
-        );
-        quads[4] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.UP)
-        );
-        quads[5] = dropIfDegenerate(
-            buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, Direction.DOWN)
-        );
+    public GeoQuad[] buildQuads(
+        UVUnion uvUnion,
+        VertexSet vertices,
+        Cube cube,
+        float textureWidth,
+        float textureHeight,
+        boolean mirror,
+        boolean clipUvs
+    ) {
+        GeoQuad[] quads = new GeoQuad[6];
+        Direction[] directions = {
+            Direction.WEST,
+            Direction.EAST,
+            Direction.NORTH,
+            Direction.SOUTH,
+            Direction.UP,
+            Direction.DOWN };
+
+        for (int i = 0; i < directions.length; i++) {
+            GeoQuad quad = buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, directions[i]);
+            quads[i] = dropIfDegenerate(clipUvs ? GeoQuad.clipToTexture(quad) : quad);
+        }
 
         return quads;
     }

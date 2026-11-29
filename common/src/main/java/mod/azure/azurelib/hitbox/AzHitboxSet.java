@@ -26,6 +26,8 @@ public final class AzHitboxSet {
 
     private final float maxHalfExtent;
 
+    private final boolean hasColliders;
+
     private AzHitboxSet(Builder builder) {
         this.hitboxes = List.copyOf(builder.hitboxes);
         var map = new HashMap<String, Integer>();
@@ -43,6 +45,11 @@ public final class AzHitboxSet {
         this.poseTimeoutTicks = builder.poseTimeoutTicks;
         this.maxReach = builder.maxReach;
         this.maxHalfExtent = builder.maxHalfExtent;
+        this.hasColliders = hitboxes.stream().anyMatch(AzHitbox::hasCollider);
+
+        if (hasColliders) {
+            AzHitboxPlatforms.markCollidersPresent();
+        }
     }
 
     public static Builder builder() {
@@ -89,6 +96,10 @@ public final class AzHitboxSet {
 
     public int poseTimeoutTicks() {
         return poseTimeoutTicks;
+    }
+
+    public boolean hasColliders() {
+        return hasColliders;
     }
 
     public float maxHalfExtent() {
