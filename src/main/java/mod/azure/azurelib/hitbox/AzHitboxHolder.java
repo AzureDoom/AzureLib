@@ -42,4 +42,12 @@ public interface AzHitboxHolder {
     default boolean isHitboxEnabled(AzHitbox hitbox) {
         return true;
     }
+
+    default boolean canCollideWithHitbox(AzHitbox hitbox, Entity entity) {
+        return true;
+    }
+
+    default boolean shouldRotateHitboxRiders(AzHitbox hitbox) {
+        return true;
+    }
 }

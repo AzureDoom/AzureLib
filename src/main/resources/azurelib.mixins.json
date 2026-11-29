@@ -8,6 +8,7 @@
     "BlockEntityMixin_AzBlockEntityAnimatorCache",
     "EntityMixin_AzEntityAnimatorCache",
     "EntityMixin_AzHitboxState",
+    "EntityMixin_AzHitboxPlatforms",
     "FireballEntityMixin_AzHitboxes",
     "ItemStackMixin_AzAssignIdInInventory",
     "ItemStackMixin_AzItemAnimatorCache",
