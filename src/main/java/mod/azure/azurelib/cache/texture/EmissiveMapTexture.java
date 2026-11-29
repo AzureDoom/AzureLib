@@ -22,7 +22,8 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
 
     private static final String APPENDIX = "_emissive";
 
-    private static final Map<ResourceLocation, Map<ResourceLocation, ResourceLocation>> EMISSIVE_PATHS = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Map<ResourceLocation, ResourceLocation>> EMISSIVE_PATHS =
+        new ConcurrentHashMap<>();
 
     @Nullable
     private BufferedImage generatedImage;
@@ -56,10 +57,13 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
 
     public static ResourceLocation getEmissiveResource(ResourceLocation baseResource, ResourceLocation emissiveMap) {
         ResourceLocation path = EMISSIVE_PATHS.computeIfAbsent(baseResource, base -> new ConcurrentHashMap<>())
-            .computeIfAbsent(emissiveMap, map -> new ResourceLocation(
-                "azurelib",
-                "generated/emissive/" + encodeLocation(baseResource) + "/" + encodeLocation(map) + ".png"
-            ));
+            .computeIfAbsent(
+                emissiveMap,
+                map -> new ResourceLocation(
+                    "azurelib",
+                    "generated/emissive/" + encodeLocation(baseResource) + "/" + encodeLocation(map) + ".png"
+                )
+            );
 
         AnimatableTexture.ensureLoaded(baseResource);
 

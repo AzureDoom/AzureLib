@@ -78,7 +78,26 @@ public final class ModelProperties {
         double[] visibleBoundsOffset,
         Double visibleBoundsWidth
     ) {
-        this(animationArmsDown, animationArmsOutFront, animationDontShowArmor, animationInvertedCrouch, animationNoHeadBob, animationSingleArmAnimation, animationSingleLegAnimation, animationStationaryLegs, animationStatueOfLibertyArms, animationUpsideDown, identifier, preserveModelPose, textureHeight, textureWidth, visibleBoundsHeight, visibleBoundsOffset, visibleBoundsWidth, null);
+        this(
+            animationArmsDown,
+            animationArmsOutFront,
+            animationDontShowArmor,
+            animationInvertedCrouch,
+            animationNoHeadBob,
+            animationSingleArmAnimation,
+            animationSingleLegAnimation,
+            animationStationaryLegs,
+            animationStatueOfLibertyArms,
+            animationUpsideDown,
+            identifier,
+            preserveModelPose,
+            textureHeight,
+            textureWidth,
+            visibleBoundsHeight,
+            visibleBoundsOffset,
+            visibleBoundsWidth,
+            null
+        );
     }
 
     public ModelProperties(

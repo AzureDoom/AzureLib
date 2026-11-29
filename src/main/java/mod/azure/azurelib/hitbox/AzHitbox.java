@@ -42,7 +42,22 @@ public final class AzHitbox {
         Set<String> tags,
         AzHitboxRole role
     ) {
-        this(name, bone, sizeX, sizeY, sizeZ, offsetX, offsetY, offsetZ, inflate, anchorAtPivot, damageMultiplier, tags, role, AzHitboxCollider.NONE);
+        this(
+            name,
+            bone,
+            sizeX,
+            sizeY,
+            sizeZ,
+            offsetX,
+            offsetY,
+            offsetZ,
+            inflate,
+            anchorAtPivot,
+            damageMultiplier,
+            tags,
+            role,
+            AzHitboxCollider.NONE
+        );
     }
 
     public AzHitbox(

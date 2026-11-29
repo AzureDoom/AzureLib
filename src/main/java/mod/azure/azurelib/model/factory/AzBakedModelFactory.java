@@ -265,7 +265,13 @@ public abstract class AzBakedModelFactory {
         boolean clipUvs
     ) {
         GeoQuad[] quads = new GeoQuad[6];
-        EnumFacing[] directions = { EnumFacing.WEST, EnumFacing.EAST, EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.UP, EnumFacing.DOWN };
+        EnumFacing[] directions = {
+            EnumFacing.WEST,
+            EnumFacing.EAST,
+            EnumFacing.NORTH,
+            EnumFacing.SOUTH,
+            EnumFacing.UP,
+            EnumFacing.DOWN };
 
         for (int i = 0; i < directions.length; i++) {
             GeoQuad quad = buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, directions[i]);

@@ -473,8 +473,10 @@ public class AnimatableTexture extends SimpleTexture {
                 ResourceLocation location = texture.generatedLocation();
                 EmissiveAttachment attachment = this.emissiveAttachments.get(location);
 
-                if (attachment != null && attachment.texture == texture && attachment.image == emissiveMap
-                    && attachment.allocatedTextureId == texture.getGlTextureId()) {
+                if (
+                    attachment != null && attachment.texture == texture && attachment.image == emissiveMap
+                        && attachment.allocatedTextureId == texture.getGlTextureId()
+                ) {
                     return;
                 }
 
