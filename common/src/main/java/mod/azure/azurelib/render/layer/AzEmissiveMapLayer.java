@@ -1,10 +1,10 @@
 package mod.azure.azurelib.render.layer;
 
 import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 
 import mod.azure.azurelib.cache.texture.EmissiveMapTexture;
 import mod.azure.azurelib.core.object.Color;
