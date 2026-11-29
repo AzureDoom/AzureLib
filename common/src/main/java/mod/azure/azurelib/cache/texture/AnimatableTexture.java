@@ -22,10 +22,10 @@ import org.jspecify.annotations.NonNull;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -91,14 +91,24 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
         if (texture instanceof AnimatableTexture || texture.getClass() != SimpleTexture.class)
             return;
         try {
-            if (mc.getResourceManager().getResourceOrThrow(location).metadata().getSection(AnimationMetadataSection.TYPE).isPresent())
+            if (
+                mc.getResourceManager()
+                    .getResourceOrThrow(location)
+                    .metadata()
+                    .getSection(AnimationMetadataSection.TYPE)
+                    .isPresent()
+            )
                 manager.registerAndLoad(location, new AnimatableTexture(location));
         } catch (IOException ignored) {}
     }
 
-    int sheetWidth() { return this.sourceImage.getWidth(); }
+    int sheetWidth() {
+        return this.sourceImage.getWidth();
+    }
 
-    int sheetHeight() { return this.sourceImage.getHeight(); }
+    int sheetHeight() {
+        return this.sourceImage.getHeight();
+    }
 
     void setEmissiveMapTexture(EmissiveMapTexture texture, NativeImage image) {
         if (this.animationContents != null)
@@ -176,8 +186,10 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
         );
         this.textureView = gpuDevice.createTextureView(this.texture);
 
-        if (this.isAnimated) this.animationContents.animatedTexture.uploadCurrentFrame();
-        else upload(this.texture, image, this.frameWidth, this.frameHeight);
+        if (this.isAnimated)
+            this.animationContents.animatedTexture.uploadCurrentFrame();
+        else
+            upload(this.texture, image, this.frameWidth, this.frameHeight);
     }
 
     @Override
@@ -217,7 +229,8 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
     }
 
     public static void setAndUpdate(Identifier texturePath, int frameTick) {
-        if (texturePath == null) return;
+        if (texturePath == null)
+            return;
         ensureLoaded(texturePath);
         AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(texturePath);
 
@@ -392,10 +405,16 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
             protected NativeImage glowmaskInterpolatedFrame = null;
 
             private int currentFramePosition;
+
             private long lastAnimationTick = -1;
+
             private final Map<Identifier, EmissiveAttachment> emissiveAttachments = new HashMap<>();
 
-            private record EmissiveAttachment(EmissiveMapTexture texture, NativeImage image, GpuTexture gpu) {}
+            private record EmissiveAttachment(
+                EmissiveMapTexture texture,
+                NativeImage image,
+                GpuTexture gpu
+            ) {}
 
             protected int currentSubframe;
 
@@ -497,7 +516,10 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
                 var key = texture.generatedLocation();
                 var attachment = this.emissiveAttachments.get(key);
                 var gpu = texture.getTexture();
-                if (attachment != null && attachment.texture() == texture && attachment.image() == image && attachment.gpu() == gpu)
+                if (
+                    attachment != null && attachment.texture() == texture && attachment.image() == image && attachment
+                        .gpu() == gpu
+                )
                     return;
                 this.emissiveAttachments.put(key, new EmissiveAttachment(texture, image, gpu));
                 texture.registerAnimatedCoverage(image, frameSize.width(), frameSize.height());
@@ -506,9 +528,11 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
 
             public void setCurrentFrame(int ticks) {
                 onRenderThread(() -> {
-                    if (AnimationContents.this != AnimatableTexture.this.animationContents) return;
+                    if (AnimationContents.this != AnimatableTexture.this.animationContents)
+                        return;
                     long tick = Math.floorMod(ticks, this.totalFrameTime);
-                    if (tick == this.lastAnimationTick) return;
+                    if (tick == this.lastAnimationTick)
+                        return;
                     this.lastAnimationTick = tick;
                     int previousPosition = this.currentFramePosition;
                     int previousSubframe = this.currentSubframe;
@@ -522,25 +546,35 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
                         }
                         elapsed += frame.time();
                     }
-                    if (previousPosition != this.currentFramePosition || (this.interpolating && previousSubframe != this.currentSubframe))
+                    if (
+                        previousPosition != this.currentFramePosition || (this.interpolating
+                            && previousSubframe != this.currentSubframe)
+                    )
                         uploadCurrentFrame();
                 });
             }
 
             private void uploadCurrentFrame() {
                 uploadFrame(AnimatableTexture.this.texture, this.baseImage, false);
-                if (this.glowmaskImage != null) uploadFrame(glowMaskGpuTexture(), this.glowmaskImage, false);
+                if (this.glowmaskImage != null)
+                    uploadFrame(glowMaskGpuTexture(), this.glowmaskImage, false);
                 var iterator = this.emissiveAttachments.values().iterator();
                 while (iterator.hasNext()) {
                     var attachment = iterator.next();
-                    if (!attachment.texture().isCurrentImage(attachment.image()) || attachment.gpu() != attachment.texture().getTexture())
+                    if (
+                        !attachment.texture().isCurrentImage(attachment.image()) || attachment.gpu() != attachment
+                            .texture()
+                            .getTexture()
+                    )
                         iterator.remove();
-                    else uploadFrame(attachment.gpu(), attachment.image(), true);
+                    else
+                        uploadFrame(attachment.gpu(), attachment.image(), true);
                 }
             }
 
             private void uploadFrame(GpuTexture target, NativeImage sheet, boolean interpolateAlpha) {
-                if (target == null || target.isClosed()) return;
+                if (target == null || target.isClosed())
+                    return;
                 var frame = this.frames[this.currentFramePosition];
                 int next = this.frames[(this.currentFramePosition + 1) % this.frames.length].index();
                 if (!this.interpolating || this.currentSubframe == 0 || frame.index() == next) {

@@ -1,25 +1,26 @@
 package mod.azure.azurelib.cache.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import mod.azure.azurelib.AzureLib;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-
-import org.jspecify.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
-import net.minecraft.client.renderer.texture.TextureContents;
-import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import java.util.ArrayList;
+import org.jspecify.annotations.Nullable;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+
+import mod.azure.azurelib.AzureLib;
 
 public class EmissiveMapTexture extends AzAbstractTexture {
 
@@ -117,8 +118,12 @@ public class EmissiveMapTexture extends AzAbstractTexture {
         try {
             Resource base = resourceManager.getResourceOrThrow(this.textureBase);
             Resource mask = resourceManager.getResourceOrThrow(this.emissiveMap);
-            try (InputStream baseStream = base.open(); InputStream maskStream = mask.open();
-                 NativeImage baseImage = NativeImage.read(baseStream); NativeImage maskImage = NativeImage.read(maskStream)) {
+            try (
+                InputStream baseStream = base.open();
+                InputStream maskStream = mask.open();
+                NativeImage baseImage = NativeImage.read(baseStream);
+                NativeImage maskImage = NativeImage.read(maskStream)
+            ) {
                 if (baseImage.getWidth() != maskImage.getWidth() || baseImage.getHeight() != maskImage.getHeight()) {
                     AzureLib.LOGGER.error("Invalid emissive map: {}", this.emissiveMap);
                     return emptyContents();
@@ -136,16 +141,30 @@ public class EmissiveMapTexture extends AzAbstractTexture {
                             int count = columns * (sheet.getHeight() / h);
                             var frames = new ArrayList<Integer>();
                             animation.frames().ifPresent(list -> list.forEach(frame -> {
-                                if (frame.index() >= 0 && frame.index() < count && frame.time().orElse(animation.defaultFrameTime()) > 0)
+                                if (
+                                    frame.index() >= 0 && frame.index() < count && frame.time()
+                                        .orElse(animation.defaultFrameTime()) > 0
+                                )
                                     frames.add(frame.index());
                             }));
                             if (animation.frames().isEmpty() && animation.defaultFrameTime() > 0) {
-                                for (int i = 0; i < count; i++) frames.add(i);
+                                for (int i = 0; i < count; i++)
+                                    frames.add(i);
                             }
                             if (frames.size() > 1) {
                                 upload = new NativeImage(w, h, true);
                                 int first = frames.getFirst();
-                                sheet.copyRect(upload, first % columns * w, first / columns * h, 0, 0, w, h, false, false);
+                                sheet.copyRect(
+                                    upload,
+                                    first % columns * w,
+                                    first / columns * h,
+                                    0,
+                                    0,
+                                    w,
+                                    h,
+                                    false,
+                                    false
+                                );
                             }
                         }
                     }
@@ -157,7 +176,8 @@ public class EmissiveMapTexture extends AzAbstractTexture {
                     return new TextureContents(upload, metadata);
                 } catch (RuntimeException | Error e) {
                     sheet.close();
-                    if (upload != null) upload.close();
+                    if (upload != null)
+                        upload.close();
                     throw e;
                 }
             }
@@ -174,19 +194,24 @@ public class EmissiveMapTexture extends AzAbstractTexture {
     public void apply(@NonNull TextureContents contents) {
         NativeImage sheet = this.pendingSheet;
         this.pendingSheet = null;
-        if (this.generatedImage != null) this.generatedImage.close();
+        if (this.generatedImage != null)
+            this.generatedImage.close();
         this.generatedImage = sheet;
         this.animatedStorage = sheet != null && (contents.image().getWidth() != sheet.getWidth()
             || contents.image().getHeight() != sheet.getHeight());
         super.apply(contents);
-        if (sheet == null) AzGlowCoverage.registerNothing(this.generatedLocation);
-        else AzGlowCoverage.register(this.generatedLocation, sheet);
+        if (sheet == null)
+            AzGlowCoverage.registerNothing(this.generatedLocation);
+        else
+            AzGlowCoverage.register(this.generatedLocation, sheet);
     }
 
     @Override
     public void close() {
-        if (this.generatedImage != null) this.generatedImage.close();
-        if (this.pendingSheet != null) this.pendingSheet.close();
+        if (this.generatedImage != null)
+            this.generatedImage.close();
+        if (this.pendingSheet != null)
+            this.pendingSheet.close();
         this.generatedImage = null;
         this.pendingSheet = null;
         AzGlowCoverage.unregister(this.generatedLocation);

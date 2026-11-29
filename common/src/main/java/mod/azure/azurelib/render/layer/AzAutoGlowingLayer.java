@@ -3,15 +3,15 @@ package mod.azure.azurelib.render.layer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.ToIntFunction;
 import java.util.function.Function;
-import net.minecraft.resources.Identifier;
-import mod.azure.azurelib.cache.texture.AnimatableTexture;
+import java.util.function.ToIntFunction;
 
+import mod.azure.azurelib.cache.texture.AnimatableTexture;
 import mod.azure.azurelib.cache.texture.AzAbstractTexture;
 import mod.azure.azurelib.cache.texture.AzGlowCoverage;
 import mod.azure.azurelib.core.object.Color;
@@ -109,10 +109,16 @@ public class AzAutoGlowingLayer<K, T> implements AzRenderLayer<K, T> {
             context.setPackedLight(getPackedLight(context));
 
             if (canReuseModelPass(context) && context.isModelPassMirrorable()) {
-                context.multiBufferSource().mirror(
-                    context.modelPassRenderType(), context.modelPassStart(), context.modelPassEnd(),
-                    renderType, context.packedLight(), tint, filter
-                );
+                context.multiBufferSource()
+                    .mirror(
+                        context.modelPassRenderType(),
+                        context.modelPassStart(),
+                        context.modelPassEnd(),
+                        renderType,
+                        context.packedLight(),
+                        tint,
+                        filter
+                    );
             } else {
                 context.setVertexConsumer(context.multiBufferSource().getBuffer(renderType));
                 renderPipeline.reRender(context);

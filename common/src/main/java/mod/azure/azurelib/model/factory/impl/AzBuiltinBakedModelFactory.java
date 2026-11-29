@@ -154,7 +154,8 @@ public final class AzBuiltinBakedModelFactory extends AzBakedModelFactory {
             cube,
             (float) properties.textureWidth(),
             (float) properties.textureHeight(),
-            mirror
+            mirror,
+            properties.shouldClipUvs()
         );
 
         return new AzCube(quads, pivot, rotation, size, inflate, mirror);
