@@ -51,6 +51,14 @@ public final class ModelProperties {
 
     private final Double visibleBoundsWidth;
 
+    public static final String CLIP_UVS_KEY = "azurelib:clip_uvs";
+
+    private final Boolean clipUvs;
+
+    public boolean shouldClipUvs() {
+        return Boolean.TRUE.equals(clipUvs);
+    }
+
     public ModelProperties(
         Boolean animationArmsDown,
         Boolean animationArmsOutFront,
@@ -70,6 +78,29 @@ public final class ModelProperties {
         double[] visibleBoundsOffset,
         Double visibleBoundsWidth
     ) {
+        this(animationArmsDown, animationArmsOutFront, animationDontShowArmor, animationInvertedCrouch, animationNoHeadBob, animationSingleArmAnimation, animationSingleLegAnimation, animationStationaryLegs, animationStatueOfLibertyArms, animationUpsideDown, identifier, preserveModelPose, textureHeight, textureWidth, visibleBoundsHeight, visibleBoundsOffset, visibleBoundsWidth, null);
+    }
+
+    public ModelProperties(
+        Boolean animationArmsDown,
+        Boolean animationArmsOutFront,
+        Boolean animationDontShowArmor,
+        Boolean animationInvertedCrouch,
+        Boolean animationNoHeadBob,
+        Boolean animationSingleArmAnimation,
+        Boolean animationSingleLegAnimation,
+        Boolean animationStationaryLegs,
+        Boolean animationStatueOfLibertyArms,
+        Boolean animationUpsideDown,
+        String identifier,
+        Boolean preserveModelPose,
+        double textureHeight,
+        double textureWidth,
+        Double visibleBoundsHeight,
+        double[] visibleBoundsOffset,
+        Double visibleBoundsWidth,
+        Boolean clipUvs
+    ) {
         this.animationArmsDown = animationArmsDown;
         this.animationArmsOutFront = animationArmsOutFront;
         this.animationDontShowArmor = animationDontShowArmor;
@@ -87,6 +118,7 @@ public final class ModelProperties {
         this.visibleBoundsHeight = visibleBoundsHeight;
         this.visibleBoundsOffset = visibleBoundsOffset;
         this.visibleBoundsWidth = visibleBoundsWidth;
+        this.clipUvs = clipUvs;
     }
 
     public Boolean animationArmsDown() {
@@ -244,6 +276,8 @@ public final class ModelProperties {
             );
             Double visibleBoundsWidth = JsonUtil.getOptionalDouble(obj, "visible_bounds_width");
 
+            Boolean clipUvs = JsonUtil.getOptionalBoolean(obj, CLIP_UVS_KEY);
+
             return new ModelProperties(
                 animationArmsDown,
                 animationArmsOutFront,
@@ -261,7 +295,8 @@ public final class ModelProperties {
                 textureWidth,
                 visibleBoundsHeight,
                 visibleBoundsOffset,
-                visibleBoundsWidth
+                visibleBoundsWidth,
+                clipUvs
             );
         };
     }

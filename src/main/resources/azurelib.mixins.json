@@ -9,6 +9,7 @@
     "EntityArrowMixin_AzHitboxes",
     "EntityLivingBaseMixin_AzHitboxDamage",
     "EntityMixin_AzHitboxState",
+    "EntityMixin_AzHitboxPlatforms",
     "ItemStackMixin_AzAssignIdInInventory",
     "NetHandlerPlayServerMixin_AzHitboxReach",
     "ProjectileHelperMixin_AzHitboxes"

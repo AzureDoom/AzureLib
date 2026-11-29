@@ -25,6 +25,8 @@ public final class AzHitbox {
 
     private final AzHitboxRole role;
 
+    private final AzHitboxCollider collider;
+
     public AzHitbox(
         String name,
         String bone,
@@ -40,6 +42,25 @@ public final class AzHitbox {
         Set<String> tags,
         AzHitboxRole role
     ) {
+        this(name, bone, sizeX, sizeY, sizeZ, offsetX, offsetY, offsetZ, inflate, anchorAtPivot, damageMultiplier, tags, role, AzHitboxCollider.NONE);
+    }
+
+    public AzHitbox(
+        String name,
+        String bone,
+        float sizeX,
+        float sizeY,
+        float sizeZ,
+        float offsetX,
+        float offsetY,
+        float offsetZ,
+        float inflate,
+        boolean anchorAtPivot,
+        float damageMultiplier,
+        Set<String> tags,
+        AzHitboxRole role,
+        AzHitboxCollider collider
+    ) {
         this.name = Objects.requireNonNull(name, "name");
         this.bone = Objects.requireNonNull(bone, "bone");
         this.sizeX = sizeX;
@@ -53,6 +74,7 @@ public final class AzHitbox {
         this.damageMultiplier = damageMultiplier;
         this.tags = Collections.unmodifiableSet(new LinkedHashSet<>(tags));
         this.role = Objects.requireNonNull(role, "role");
+        this.collider = Objects.requireNonNull(collider, "collider");
     }
 
     public static Builder builder(String bone) {
@@ -131,6 +153,14 @@ public final class AzHitbox {
         return tags.contains(tag);
     }
 
+    public AzHitboxCollider collider() {
+        return collider;
+    }
+
+    public boolean hasCollider() {
+        return collider.collides();
+    }
+
     public static final class Builder {
 
         private final String name;
@@ -150,6 +180,8 @@ public final class AzHitbox {
         private final Set<String> tags = new LinkedHashSet<>();
 
         private AzHitboxRole role = AzHitboxRole.COMBAT;
+
+        private AzHitboxCollider collider = AzHitboxCollider.NONE;
 
         private Builder(String name, String bone) {
             this.name = name;
@@ -211,6 +243,19 @@ public final class AzHitbox {
             return role(AzHitboxRole.ANCHOR);
         }
 
+        public Builder collider(AzHitboxCollider collider) {
+            this.collider = collider;
+            return this;
+        }
+
+        public Builder solid() {
+            return collider(AzHitboxCollider.SOLID);
+        }
+
+        public Builder platform() {
+            return collider(AzHitboxCollider.PLATFORM);
+        }
+
         public AzHitbox build() {
             return new AzHitbox(
                 name,
@@ -225,7 +270,8 @@ public final class AzHitbox {
                 anchorAtPivot,
                 damageMultiplier,
                 tags,
-                role
+                role,
+                collider
             );
         }
     }
