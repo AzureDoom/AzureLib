@@ -11,6 +11,30 @@
         "name": "Config API",
         "icon": "Notebook"
     },
+    "azurenavigation_101.mdx": {
+        "name": "AzureNavigation 101",
+        "icon": "Info"
+    },
+    "hitboxes.mdx": {
+        "name": "Bone Hitboxes",
+        "icon": "Target"
+    },
+    "bone_sockets.mdx": {
+        "name": "Bone Sockets and Attachments",
+        "icon": "Anchor"
+    },
+    "limb_health.mdx": {
+        "name": "Limb Health",
+        "icon": "HeartCrack"
+    },
+    "morph_compat.mdx": {
+        "name": "Morph Compatibility",
+        "icon": "Shapes"
+    },
+    "meshes.mdx": {
+        "name": "Polygon Meshes and Skinning",
+        "icon": "Shapes"
+    },
     "misc.mdx": {
         "name": "Miscellaneous Features",
         "icon": "Info"
