@@ -38,6 +38,7 @@ neoForge {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
+    compileOnly "curse.maven:geckolib-388172:9770647"
 }
 
  def keyPropsFile = new File(rootProject.projectDir, "key.properties")

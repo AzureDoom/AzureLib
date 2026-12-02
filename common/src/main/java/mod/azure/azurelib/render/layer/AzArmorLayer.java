@@ -2,6 +2,7 @@ package mod.azure.azurelib.render.layer;
 
 import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
+import mod.azure.azurelib.compat.geckolib.GeckoLibArmorCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -183,6 +184,9 @@ public class AzArmorLayer<T extends LivingEntity> implements AzRenderLayer<UUID,
                 prepModelPartForRender(context, bone, modelPart);
                 renderAzArmorPiece(renderer, context, bone, slot, armorStack, modelPart, model);
             }
+        } else if (GeckoLibArmorCompat.hasArmorRenderer(armorStack, slot)) {
+            prepModelPartForRender(context, bone, modelPart);
+            renderGeckoLibArmorPiece(context, bone, slot, armorStack, modelPart, model);
         } else if (armorStack.has(DataComponents.EQUIPPABLE) && HumanoidArmorLayer.shouldRender(armorStack, slot)) {
             prepModelPartForRender(context, bone, modelPart);
             renderArmorPiece(context, bone, slot, armorStack, modelPart, model);
@@ -261,6 +265,36 @@ public class AzArmorLayer<T extends LivingEntity> implements AzRenderLayer<UUID,
             modelPart,
             context.packedLight()
         );
+    }
+
+    protected void renderGeckoLibArmorPiece(
+            AzRendererPipelineContext<UUID, T> context,
+            AzBone bone,
+            EquipmentSlot slot,
+            ItemStack armorStack,
+            ModelPart modelPart,
+            HumanoidModel<HumanoidRenderState> baseModel
+    ) {
+        var submission = GeckoLibArmorCompat.prepareArmorPiece(
+                context.animatable(),
+                armorStack,
+                slot,
+                baseModel,
+                modelPart,
+                context.partialTick(),
+                context.packedLight(),
+                context.packedOverlay()
+        );
+
+        if (submission == null) {
+            return;
+        }
+
+        context.multiBufferSource()
+                .defer(
+                        context.poseStack(),
+                        submission::accept
+                );
     }
 
     /**
