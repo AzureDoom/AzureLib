@@ -1,5 +1,6 @@
 package mod.azure.azurelib.neoforge;
 
+import mod.azure.azurelib.compat.bettercombat.AzBetterCombatCompat;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -51,6 +52,9 @@ public class ClientListener {
                     )
                 )
             );
+        }
+        if (ModList.get().isLoaded("bettercombat")) {
+            event.enqueueWork(AzBetterCombatCompat::init);
         }
     }
 

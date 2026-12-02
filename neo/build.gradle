@@ -39,6 +39,7 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
     compileOnly "curse.maven:geckolib-388172:9770647"
+    compileOnly "curse.maven:better-combat-by-daedelus-639842:8486482"
 }
 
  def keyPropsFile = new File(rootProject.projectDir, "key.properties")
