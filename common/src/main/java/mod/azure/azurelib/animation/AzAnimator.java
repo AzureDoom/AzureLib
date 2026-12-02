@@ -4,8 +4,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.MoonPhase;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 
 import mod.azure.azurelib.AzureLib;
@@ -13,8 +17,12 @@ import mod.azure.azurelib.animation.cache.AzBakedAnimationCache;
 import mod.azure.azurelib.animation.cache.AzBoneCache;
 import mod.azure.azurelib.animation.controller.AzAnimationControllerContainer;
 import mod.azure.azurelib.animation.molang.AzMolangQueryContext;
+import mod.azure.azurelib.animation.pose.AzPoseLayer;
+import mod.azure.azurelib.animation.pose.AzPoseModifierRegistry;
+import mod.azure.azurelib.animation.pose.AzPoseModifiers;
 import mod.azure.azurelib.animation.primitive.AzBakedAnimation;
 import mod.azure.azurelib.core.molang.MolangQueries;
+import mod.azure.azurelib.core.molang.MolangScope;
 import mod.azure.azurelib.core.molang.MolangVariableRef;
 import mod.azure.azurelib.profiling.AzProfileStage;
 import mod.azure.azurelib.profiling.AzProfiler;
@@ -59,6 +67,12 @@ public abstract class AzAnimator<K, T> {
     private final AzAnimationControllerContainer<T> animationControllerContainer;
 
     protected final AzAnimatorConfig config;
+
+    private final AzPoseModifierRegistry<T> poseModifiers = new AzPoseModifierRegistry<>();
+
+    private boolean poseModifiersRegistered;
+
+    private final List<AzAnimatorUpdateHook<T>> updateHooks = new ArrayList<>(0);
 
     public boolean reloadAnimations;
 
@@ -149,12 +163,29 @@ public abstract class AzAnimator<K, T> {
         AzProfiler.begin(AzProfileStage.ANIMATE, animatable);
         this.currentContext.animatable = animatable;
 
+        // Molang variable.* reads and writes go to this animatable's own scope while it animates.
+        MolangScope previousScope = MolangScope.setCurrent(this.currentContext.molangScope());
+
+        try {
+            animateInScope(animatable, partialTicks, updateTimer);
+        } finally {
+            MolangScope.setCurrent(previousScope);
+        }
+
+        AzProfiler.end(AzProfileStage.ANIMATE);
+    }
+
+    private void animateInScope(T animatable, float partialTicks, boolean updateTimer) {
         var boneCache = this.currentContext.boneCache();
         var timer = this.currentContext.timer();
 
         if (updateTimer) {
             timer.tick();
         }
+
+        // Take last frame's procedural offsets back out before anything reads or animates the bones.
+        AzPoseLayer<T> poseLayer = this.currentContext.poseLayer();
+        poseLayer.restore();
 
         if (!hasAnimated) {
             hasAnimated = true;
@@ -166,6 +197,10 @@ public abstract class AzAnimator<K, T> {
         AzProfiler.end(AzProfileStage.MOLANG_SETUP);
 
         if (!boneCache.isEmpty()) {
+            for (int i = 0, n = updateHooks.size(); i < n; i++) {
+                updateHooks.get(i).beforeControllers(animatable, partialTicks);
+            }
+
             for (var controller : animationControllerContainer.getAll()) {
                 AzProfiler.begin(AzProfileStage.CONTROLLER_UPDATE, controller);
                 controller.update();
@@ -183,7 +218,13 @@ public abstract class AzAnimator<K, T> {
         setCustomAnimations(animatable, partialTicks);
         AzProfiler.end(AzProfileStage.CUSTOM_ANIMATIONS);
 
-        AzProfiler.end(AzProfileStage.ANIMATE);
+        AzPoseModifierRegistry<T> modifiers = getPoseModifiers();
+
+        if (!boneCache.isEmpty() && !modifiers.isEmpty()) {
+            AzProfiler.begin(AzProfileStage.POSE_MODIFIERS, animatable);
+            poseLayer.apply(modifiers, animatable, partialTicks);
+            AzProfiler.end(AzProfileStage.POSE_MODIFIERS);
+        }
     }
 
     public void animate(T animatable, float partialTicks) {
@@ -233,12 +274,65 @@ public abstract class AzAnimator<K, T> {
     /**
      * Sets custom animations for the given animatable object. This method is used to define and configure specific
      * animations unique to the context of the animatable and the current render state.
+     * <p>
+     * Writes made here go straight onto the bones and become part of the animated pose, so additive changes accumulate
+     * on bones no controller animated this frame (see {@link AzBoneCache#wasRotationAnimatedThisFrame}). For procedural
+     * posing prefer {@link #registerPoseModifiers}: modifiers are weighted, masked, ordered, and never leak into the
+     * next frame.
+     * </p>
      *
      * @param animatable   The object for which custom animations are being set.
      * @param partialTicks The partial tick time used for interpolating animations smoothly between frames.
      */
     @SuppressWarnings("unused")
     public void setCustomAnimations(T animatable, float partialTicks) {}
+
+    /**
+     * Registers this animator's procedural pose modifiers. Called once, before the first {@link #animate}. Modifiers
+     * run every frame after the controllers, the bone reset pass and {@link #setCustomAnimations}, in priority order,
+     * and their writes are undone before the next frame's controllers run.
+     *
+     * <pre>{@code
+     *
+     * protected void registerPoseModifiers(AzPoseModifierRegistry<MyEntity> modifiers) {
+     *     modifiers.add("look", AzPoseModifiers.headLook("neck", "head"));
+     *     modifiers.add("tail", AzPoseModifiers.spring("tail")).priority(100);
+     * }
+     * }</pre>
+     *
+     * @param modifiers the registry to add to
+     * @see AzPoseModifiers
+     * @see AzAnimationContext#poseLayer()
+     */
+    protected void registerPoseModifiers(AzPoseModifierRegistry<T> modifiers) {}
+
+    /**
+     * Adds a hook that runs every frame just before the controllers update, e.g. to set controller weights from
+     * per-frame values. Blend spaces register themselves here. Hooks run in the order they were added.
+     */
+    public void addUpdateHook(AzAnimatorUpdateHook<T> hook) {
+        if (!updateHooks.contains(hook)) {
+            updateHooks.add(hook);
+        }
+    }
+
+    /** Removes a hook added with {@link #addUpdateHook}. */
+    public void removeUpdateHook(AzAnimatorUpdateHook<T> hook) {
+        updateHooks.remove(hook);
+    }
+
+    /**
+     * This animator's pose modifiers. Addons and compat code may add or remove modifiers here at any time; changes
+     * apply from the next frame.
+     */
+    public AzPoseModifierRegistry<T> getPoseModifiers() {
+        if (!poseModifiersRegistered) {
+            poseModifiersRegistered = true;
+            registerPoseModifiers(poseModifiers);
+        }
+
+        return poseModifiers;
+    }
 
     /**
      * Get the baked animation object used for rendering from the given resource path
@@ -256,6 +350,32 @@ public abstract class AzAnimator<K, T> {
 
     public AzAnimationContext<T> context() {
         return currentContext;
+    }
+
+    /**
+     * Looks up the context this animator keeps for {@code key} without creating one or changing the current context.
+     * Molang's arrow operator uses it to read another animatable's {@code variable.*} values.
+     *
+     * @return the context, or {@code null} if this animator has never animated {@code key}
+     */
+    public @Nullable AzAnimationContext<T> findContext(K key) {
+        return contextCache.get(key);
+    }
+
+    /**
+     * Runs {@code dispatch} on every animator linked to this animator's current context. Called by the command dispatch
+     * paths after a command has been applied to this animator.
+     */
+    public void forEachLinkedAnimator(Consumer<AzAnimator<?, ?>> dispatch) {
+        var context = this.currentContext;
+
+        if (context == null) {
+            return;
+        }
+
+        for (var linked : context.linkedAnimators()) {
+            dispatch.accept(linked);
+        }
     }
 
     public AzAnimationControllerContainer<T> getAnimationControllerContainer() {

@@ -1,5 +1,6 @@
 package mod.azure.azurelib.render.layer;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -29,7 +30,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
-import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -60,8 +60,14 @@ public class AzArmorLayer<T extends LivingEntity> implements AzRenderLayer<UUID,
         );
     }
 
+    /**
+     * Base armor models per bone instance. Entity bones belong to each animator's own copy of the model, so every
+     * wearer gets its own base models and no pose can carry over between them. Keys are weak and compared by identity:
+     * an entry goes away with its entity's bones, and {@link AzBone#equals} (name-based) would otherwise merge the same
+     * bone of different entities back into one shared model.
+     */
     private final Map<AzBone, ArmorModelSet<HumanoidModel<HumanoidRenderState>>> armorModels =
-        new IdentityHashMap<>();
+        new MapMaker().weakKeys().makeMap();
 
     protected final EquipmentLayerRenderer equipmentRenderer;
 
@@ -156,26 +162,33 @@ public class AzArmorLayer<T extends LivingEntity> implements AzRenderLayer<UUID,
     ) {
         var slot = getEquipmentSlotForBone(context, bone, armorStack);
         var model = getModelForItem(bone, slot);
+
+        if (model == null) {
+            return;
+        }
+
         var modelPart = getModelPartForBone(context, bone, model);
-        var renderer = AzArmorRendererRegistry.getOrNull(armorStack);
 
-        if (!modelPart.cubes.isEmpty()) {
-            context.poseStack().pushPose();
-            RenderUtils.transformToBone(context.poseStack(), bone);
-            RenderUtils.translateAwayFromPivotPoint(context.poseStack(), bone);
-            context.poseStack().scale(-1, -1, 1);
+        if (modelPart.cubes.isEmpty()) {
+            return;
+        }
 
+        var renderer = getRendererForItem(armorStack);
+
+        context.poseStack().pushPose();
+        context.poseStack().scale(-1, -1, 1);
+
+        if (renderer != null) {
             if (armorStack.has(DataComponents.EQUIPPABLE)) {
                 prepModelPartForRender(context, bone, modelPart);
-                if (renderer != null) {
-                    renderAzArmorPiece(renderer, context, bone, slot, armorStack, modelPart, model);
-                } else if (HumanoidArmorLayer.shouldRender(armorStack, slot)) {
-                    renderArmorPiece(context, bone, slot, armorStack, modelPart, model);
-                }
+                renderAzArmorPiece(renderer, context, bone, slot, armorStack, modelPart, model);
             }
-
-            context.poseStack().popPose();
+        } else if (armorStack.has(DataComponents.EQUIPPABLE) && HumanoidArmorLayer.shouldRender(armorStack, slot)) {
+            prepModelPartForRender(context, bone, modelPart);
+            renderArmorPiece(context, bone, slot, armorStack, modelPart, model);
         }
+
+        context.poseStack().popPose();
     }
 
     /**
@@ -392,7 +405,7 @@ public class AzArmorLayer<T extends LivingEntity> implements AzRenderLayer<UUID,
 
         poseStack.pushPose();
 
-        RenderUtils.transformToBone(poseStack, bone);
+        RenderUtils.translateToPivotPoint(poseStack, bone);
         poseStack.scale(-CustomHeadLayer.SKULL_SCALE, -CustomHeadLayer.SKULL_SCALE, CustomHeadLayer.SKULL_SCALE);
 
         context.multiBufferSource()

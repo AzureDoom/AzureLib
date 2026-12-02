@@ -14,6 +14,8 @@ import mod.azure.azurelib.AzureLib;
 import mod.azure.azurelib.animation.AzAnimator;
 import mod.azure.azurelib.animation.AzAnimatorAccessor;
 import mod.azure.azurelib.animation.cache.AzIdentifiableItemStackAnimatorCache;
+import mod.azure.azurelib.animation.cache.AzIdentityRegistry;
+import mod.azure.azurelib.animation.cache.AzItemIdentity;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.dispatch.AzPendingDispatches;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
@@ -132,7 +134,10 @@ public record AzCommand(List<AzAction> actions) {
 
     /**
      * Creates an animation command for a specific controller that plays the animation and sets every playback property
-     * on the controller. These values stay on the controller for later commands too.
+     * on the controller. These values stay on the controller for later commands too, though the freeze point only
+     * affects animations played with {@link AzPlayBehaviors#FREEZE_ON_FRAME}. For settings that should only last for
+     * one animation, set them on a sequence stage instead
+     * ({@code AzSequence.Builder#then(name, behavior, props -> ...)}).
      *
      * @param controllerName   the name of the animation controller to target
      * @param animationName    the name of the animation to be played
@@ -251,6 +256,9 @@ public record AzCommand(List<AzAction> actions) {
      * Sends animation commands for the specified item based on the configured dispatch origin. The method determines
      * whether the command can proceed, assigns a unique identifier to the item if required, and dispatches the
      * animation commands either from the client or the server side. <br>
+     * On the server this is where a stack first gets its persistent Az ID ({@link AzItemIdentity#getOrCreate}), so pass
+     * the stack that lives in the inventory rather than a copy. On the client the command only runs locally, keyed by
+     * {@link AzItemIdentity#resolve}, and never writes to the stack. <br>
      * The command runs on every animator the stack has. If the item's renderer uses a separate first-person animator
      * ({@code AzItemRendererConfig.Builder#useSeparateFirstPersonAnimator()}), both the first-person and third-person
      * views play it; use {@link #sendForItem(Entity, ItemStack, AzItemAnimatorView)} to target only one of them.
@@ -273,27 +281,41 @@ public record AzCommand(List<AzAction> actions) {
      * @param view      the animator to target, or null to target every animator the stack has.
      */
     public void sendForItem(Entity entity, ItemStack itemStack, @Nullable AzItemAnimatorView view) {
-        var uuid = itemStack.get(AzureLib.AZ_ID.get());
-        if (uuid == null) {
-            AzureLib.LOGGER.warn(
-                "Could not find item stack UUID during dispatch. Did you forget to register an identity for the item? Item: {}, Item Stack: {}",
-                itemStack.getItem(),
-                itemStack
-            );
+        if (itemStack == null || itemStack.isEmpty()) {
             return;
         }
 
         if (entity.level().isClientSide()) {
+            var uuid = AzItemIdentity.resolve(itemStack);
             AzIdentifiableItemStackAnimatorCache.getInstance()
                 .dispatchOrQueue(
                     uuid,
                     view,
-                    animator -> actions.forEach(action -> action.handle(AzDispatchSide.CLIENT, animator))
+                    animator -> {
+                        actions.forEach(action -> action.handle(AzDispatchSide.CLIENT, animator));
+                        animator.forEachLinkedAnimator(
+                            linked -> actions.forEach(action -> action.handle(AzDispatchSide.CLIENT, linked))
+                        );
+                    }
                 );
-        } else {
-            var packet = new AzItemStackDispatchCommandPacket(uuid, this, Optional.ofNullable(view));
-            Services.NETWORK.sendToTrackingEntityAndSelf(packet, entity);
+            return;
         }
+
+        var uuid = AzItemIdentity.getOrCreate(itemStack);
+
+        if (uuid == null) {
+            AzureLib.LOGGER.warn(
+                "Cannot dispatch animation commands for ItemStack (item={}): {}",
+                itemStack.getItem(),
+                AzIdentityRegistry.hasIdentity(itemStack.getItem())
+                    ? "no Az ID could be assigned."
+                    : "the item is not registered with AzIdentityRegistry#register()."
+            );
+            return;
+        }
+
+        var packet = new AzItemStackDispatchCommandPacket(uuid, this, Optional.ofNullable(view));
+        Services.NETWORK.sendToTrackingEntityAndSelf(packet, entity);
     }
 
     /**
@@ -326,6 +348,9 @@ public record AzCommand(List<AzAction> actions) {
 
         if (animator != null) {
             actions.forEach(action -> action.handle(AzDispatchSide.CLIENT, animator));
+            animator.forEachLinkedAnimator(
+                linked -> actions.forEach(action -> action.handle(AzDispatchSide.CLIENT, linked))
+            );
         } else {
             AzPendingDispatches.enqueue(animatable, an -> actions.forEach(a -> a.handle(AzDispatchSide.CLIENT, an)));
         }

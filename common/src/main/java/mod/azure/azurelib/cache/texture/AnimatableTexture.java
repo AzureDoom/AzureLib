@@ -24,8 +24,10 @@ import org.jspecify.annotations.NonNull;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -82,6 +84,37 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
         this.pendingContents = contents;
 
         return new TextureContents(image, textureMeta);
+    }
+
+    public static void ensureLoaded(Identifier location) {
+        var mc = Minecraft.getInstance();
+        var manager = mc.getTextureManager();
+        var texture = manager.getTexture(location);
+        if (texture instanceof AnimatableTexture || texture.getClass() != SimpleTexture.class)
+            return;
+        try {
+            if (
+                mc.getResourceManager()
+                    .getResourceOrThrow(location)
+                    .metadata()
+                    .getSection(AnimationMetadataSection.TYPE)
+                    .isPresent()
+            )
+                manager.registerAndLoad(location, new AnimatableTexture(location));
+        } catch (IOException ignored) {}
+    }
+
+    int sheetWidth() {
+        return this.sourceImage.getWidth();
+    }
+
+    int sheetHeight() {
+        return this.sourceImage.getHeight();
+    }
+
+    void setEmissiveMapTexture(EmissiveMapTexture texture, NativeImage image) {
+        if (this.animationContents != null)
+            this.animationContents.animatedTexture.setEmissiveMapTexture(texture, image);
     }
 
     public boolean hasPendingAnimation() {
@@ -161,7 +194,10 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
         );
         this.textureView = gpuDevice.createTextureView(this.texture);
 
-        upload(this.texture, image, this.frameWidth, this.frameHeight);
+        if (this.isAnimated)
+            this.animationContents.animatedTexture.uploadCurrentFrame();
+        else
+            upload(this.texture, image, this.frameWidth, this.frameHeight);
     }
 
     @Override
@@ -201,6 +237,9 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
     }
 
     public static void setAndUpdate(Identifier texturePath, int frameTick) {
+        if (texturePath == null)
+            return;
+        ensureLoaded(texturePath);
         AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(texturePath);
 
         if (texture instanceof AnimatableTexture animatableTexture)
@@ -341,6 +380,8 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
                 }
             }
 
+            frames.removeIf(frame -> frame.time() <= 0 || frame.index() < 0 || frame.index() >= frameCount);
+
             if (frames.size() <= 1)
                 return null;
 
@@ -361,7 +402,7 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
 
             protected final NativeImage interpolatedFrame;
 
-            protected final int totalFrameTime;
+            protected final long totalFrameTime;
 
             protected AutoGlowingTexture glowMaskTexture = null;
 
@@ -371,7 +412,17 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
 
             protected NativeImage glowmaskInterpolatedFrame = null;
 
-            protected int currentFrame;
+            private int currentFramePosition;
+
+            private long lastAnimationTick = -1;
+
+            private final Map<Identifier, EmissiveAttachment> emissiveAttachments = new HashMap<>();
+
+            private record EmissiveAttachment(
+                EmissiveMapTexture texture,
+                NativeImage image,
+                GpuTexture gpu
+            ) {}
 
             protected int currentSubframe;
 
@@ -382,7 +433,7 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
                 this.interpolating = interpolating;
                 this.frameBuffer = newFrameImage();
                 this.interpolatedFrame = interpolating ? newFrameImage() : null;
-                int time = 0;
+                long time = 0;
 
                 for (Frame frame : this.frames) {
                     time += frame.time();
@@ -436,7 +487,7 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
 
                 NativeImage firstFrame = newFrameImage();
 
-                blitFrame(glowMask, firstFrame, 0);
+                blitFrame(glowMask, firstFrame, this.frames[this.currentFramePosition].index());
 
                 return firstFrame;
             }
@@ -469,113 +520,89 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
                 return this.glowMaskTexture == null ? null : this.glowMaskTexture.getTexture();
             }
 
-            public void setCurrentFrame(int ticks) {
-                ticks %= this.totalFrameTime;
-
-                if (ticks == this.currentSubframe)
+            private void setEmissiveMapTexture(EmissiveMapTexture texture, NativeImage image) {
+                var key = texture.generatedLocation();
+                var attachment = this.emissiveAttachments.get(key);
+                var gpu = texture.getTexture();
+                if (
+                    attachment != null && attachment.texture() == texture && attachment.image() == image && attachment
+                        .gpu() == gpu
+                )
                     return;
+                this.emissiveAttachments.put(key, new EmissiveAttachment(texture, image, gpu));
+                texture.registerAnimatedCoverage(image, frameSize.width(), frameSize.height());
+                uploadFrame(gpu, image, true);
+            }
 
-                int lastSubframe = this.currentSubframe;
-                int lastFrame = this.currentFrame;
-                int time = 0;
-
-                for (Frame frame : this.frames) {
-                    time += frame.time();
-
-                    if (ticks < time) {
-                        this.currentFrame = frame.index();
-                        this.currentSubframe = ticks % frame.time();
-
-                        break;
+            public void setCurrentFrame(int ticks) {
+                onRenderThread(() -> {
+                    if (AnimationContents.this != AnimatableTexture.this.animationContents)
+                        return;
+                    long tick = Math.floorMod(ticks, this.totalFrameTime);
+                    if (tick == this.lastAnimationTick)
+                        return;
+                    this.lastAnimationTick = tick;
+                    int previousPosition = this.currentFramePosition;
+                    int previousSubframe = this.currentSubframe;
+                    long elapsed = 0;
+                    for (int i = 0; i < this.frames.length; i++) {
+                        var frame = this.frames[i];
+                        if (tick < elapsed + frame.time()) {
+                            this.currentFramePosition = i;
+                            this.currentSubframe = (int) (tick - elapsed);
+                            break;
+                        }
+                        elapsed += frame.time();
                     }
-                }
+                    if (
+                        previousPosition != this.currentFramePosition || (this.interpolating
+                            && previousSubframe != this.currentSubframe)
+                    )
+                        uploadCurrentFrame();
+                });
+            }
 
-                if (this.currentFrame != lastFrame && this.currentSubframe == 0) {
-                    onRenderThread(() -> {
-                        blitFrame(this.baseImage, this.frameBuffer, this.currentFrame);
-                        AnimatableTexture.this.upload(
-                            AnimatableTexture.this.texture,
-                            this.frameBuffer,
-                            AnimatableTexture.this.frameWidth,
-                            AnimatableTexture.this.frameHeight
-                        );
-
-                        NativeImage glowmask = this.glowmaskImage;
-                        NativeImage glowmaskFrame = this.glowmaskFrameBuffer;
-
-                        if (glowmask != null && glowmaskFrame != null) {
-                            blitFrame(glowmask, glowmaskFrame, this.currentFrame);
-                            AnimatableTexture.this.upload(
-                                glowMaskGpuTexture(),
-                                glowmaskFrame,
-                                AnimatableTexture.this.frameWidth,
-                                AnimatableTexture.this.frameHeight
-                            );
-                        }
-                    });
-                } else if (this.currentSubframe != lastSubframe && this.interpolating) {
-                    onRenderThread(() -> {
-                        generateInterpolatedFrame(
-                            AnimatableTexture.this.texture,
-                            this.baseImage,
-                            this.interpolatedFrame
-                        );
-
-                        NativeImage glowmask = this.glowmaskImage;
-                        NativeImage glowmaskInterpolated = this.glowmaskInterpolatedFrame;
-
-                        if (glowmask != null && glowmaskInterpolated != null) {
-                            generateInterpolatedFrame(
-                                glowMaskGpuTexture(),
-                                glowmask,
-                                glowmaskInterpolated
-                            );
-                        }
-                    });
+            private void uploadCurrentFrame() {
+                uploadFrame(AnimatableTexture.this.texture, this.baseImage, false);
+                if (this.glowmaskImage != null)
+                    uploadFrame(glowMaskGpuTexture(), this.glowmaskImage, false);
+                var iterator = this.emissiveAttachments.values().iterator();
+                while (iterator.hasNext()) {
+                    var attachment = iterator.next();
+                    if (
+                        !attachment.texture().isCurrentImage(attachment.image()) || attachment.gpu() != attachment
+                            .texture()
+                            .getTexture()
+                    )
+                        iterator.remove();
+                    else
+                        uploadFrame(attachment.gpu(), attachment.image(), true);
                 }
             }
 
-            private void generateInterpolatedFrame(
-                GpuTexture target,
-                NativeImage image,
-                NativeImage interpolatedFrame
-            ) {
-                Frame frame = this.frames[this.currentFrame];
-                double frameProgress = 1 - (double) this.currentSubframe / (double) frame.time();
-                int nextFrameIndex = this.frames[(this.currentFrame + 1) % this.frames.length].index();
-
-                if (frame.index() != nextFrameIndex) {
-                    for (int y = 0; y < interpolatedFrame.getHeight(); ++y) {
-                        for (int x = 0; x < interpolatedFrame.getWidth(); ++x) {
-                            int prevFramePixel = getPixel(image, frame.index(), x, y);
-                            int nextFramePixel = getPixel(image, nextFrameIndex, x, y);
-                            int blendedRed = interpolate(
-                                frameProgress,
-                                prevFramePixel >> 16 & 255,
-                                nextFramePixel >> 16 & 255
-                            );
-                            int blendedGreen = interpolate(
-                                frameProgress,
-                                prevFramePixel >> 8 & 255,
-                                nextFramePixel >> 8 & 255
-                            );
-                            int blendedBlue = interpolate(frameProgress, prevFramePixel & 255, nextFramePixel & 255);
-
-                            interpolatedFrame.setPixel(
-                                x,
-                                y,
-                                prevFramePixel & -16777216 | blendedRed << 16 | blendedGreen << 8 | blendedBlue
-                            );
-                        }
-                    }
-
-                    AnimatableTexture.this.upload(
-                        target,
-                        interpolatedFrame,
-                        AnimatableTexture.this.frameWidth,
-                        AnimatableTexture.this.frameHeight
-                    );
+            private void uploadFrame(GpuTexture target, NativeImage sheet, boolean interpolateAlpha) {
+                if (target == null || target.isClosed())
+                    return;
+                var frame = this.frames[this.currentFramePosition];
+                int next = this.frames[(this.currentFramePosition + 1) % this.frames.length].index();
+                if (!this.interpolating || this.currentSubframe == 0 || frame.index() == next) {
+                    blitFrame(sheet, this.frameBuffer, frame.index());
+                    AnimatableTexture.this.upload(target, this.frameBuffer, frameSize.width(), frameSize.height());
+                    return;
                 }
+                double progress = 1D - (double) this.currentSubframe / frame.time();
+                for (int y = 0; y < frameSize.height(); y++) {
+                    for (int x = 0; x < frameSize.width(); x++) {
+                        int a = getPixel(sheet, frame.index(), x, y);
+                        int b = getPixel(sheet, next, x, y);
+                        int alpha = interpolateAlpha ? interpolate(progress, a >>> 24, b >>> 24) : a >>> 24;
+                        int red = interpolate(progress, a >>> 16 & 255, b >>> 16 & 255);
+                        int green = interpolate(progress, a >>> 8 & 255, b >>> 8 & 255);
+                        int blue = interpolate(progress, a & 255, b & 255);
+                        this.interpolatedFrame.setPixel(x, y, alpha << 24 | red << 16 | green << 8 | blue);
+                    }
+                }
+                AnimatableTexture.this.upload(target, this.interpolatedFrame, frameSize.width(), frameSize.height());
             }
 
             private int getPixel(NativeImage image, int frameIndex, int x, int y) {
@@ -591,6 +618,7 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
 
             @Override
             public void close() {
+                this.emissiveAttachments.clear();
                 this.frameBuffer.close();
 
                 if (this.interpolatedFrame != null) {

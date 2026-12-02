@@ -78,7 +78,12 @@ public abstract class AzAbstractTexture extends ReloadableTexture {
         if (!GENERATED.add(texturePath))
             return;
 
-        textureManagerConsumer.accept(Minecraft.getInstance().getTextureManager());
+        try {
+            textureManagerConsumer.accept(Minecraft.getInstance().getTextureManager());
+        } catch (RuntimeException | Error e) {
+            GENERATED.remove(texturePath);
+            throw e;
+        }
     }
 
     /** Upload a NativeImage into an existing GPU texture. */
@@ -115,6 +120,10 @@ public abstract class AzAbstractTexture extends ReloadableTexture {
 
         EMISSIVE_PATHS.put(baseResource, path);
         return path;
+    }
+
+    public static RenderType getRenderTypeForTexture(Identifier texture, boolean outline) {
+        return GLOWING_RENDER_TYPE.apply(texture, outline);
     }
 
     public static RenderType getRenderType(Identifier texture) {

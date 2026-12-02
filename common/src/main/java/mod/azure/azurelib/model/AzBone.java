@@ -1,16 +1,15 @@
 package mod.azure.azurelib.model;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
-import org.joml.Vector3d;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
+import org.joml.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import mod.azure.azurelib.cache.object.AzCube;
+import mod.azure.azurelib.cache.object.AzMesh;
+import mod.azure.azurelib.cache.object.AzSkinnedMesh;
 
 /**
  * Mutable bone object representing a set of cubes, as well as child bones.<br>
@@ -24,6 +23,12 @@ public class AzBone {
     private final List<AzBone> children = new ObjectArrayList<>();
 
     private final List<AzCube> cubes = new ObjectArrayList<>();
+
+    private final List<AzMesh> meshes = new ObjectArrayList<>();
+
+    private final List<AzSkinnedMesh> skinnedMeshes = new ObjectArrayList<>();
+
+    private AzSkinBinding[] skinBindings = new AzSkinBinding[0];
 
     private final Matrix4f modelSpaceMatrix = new Matrix4f();
 
@@ -56,6 +61,8 @@ public class AzBone {
     private Matrix3f worldSpaceNormal = new Matrix3f();
 
     private boolean trackingMatrices;
+
+    private Map<String, AzBoneLocator> locators = Map.of();
 
     public AzBone(AzBoneMetadata metadata) {
         this.metadata = metadata;
@@ -287,6 +294,34 @@ public class AzBone {
         return this.cubes;
     }
 
+    public List<AzMesh> getMeshes() {
+        return meshes;
+    }
+
+    public List<AzSkinnedMesh> getSkinnedMeshes() {
+        return skinnedMeshes;
+    }
+
+    public AzSkinBinding[] getSkinBindings() {
+        return skinBindings;
+    }
+
+    public void setSkinBindings(AzSkinBinding[] skinBindings) {
+        this.skinBindings = skinBindings != null ? skinBindings : new AzSkinBinding[0];
+    }
+
+    public boolean hasGeometry() {
+        return !cubes.isEmpty() || !meshes.isEmpty() || !skinnedMeshes.isEmpty();
+    }
+
+    public Map<String, AzBoneLocator> getLocators() {
+        return this.locators;
+    }
+
+    public void setLocators(Map<String, AzBoneLocator> locators) {
+        this.locators = locators == null ? Map.of() : Map.copyOf(locators);
+    }
+
     public boolean isTrackingMatrices() {
         return trackingMatrices;
     }
@@ -417,6 +452,12 @@ public class AzBone {
         setScaleZ(scaleZ);
     }
 
+    public void setTransformUnmarked(Vector3fc position, Vector3fc rotation, Vector3fc scale) {
+        this.position.set(position);
+        this.rotation.set(rotation);
+        this.scale.set(scale);
+    }
+
     public void updatePivot(float pivotX, float pivotY, float pivotZ) {
         setPivotX(pivotX);
         setPivotY(pivotY);
@@ -430,6 +471,9 @@ public class AzBone {
         copy.hidden = this.hidden;
         copy.lodHidden = this.lodHidden;
         copy.childrenHidden = this.childrenHidden;
+        // Keep matrix tracking requested by hitboxes/bone attachments when the model is re-copied (e.g. model swaps)
+        copy.trackingMatrices = this.trackingMatrices;
+        copy.locators = this.locators;
 
         // Copy transforms
         copy.pivot.set(this.pivot);
@@ -444,6 +488,8 @@ public class AzBone {
 
         // Copy cubes (geometry)
         copy.cubes.addAll(this.cubes); // shallow copy OK if cubes are immutable
+        copy.meshes.addAll(this.meshes);
+        copy.skinnedMeshes.addAll(this.skinnedMeshes); // bindings are rebuilt by the copied AzBakedModel
 
         // Copy children recursively
         for (AzBone child : this.children) {
@@ -470,6 +516,7 @@ public class AzBone {
         var result = 31 + Objects.hashCode(getName());
         result = 31 * result + (getParent() != null ? Objects.hashCode(getParent().getName()) : 0);
         result = 31 * result + getCubes().size();
+        result = 31 * result + getMeshes().size() + getSkinnedMeshes().size();
         result = 31 * result + getChildBones().size();
         return result;
     }

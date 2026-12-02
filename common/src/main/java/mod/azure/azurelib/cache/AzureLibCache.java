@@ -19,7 +19,7 @@ public final class AzureLibCache implements PreparableReloadListener {
 
     @Override
     public @NonNull CompletableFuture<Void> reload(
-        PreparableReloadListener.SharedState sharedState,
+        SharedState sharedState,
         @NonNull Executor prepExecutor,
         PreparationBarrier preparationBarrier,
         @NonNull Executor applicationExecutor

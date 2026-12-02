@@ -9,9 +9,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
-import mod.azure.azurelib.AzureLib;
+import mod.azure.azurelib.animation.cache.AzItemIdentity;
 import mod.azure.azurelib.animation.impl.AzItemAnimator;
 import mod.azure.azurelib.animation.impl.AzItemAnimatorView;
+import mod.azure.azurelib.animation.molang.AzMolangQueryContext;
 import mod.azure.azurelib.model.AzBakedModel;
 import mod.azure.azurelib.render.AzBufferSource;
 import mod.azure.azurelib.render.AzProvider;
@@ -42,9 +43,7 @@ public abstract class AzItemRenderer {
         this.provider = new AzProvider<>(
             config::createAnimator,
             config::modelLocation,
-            animator -> animator.get(
-                AzureLib.AZ_ID.get()
-            )
+            AzItemIdentity::resolve
         );
         this.config = config;
     }
@@ -63,6 +62,7 @@ public abstract class AzItemRenderer {
         // Everything below that looks up the stack's animator (provider, layers, model renderer) resolves to the
         // animator for this display context's view.
         var previousView = AzItemAnimatorView.push(config.animatorView(transformType));
+        var previousDisplay = AzMolangQueryContext.INSTANCE.setItemDisplayContext(transformType);
 
         try {
             var context = rendererPipeline.context();
@@ -84,6 +84,7 @@ public abstract class AzItemRenderer {
                 packedLight
             );
         } finally {
+            AzMolangQueryContext.INSTANCE.setItemDisplayContext(previousDisplay);
             AzItemAnimatorView.restore(previousView);
         }
     }
@@ -98,10 +99,13 @@ public abstract class AzItemRenderer {
         // Everything below that looks up the stack's animator (provider, layers, model renderer) resolves to the
         // animator for this display context's view.
         var previousView = AzItemAnimatorView.push(config.animatorView(transformType));
+        // Lets Molang answer query.is_first_person for the item's own view.
+        var previousDisplay = AzMolangQueryContext.INSTANCE.setItemDisplayContext(transformType);
 
         try {
             renderByItemInView(stack, transformType, poseStack, source, packedLight);
         } finally {
+            AzMolangQueryContext.INSTANCE.setItemDisplayContext(previousDisplay);
             AzItemAnimatorView.restore(previousView);
         }
     }
@@ -146,10 +150,13 @@ public abstract class AzItemRenderer {
         // Everything below that looks up the stack's animator (provider, layers, model renderer) resolves to the
         // animator for this display context's view.
         var previousView = AzItemAnimatorView.push(config.animatorView(transformType));
+        // Lets Molang answer query.is_first_person for the item's own view.
+        var previousDisplay = AzMolangQueryContext.INSTANCE.setItemDisplayContext(transformType);
 
         try {
             renderSpecialInView(stack, transformType, poseStack, source, packedLight, packedOverlay);
         } finally {
+            AzMolangQueryContext.INSTANCE.setItemDisplayContext(previousDisplay);
             AzItemAnimatorView.restore(previousView);
         }
     }

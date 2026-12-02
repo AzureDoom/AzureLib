@@ -12,6 +12,7 @@ import java.util.Map;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.animation.dispatch.command.action.impl.controller.*;
 import mod.azure.azurelib.animation.dispatch.command.action.impl.root.*;
+import mod.azure.azurelib.simple.AzSimplePlayAction;
 
 /**
  * The AzActionRegistry class serves as a centralized registry for mapping {@link AzAction} implementations to their
@@ -60,6 +61,8 @@ public class AzActionRegistry {
         register(AzControllerSetRepeatTimesAction.RESOURCE_LOCATION, AzControllerSetRepeatTimesAction.CODEC);
         register(AzControllerSetReverseAction.RESOURCE_LOCATION, AzControllerSetReverseAction.CODEC);
         register(AzControllerSetWeightAction.RESOURCE_LOCATION, AzControllerSetWeightAction.CODEC);
+
+        register(AzSimplePlayAction.RESOURCE_LOCATION, AzSimplePlayAction.CODEC);
     }
 
     private AzActionRegistry() {}

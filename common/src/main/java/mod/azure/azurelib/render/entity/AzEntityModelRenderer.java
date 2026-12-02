@@ -8,11 +8,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import java.util.List;
 import java.util.UUID;
 
+import mod.azure.azurelib.animation.impl.AzEntityAnimator;
+import mod.azure.azurelib.model.AzBakedModel;
 import mod.azure.azurelib.model.AzBone;
 import mod.azure.azurelib.render.AzLayerRenderer;
 import mod.azure.azurelib.render.AzModelRenderer;
@@ -84,6 +87,25 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
         }
 
         poseStack.pushPose();
+        applyEntityTransforms(animatable, poseStack, partialTick);
+
+        if (!isReRender || context.applyAnimationOnReRender()) {
+            var renderer = entityRendererPipeline.getRenderer();
+            var animator = renderer.getAnimator();
+
+            if (animator != null && renderer.shouldAnimateThisFrame()) {
+                handleAnimation(animator, animatable, context.partialTick());
+            }
+        }
+
+        entityRendererPipeline.modelRenderTranslations.set(poseStack.last().pose());
+
+        renderModel(context, isReRender, entityCamX, entityCamY, entityCamZ);
+
+        poseStack.popPose();
+    }
+
+    private void applyEntityTransforms(T animatable, PoseStack poseStack, float partialTick) {
         float lerpBodyRot = getLerpRot(animatable, partialTick);
 
         if (animatable.getPose() == Pose.SLEEPING && animatable instanceof LivingEntity livingEntity) {
@@ -105,17 +127,18 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
 
         poseStack.scale(nativeScale, nativeScale, nativeScale);
         applyRotations(animatable, poseStack, ageInTicks, lerpBodyRot, partialTick, nativeScale);
+    }
 
-        if (!isReRender || context.applyAnimationOnReRender()) {
-            var renderer = entityRendererPipeline.getRenderer();
-            var animator = renderer.getAnimator();
-
-            if (animator != null && renderer.shouldAnimateThisFrame()) {
-                handleAnimation(animator, animatable, context.partialTick());
-            }
-        }
-
-        entityRendererPipeline.modelRenderTranslations.set(poseStack.last().pose());
+    private void renderModel(
+        AzRendererPipelineContext<UUID, T> context,
+        boolean isReRender,
+        float entityCamX,
+        float entityCamY,
+        float entityCamZ
+    ) {
+        var animatable = context.animatable();
+        var partialTick = context.partialTick();
+        var poseStack = context.poseStack();
 
         if (!isReRender) {
             var level = animatable.level();
@@ -125,11 +148,7 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
                 var model = context.bakedModel();
                 var rt = context.renderType();
 
-                if (
-                    rt != null
-                        && AzEntityGeometryCache.isEnabledFor(animatable.getType())
-                        && !anyBoneTracksMatrices(model.getTopLevelBones())
-                ) {
+                if (rt != null && AzEntityGeometryCache.isEnabledFor(animatable.getType())) {
                     long boneHash = hashBones(model.getTopLevelBones());
                     long poseHash = hashPose(poseStack.last().pose(), entityCamX, entityCamY, entityCamZ);
                     capturedBoneHash = boneHash;
@@ -157,7 +176,7 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
                                 context.packedOverlay(),
                                 context.renderColor()
                             );
-                            poseStack.popPose();
+                            renderLayersOnly(context);
                             return;
                         }
                     } else {
@@ -209,8 +228,92 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
                 );
             }
         }
+    }
+
+    public void poseBonesOffscreen(
+        T animatable,
+        AzBakedModel model,
+        @Nullable AzEntityAnimator<T> animator,
+        float partialTick
+    ) {
+        var poseStack = new PoseStack();
+        var config = entityRendererPipeline.getRenderer().config();
+        var scaleWidth = config.scaleWidth(animatable);
+        var scaleHeight = config.scaleHeight(animatable);
+
+        entityRendererPipeline.entityRenderTranslations.identity();
+
+        if (scaleWidth != 1 || scaleHeight != 1) {
+            poseStack.scale(scaleWidth, scaleHeight, scaleWidth);
+        }
+
+        applyEntityTransforms(animatable, poseStack, partialTick);
+
+        if (animator != null) {
+            handleAnimation(animator, animatable, partialTick);
+        }
+
+        entityRendererPipeline.modelRenderTranslations.set(poseStack.last().pose());
+
+        for (var bone : model.getTopLevelBones()) {
+            poseBoneOffscreen(poseStack, bone);
+        }
+    }
+
+    private void poseBoneOffscreen(PoseStack poseStack, AzBone bone) {
+        if (bone.isHidden()) {
+            if (!bone.isHidingChildren()) {
+                for (var child : bone.getChildBones()) {
+                    poseBoneOffscreen(poseStack, child);
+                }
+            }
+            return;
+        }
+
+        if (bone.getScaleX() == 0f && bone.getScaleY() == 0f && bone.getScaleZ() == 0f) {
+            return;
+        }
+
+        poseStack.pushPose();
+        RenderUtils.translateMatrixToBone(poseStack, bone);
+        RenderUtils.translateToPivotPoint(poseStack, bone);
+        RenderUtils.rotateMatrixAroundBone(poseStack, bone);
+        RenderUtils.scaleMatrixForBone(poseStack, bone);
+
+        if (bone.isTrackingMatrices()) {
+            trackBoneMatrices(bone, poseStack.last().pose());
+        }
+
+        RenderUtils.translateAwayFromPivotPoint(poseStack, bone);
+
+        if (!bone.isHidingChildren()) {
+            for (var child : bone.getChildBones()) {
+                poseBoneOffscreen(poseStack, child);
+            }
+        }
 
         poseStack.popPose();
+    }
+
+    private void trackBoneMatrices(AzBone bone, Matrix4f pose) {
+        scratchPoseState.set(pose);
+        var localMatrix = RenderUtils.invertAndMultiplyMatrices(
+            scratchPoseState,
+            entityRendererPipeline.entityRenderTranslations
+        );
+        bone.setModelSpaceMatrix(
+            RenderUtils.invertAndMultiplyMatrices(
+                scratchPoseState,
+                entityRendererPipeline.modelRenderTranslations
+            )
+        );
+        scratchLocalMatrix.set(localMatrix);
+        RenderUtils.translateMatrixInPlace(
+            scratchLocalMatrix,
+            entityRendererPipeline.getRenderer().currentRenderOffset().toVector3f()
+        );
+        bone.setLocalSpaceMatrix(localMatrix);
+        bone.setWorldSpaceMatrix(scratchLocalMatrix);
     }
 
     /**
@@ -245,24 +348,7 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
             RenderUtils.scaleMatrixForBone(poseStack, bone);
 
             if (bone.isTrackingMatrices()) {
-                scratchPoseState.set(poseStack.last().pose());
-                var localMatrix = RenderUtils.invertAndMultiplyMatrices(
-                    scratchPoseState,
-                    entityRendererPipeline.entityRenderTranslations
-                );
-                bone.setModelSpaceMatrix(
-                    RenderUtils.invertAndMultiplyMatrices(
-                        scratchPoseState,
-                        entityRendererPipeline.modelRenderTranslations
-                    )
-                );
-                scratchLocalMatrix.set(localMatrix);
-                RenderUtils.translateMatrixInPlace(
-                    scratchLocalMatrix,
-                    entityRendererPipeline.getRenderer().currentRenderOffset().toVector3f()
-                );
-                bone.setLocalSpaceMatrix(localMatrix);
-                bone.setWorldSpaceMatrix(scratchLocalMatrix);
+                trackBoneMatrices(bone, poseStack.last().pose());
             }
 
             RenderUtils.translateAwayFromPivotPoint(poseStack, bone);
@@ -285,7 +371,7 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
                 super.renderCubesOfBone(context, bone);
 
             if (!isReRender) {
-                layerRenderer.applyRenderLayersForBone(context, bone);
+                applyBoneLayersOutsideCapture(context, bone);
             }
 
             renderChildBones(context, bone, isReRender);
@@ -293,6 +379,97 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
             context.setVertexConsumer(previousBuffer);
             context.setTextureOverride(previousTextureOverride);
             poseStack.popPose();
+        }
+    }
+
+    private void applyBoneLayersOutsideCapture(AzRendererPipelineContext<UUID, T> context, AzBone bone) {
+        if (!capturing) {
+            layerRenderer.applyRenderLayersForBone(context, bone);
+            return;
+        }
+
+        var boneBuffer = context.vertexConsumer();
+
+        capturing = false;
+
+        if (boneBuffer == captureConsumer) {
+            context.setVertexConsumer(captureConsumer.delegate());
+        }
+
+        try {
+            layerRenderer.applyRenderLayersForBone(context, bone);
+        } finally {
+            capturing = true;
+            context.setVertexConsumer(boneBuffer);
+        }
+    }
+
+    protected void renderLayersOnly(AzRendererPipelineContext<UUID, T> context) {
+        var animatable = context.animatable();
+        var model = context.bakedModel();
+        var config = entityRendererPipeline.config();
+
+        entityRendererPipeline.updateAnimatedTextureFrame(animatable);
+
+        if (!config.renderLayers().isEmpty() || anyBoneTracksMatrices(model.getTopLevelBones())) {
+            for (var bone : model.getTopLevelBones()) {
+                walkBoneForLayers(context, bone);
+            }
+        }
+
+        config.renderEntry(context);
+    }
+
+    private void walkBoneForLayers(AzRendererPipelineContext<UUID, T> context, AzBone bone) {
+        if (bone.isHidden()) {
+            if (!bone.isHidingChildren()) {
+                walkChildBonesForLayers(context, bone);
+            }
+            return;
+        }
+
+        if (bone.getScaleX() == 0f && bone.getScaleY() == 0f && bone.getScaleZ() == 0f) {
+            return;
+        }
+
+        var previousBuffer = context.vertexConsumer();
+        var previousTextureOverride = context.getTextureOverride();
+        var poseStack = context.poseStack();
+
+        poseStack.pushPose();
+
+        try {
+            RenderUtils.translateMatrixToBone(poseStack, bone);
+            RenderUtils.translateToPivotPoint(poseStack, bone);
+            RenderUtils.rotateMatrixAroundBone(poseStack, bone);
+            RenderUtils.scaleMatrixForBone(poseStack, bone);
+
+            if (bone.isTrackingMatrices()) {
+                trackBoneMatrices(bone, poseStack.last().pose());
+            }
+
+            RenderUtils.translateAwayFromPivotPoint(poseStack, bone);
+
+            context.setVertexConsumer(getOrRefreshRenderBuffer(false, context, bone));
+            layerRenderer.applyRenderLayersForBone(context, bone);
+
+            walkChildBonesForLayers(context, bone);
+        } finally {
+            context.setVertexConsumer(previousBuffer);
+            context.setTextureOverride(previousTextureOverride);
+            poseStack.popPose();
+        }
+    }
+
+    private void walkChildBonesForLayers(AzRendererPipelineContext<UUID, T> context, AzBone bone) {
+        if (bone.isHidingChildren()) {
+            return;
+        }
+
+        var children = bone.getChildBones();
+
+        for (int i = 0, size = children.size(); i < size; i++) {
+            walkBoneForLayers(context, children.get(i));
         }
     }
 

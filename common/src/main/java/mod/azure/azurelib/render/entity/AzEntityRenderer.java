@@ -1,6 +1,8 @@
 package mod.azure.azurelib.render.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -19,9 +21,12 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 import mod.azure.azurelib.animation.impl.AzEntityAnimator;
+import mod.azure.azurelib.hitbox.AzHitboxHolder;
+import mod.azure.azurelib.hitbox.client.AzHitboxClientHooks;
 import mod.azure.azurelib.model.AzBakedModel;
 import mod.azure.azurelib.render.AzBufferSource;
 import mod.azure.azurelib.render.AzProvider;
+import mod.azure.azurelib.render.AzRenderContext;
 import mod.azure.azurelib.render.lod.AzLodConfig;
 import mod.azure.azurelib.render.lod.AzLodManager;
 
@@ -35,9 +40,9 @@ import mod.azure.azurelib.render.lod.AzLodManager;
  * animator providers. - {@link AzProvider}: Supplies baked models and animators for entities. -
  * {@link AzEntityRendererPipeline}: Manages rendering logic through a custom pipeline.
  * <p>
- * Under 26.1.2's two-phase model the entire AzureLib pipeline — animation, procedural passes, geometry emission and
- * leash — runs inside {@link #extractRenderState}, where reading the entity is legal. The resulting vertices are
- * recorded into the {@link AzEntityRenderState}'s {@link AzBufferSource} and replayed in {@link #submit}.
+ * Under 26.2's two-phase model the entire AzureLib pipeline — animation, procedural passes, geometry emission and leash
+ * — runs inside {@link #extractRenderState}, where reading the entity is legal. The resulting vertices are recorded
+ * into the {@link AzEntityRenderState}'s {@link AzBufferSource} and replayed in {@link #submit}.
  */
 public abstract class AzEntityRenderer<T extends Entity> extends EntityRenderer<T, AzEntityRenderState> {
 
@@ -67,6 +72,33 @@ public abstract class AzEntityRenderer<T extends Entity> extends EntityRenderer<
         this.rendererPipeline = createPipeline(config);
     }
 
+    public void poseOffscreen(T entity, float partialTick) {
+        if (!(rendererPipeline.modelRenderer() instanceof AzEntityModelRenderer<T> modelRenderer)) {
+            return;
+        }
+
+        var animator = (AzEntityAnimator<T>) provider.provideAnimator(entity, entity);
+        var azBakedModel = provider.provideBakedModel(entity, entity);
+
+        if (azBakedModel == null) {
+            return;
+        }
+
+        var previousAnimator = reusedAzEntityAnimator;
+        var previousRenderOffset = currentRenderOffset;
+
+        reusedAzEntityAnimator = animator;
+        currentRenderOffset = Vec3.ZERO;
+
+        try {
+            modelRenderer.poseBonesOffscreen(entity, azBakedModel, animator, partialTick);
+            AzHitboxClientHooks.afterOffscreenPose(entity, azBakedModel, partialTick);
+        } finally {
+            reusedAzEntityAnimator = previousAnimator;
+            currentRenderOffset = previousRenderOffset;
+        }
+    }
+
     public AzEntityRendererPipeline<T> createPipeline(AzEntityRendererConfig<T> config) {
         return new AzEntityRendererPipeline<>(config, this);
     }
@@ -93,7 +125,14 @@ public abstract class AzEntityRenderer<T extends Entity> extends EntityRenderer<
         var previousAnimate = animateThisFrame;
 
         reusedAzEntityAnimator = cachedEntityAnimator;
-        animateThisFrame = updateLod(entity, cachedEntityAnimator, azBakedModel, state.distanceToCameraSq);
+        boolean guiRender = AzRenderContext.isGuiRender();
+
+        animateThisFrame = !guiRender && updateLod(
+            entity,
+            cachedEntityAnimator,
+            azBakedModel,
+            state.distanceToCameraSq
+        );
         this.currentRenderOffset = getRenderOffset(state);
 
         var geometry = new AzBufferSource();
@@ -113,6 +152,10 @@ public abstract class AzEntityRenderer<T extends Entity> extends EntityRenderer<
                 partialTick,
                 state.lightCoords
             );
+
+            if (!guiRender && entity instanceof AzHitboxHolder && azBakedModel != null) {
+                AzHitboxClientHooks.afterEntityRender(entity, azBakedModel, partialTick);
+            }
         } finally {
             if (poseStack == extractPoseStack) {
                 extractPoseStackInUse = false;
@@ -120,6 +163,12 @@ public abstract class AzEntityRenderer<T extends Entity> extends EntityRenderer<
 
             reusedAzEntityAnimator = previousAnimator;
             animateThisFrame = previousAnimate;
+        }
+
+        state.hitboxDebugBoxes.clear();
+
+        if (shouldDrawHitboxes() && !entity.isInvisible()) {
+            AzHitboxClientHooks.collectDebugBoxes(entity, partialTick, state.hitboxDebugBoxes);
         }
     }
 
@@ -154,6 +203,12 @@ public abstract class AzEntityRenderer<T extends Entity> extends EntityRenderer<
         if (state.geometry != null) {
             state.geometry.submitAll(collector, poseStack);
         }
+
+        AzHitboxClientHooks.submitDebugBoxes(state.hitboxDebugBoxes, cameraRenderState, collector);
+    }
+
+    private static boolean shouldDrawHitboxes() {
+        return Minecraft.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES);
     }
 
     private static float bodyYaw(Entity entity, float partialTick) {

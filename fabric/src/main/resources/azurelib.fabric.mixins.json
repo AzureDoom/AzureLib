@@ -8,18 +8,32 @@
   },
   "mixins": [
     "AbstractContainerMenuMixin_AzItemIDFix",
-    "ItemMixin_EnsureCraftHasID",
-    "ItemStackMixin_AzItemStackIdentityRegistry"
+    "ItemStackMixin_AzAssignIdInInventory",
+    "PlayerListMixin",
+    "EntityMixin_AzHitboxState",
+    "LivingEntityMixin_AzHitboxDamage",
+    "ProjectileUtilMixin_AzHitboxes",
+    "ServerGamePacketListenerImplMixin_AzHitboxReach",
+    "PlayerMixin_AzHitboxInteract",
+    "EntityMixin_AzHitboxPlatforms",
+    "ServerGamePacketListenerImplMixin_AzHitboxPlatforms",
+    "PlayerMixin_AzHitboxPlatforms"
   ],
   "client": [
     "BlockEntityMixin_AzBlockEntityAnimatorCache",
     "EntityMixin_AzEntityAnimatorCache",
     "ItemStackMixin_AzItemAnimatorCache",
+    "ItemModelResolverMixin_AzItemHolder",
     "ItemStackRenderStateMixin_AzDisplayContext",
+    "LevelExtractorMixin",
+    "MinecraftMixin_AzHitboxOffscreen",
+    "MultiPlayerGameModeMixin_AzHitboxAttack",
     "MixinHumanoidArmorLayer",
     "MixinEntityRendererArmorContext",
     "TextureManagerMixin",
-    "GameRendererMixin_AzFrameArena"
+    "GameRendererMixin_AzFrameArena",
+    "EntityRenderDispatcherAccessor",
+    "MinecraftMixin_AzMorphCompat"
   ],
   "overwrites": {
     "requireAnnotations": true
