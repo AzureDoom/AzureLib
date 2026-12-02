@@ -1,16 +1,49 @@
 v4.1.0
 
 ### Additions
-- N/A
+- Added the Simple API, providing a simplified approach to registering animators, renderers, and animation controllers.
+- Added blend spaces for blending animations based on configurable input values.
+- Added animation pose weighting and improved animation sequence and stage playback support.
+- Added bone sockets and attachments, allowing models and rendered objects to attach to animated bones.
+- Added bone-based hitboxes with configurable damage multipliers, interaction zones, and anchor points.
+- Added solid and platform colliders, allowing entities to stand on or collide with animated bones.
+- Added limb health and severing support.
+- Added inverse kinematics (IK) support.
+- Added secondary motion through configurable spring bones, including collision support and maximum deflection limits.
+- Added support for Bedrock `poly_mesh` geometry, including smooth shading, skinning, and configurable mesh parts.
+- Added support for clipping cube UV coordinates using `clip_uvs`.
+- Added independent emissive maps with grayscale brightness control, animated texture support, and per-bone glow customization.
+- Added overlay model layers.
+- Added configurable translucency sorting for rendered geometry.
+- Added first-person armor rendering support.
+- Added morph compatibility support.
 
 ### Fixes
-- N/A
+- Fixed spring bone chains excessively rotating or flipping when constrained by collisions or distant particle positions.
+- Fixed spring bone simulation being evaluated multiple times when certain HUD mods render animated entities.
+- Fixed cloned items retaining the original item's AzureLib animation identity.
+- Fixed bones scaled to zero on all three axes continuing to render collapsed geometry.
+- Fixed resource pack metadata warnings on both Fabric and NeoForge.
+- Fixed rendering API incompatibilities introduced during the backport from Minecraft 26.3 to 26.1.2.
 
 ### Changes
-- Improved animation performance on models with many bones. The bone cache now walks bones in a fixed array and skips any bone that has fully eased back to its bind pose, so its cost scales with the animated bones instead of the whole model.
-- Bones scaled to zero on every axis, along with everything under them, are no longer rendered, instead of being drawn as collapsed geometry.
+- Backported the latest AzureLib features and improvements from the Minecraft 26.3 branch to 26.1.2.
+- Reworked the MoLang system, including expression compilation and evaluation improvements.
+- Improved animation performance on models with large bone counts by using fixed bone arrays and skipping animation channels that have returned to their bind pose.
+- Improved animation controller blending, transitions, and procedural animation handling.
+- Improved item animation identity management and animator caching.
+- Improved rendering performance and geometry processing.
+- Improved animated texture handling, including independent emissive texture animation.
+- Improved bone matrix tracking and attachment transformations.
+- Improved Fabric and NeoForge integration.
+- Expanded the documentation with guides and examples covering the newly backported features.
+- Updated Blockbench documentation, including rigging, mesh creation, animation, exporting, and the AzureLib Rig Panel.
 
 ### Developer Notes
-- `AzCachedBoneUpdateUtil` has new overloads that take an `AzBoneSnapshot` directly and return whether the channel is at rest. The existing `Map` overloads still work and delegate to them.
-- Added `AzBoneCache#invalidateBoneArrays()`. Call it if you replace or remove entries in `getBoneSnapshotsByName()` directly; changing a snapshot's values doesn't need it.
-- While a bone is scaled to zero on all three axes, its descendants don't update their tracked matrices and per-bone render layers aren't called for that subtree.
+- `AzCachedBoneUpdateUtil` now provides overloads accepting an `AzBoneSnapshot` directly and returning whether the animation channel is at rest. Existing `Map` overloads remain supported.
+- Added `AzBoneCache#invalidateBoneArrays()`. Call this when directly replacing or removing entries in `getBoneSnapshotsByName()`. Changing existing snapshot values does not require invalidation.
+- Bones scaled to zero on all three axes no longer render their descendants. Tracked matrices and per-bone render layers are not updated for the affected subtree.
+- Added `AzSpringBone.Builder#maxDeflection(degrees)` to limit how far a spring bone can rotate away from its animated direction during a single solve. Defaults to 180 degrees.
+- Mesh parts configured with `"shading": "smooth"` support averaged vertex normals and a configurable `smooth_angle`, defaulting to 60 degrees. Meshes using flat shading retain their exported normals.
+- Armor trim rendering continues to use the Minecraft 26.1.2 texture atlas system rather than the dynamic palette system introduced in 26.3.
+- Features introduced by this backport are available on both Fabric and NeoForge.
