@@ -1,6 +1,5 @@
 package mod.azure.azurelib.neoforge;
 
-import mod.azure.azurelib.compat.bettercombat.AzBetterCombatCompat;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -19,6 +18,7 @@ import java.util.function.Supplier;
 
 import mod.azure.azurelib.AzureLib;
 import mod.azure.azurelib.cache.AzureLibCache;
+import mod.azure.azurelib.compat.bettercombat.AzBetterCombatCompat;
 import mod.azure.azurelib.config.ConfigHolder;
 import mod.azure.azurelib.config.ConfigHolderRegistry;
 import mod.azure.azurelib.config.client.ConfigurationClient;

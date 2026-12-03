@@ -1,6 +1,5 @@
 package mod.azure.azurelib.mixins.compat;
 
-import mod.azure.azurelib.compat.bettercombat.AzBetterCombatHitboxHandler;
 import net.bettercombat.BetterCombatMod;
 import net.bettercombat.client.collision.CollisionHelper;
 import net.minecraft.world.entity.Entity;
@@ -15,6 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import mod.azure.azurelib.compat.bettercombat.AzBetterCombatHitboxHandler;
 
 @Mixin(targets = "net.bettercombat.client.collision.TargetFinder$RadialFilter", remap = false)
 public abstract class BetterCombatRadialFilterMixin {

@@ -1,7 +1,6 @@
 package mod.azure.azurelib.compat.geckolib;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import mod.azure.azurelib.platform.Services;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -11,6 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiConsumer;
+
+import mod.azure.azurelib.platform.Services;
 
 public final class GeckoLibArmorCompat {
 

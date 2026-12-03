@@ -1,13 +1,14 @@
 
 package mod.azure.azurelib.compat.bettercombat;
 
-import mod.azure.azurelib.animation.dispatch.command.AzCommand;
-import mod.azure.azurelib.render.item.AzItemRendererRegistry;
 import net.bettercombat.api.AttackHand;
 import net.bettercombat.api.client.BetterCombatClientEvents;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
+
+import mod.azure.azurelib.animation.dispatch.command.AzCommand;
+import mod.azure.azurelib.render.item.AzItemRendererRegistry;
 
 public final class AzBetterCombatCompat {
 

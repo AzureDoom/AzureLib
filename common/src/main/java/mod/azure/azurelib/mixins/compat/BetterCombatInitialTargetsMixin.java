@@ -1,6 +1,5 @@
 package mod.azure.azurelib.mixins.compat;
 
-import mod.azure.azurelib.hitbox.AzHitboxes;
 import net.bettercombat.BetterCombatMod;
 import net.bettercombat.logic.TargetHelper;
 import net.minecraft.world.entity.Entity;
@@ -13,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+
+import mod.azure.azurelib.hitbox.AzHitboxes;
 
 @Mixin(targets = "net.bettercombat.client.collision.TargetFinder", remap = false)
 public abstract class BetterCombatInitialTargetsMixin {

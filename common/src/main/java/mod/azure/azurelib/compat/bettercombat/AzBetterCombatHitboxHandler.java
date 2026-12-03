@@ -1,9 +1,5 @@
 package mod.azure.azurelib.compat.bettercombat;
 
-import mod.azure.azurelib.hitbox.AzHitboxHit;
-import mod.azure.azurelib.hitbox.AzHitboxRole;
-import mod.azure.azurelib.hitbox.AzHitboxes;
-import mod.azure.azurelib.hitbox.AzOrientedBox;
 import net.bettercombat.client.collision.OrientedBoundingBox;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -13,6 +9,11 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+
+import mod.azure.azurelib.hitbox.AzHitboxHit;
+import mod.azure.azurelib.hitbox.AzHitboxRole;
+import mod.azure.azurelib.hitbox.AzHitboxes;
+import mod.azure.azurelib.hitbox.AzOrientedBox;
 
 public final class AzBetterCombatHitboxHandler {
 
