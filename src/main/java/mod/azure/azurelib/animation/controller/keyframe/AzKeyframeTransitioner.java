@@ -56,8 +56,8 @@ public class AzKeyframeTransitioner<T> extends AzAbstractKeyframeExecutor {
 
     public void transition(Map<String, AzBone> bones, boolean crashWhenCantFindBone, double adjustedTick) {
         AzQueuedAnimation currentAnimation = animationController.currentAnimation();
-        float transitionLength = animationController.animationProperties().transitionLength();
         AzAnimationProperties properties = animationController.effectiveProperties();
+        float transitionLength = properties.transitionLength();
         adjustedTick = Math.min(adjustedTick, transitionLength); // Cap tick length
 
         AzBakedAnimation animation = currentAnimation.animation();
