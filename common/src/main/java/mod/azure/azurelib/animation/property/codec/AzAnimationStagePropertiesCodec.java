@@ -21,14 +21,8 @@ public class AzAnimationStagePropertiesCodec {
             var code = buf.readByte();
 
             switch (code) {
-                case 0 -> {
-                    var animationSpeed = buf.readNullable(FriendlyByteBuf::readDouble);
-                    properties = properties.withAnimationSpeed(animationSpeed != null ? animationSpeed : 1D);
-                }
-                case 1 -> {
-                    var transitionLength = buf.readNullable(FriendlyByteBuf::readFloat);
-                    properties = properties.withTransitionLength(transitionLength != null ? transitionLength : 0F);
-                }
+                case 0 -> properties = properties.withAnimationSpeed(buf.readDouble());
+                case 1 -> properties = properties.withTransitionLength(buf.readFloat());
                 case 2 -> {
                     var easingType = AzEasingTypeRegistry.getOrDefault(buf.readUtf(), AzEasingTypes.NONE);
                     properties = properties.withEasingType(easingType);
@@ -37,10 +31,7 @@ public class AzAnimationStagePropertiesCodec {
                     var playBehavior = AzPlayBehaviorRegistry.getOrDefault(buf.readUtf(), AzPlayBehaviors.PLAY_ONCE);
                     properties = properties.withPlayBehavior(playBehavior);
                 }
-                case 4 -> {
-                    var startTickOffset = buf.readNullable(FriendlyByteBuf::readDouble);
-                    properties = properties.withStartTickOffset(startTickOffset != null ? startTickOffset : 0D);
-                }
+                case 4 -> properties = properties.withStartTickOffset(buf.readDouble());
                 case 5 -> properties = properties.withFreezeTickOffset(buf.readDouble());
                 case 6 -> properties = properties.withRepeatXTimes(buf.readDouble());
                 case 7 -> properties = properties.withShouldReverse(buf.readBoolean());
