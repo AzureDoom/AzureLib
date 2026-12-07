@@ -23,11 +23,8 @@ public class AzAnimationStagePropertiesCodec {
             byte code = buf.readByte();
 
             switch (code) {
-                case 0: {
-                    boolean hasAnimationSpeed = buf.readBoolean();
-                    double animationSpeed = hasAnimationSpeed ? buf.readDouble() : 1D;
-                    properties = properties.withAnimationSpeed(animationSpeed);
-                }
+                case 0:
+                    properties = properties.withAnimationSpeed(buf.readDouble());
                     break;
                 case 1:
                     properties = properties.withTransitionLength(buf.readFloat());
@@ -48,11 +45,8 @@ public class AzAnimationStagePropertiesCodec {
                     properties = properties.withPlayBehavior(playBehavior);
                 }
                     break;
-                case 4: {
-                    boolean hasTickOffset = buf.readBoolean();
-                    double startTickOffset = hasTickOffset ? buf.readDouble() : 0D;
-                    properties = properties.withStartTickOffset(startTickOffset);
-                }
+                case 4:
+                    properties = properties.withStartTickOffset(buf.readDouble());
                     break;
                 case 5:
                     properties = properties.withFreezeTickOffset(buf.readDouble());
