@@ -6,10 +6,10 @@ package mod.azure.azurelib.config.client.screen;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -187,7 +187,7 @@ public abstract class AbstractConfigScreen extends Screen implements ConfigEntry
     @Override
     public void drawIcon(GuiGraphicsExtractor graphics, AbstractWidget widget, NotificationSeverity severity) {
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             severity.getIcon(),
             widget.getX() - 22,
             widget.getY() + 2,
@@ -201,7 +201,7 @@ public abstract class AbstractConfigScreen extends Screen implements ConfigEntry
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         var titleWidth = this.font.width(this.title);
         graphics.fill(0, 0, this.width, HEADER_HEIGHT, 0x99 << 24);
         graphics.text(
@@ -214,7 +214,7 @@ public abstract class AbstractConfigScreen extends Screen implements ConfigEntry
         );
         graphics.fill(0, this.height - FOOTER_HEIGHT, this.width, this.height, 0x99 << 24);
         graphics.fill(0, HEADER_HEIGHT, this.width, this.height - FOOTER_HEIGHT, 0x55 << 24);
-        this.renderables.forEach(renderable -> renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks));
+        this.renderables.forEach(renderable -> renderable.extractRenderState(graphics));
         renderScrollbar(
             graphics,
             this.width - 5,

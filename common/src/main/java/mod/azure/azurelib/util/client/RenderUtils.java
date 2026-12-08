@@ -13,8 +13,7 @@ import it.unimi.dsi.fastutil.ints.IntIntPair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -25,11 +24,13 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.io.InputStream;
 import java.util.List;
 
 import mod.azure.azurelib.AzureLib;
 import mod.azure.azurelib.cache.object.AzCube;
 import mod.azure.azurelib.cache.object.AzQuad;
+import mod.azure.azurelib.cache.texture.AnimatableTexture;
 import mod.azure.azurelib.model.AzBone;
 
 /**
@@ -181,29 +182,27 @@ public class RenderUtils {
         if (texture == null)
             return null;
 
-        AbstractTexture originalTexture = null;
         Minecraft mc = Minecraft.getInstance();
 
         try {
-            originalTexture = mc.submit(() -> mc.getTextureManager().getTexture(texture)).get();
+            TextureHandle handle = mc.submit(() -> mc.getTextureManager().getTexture(texture)).get();
+
+            if (handle instanceof AnimatableTexture animatableTexture)
+                return IntIntImmutablePair.of(animatableTexture.sheetWidth(), animatableTexture.sheetHeight());
         } catch (Exception e) {
             AzureLib.LOGGER.warn("Failed to load image for id {}", texture);
         }
 
-        if (originalTexture == null)
-            return null;
-
-        NativeImage image = null;
-
-        try {
-            image = originalTexture instanceof DynamicTexture dynamicTexture
-                ? dynamicTexture.getPixels()
-                : NativeImage.read(mc.getResourceManager().getResource(texture).get().open());
+        try (
+            InputStream input = mc.getResourceManager().getResourceOrThrow(texture).open();
+            NativeImage image = NativeImage.read(input)
+        ) {
+            return IntIntImmutablePair.of(image.getWidth(), image.getHeight());
         } catch (Exception e) {
             AzureLib.LOGGER.error("Failed to read image for id {}", texture);
         }
 
-        return image == null ? null : IntIntImmutablePair.of(image.getWidth(), image.getHeight());
+        return null;
     }
 
     public static double getCurrentSystemTick() {

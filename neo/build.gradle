@@ -58,7 +58,7 @@ dependencies {
              projectSlug = project.mod_id
              accessToken = releaseProp.getProperty("curseKey")
              minecraftVersions.add(project.minecraft_version)
-             javaVersions.add(JavaVersion.VERSION_21)
+             javaVersions.add(JavaVersion.VERSION_25)
              client = true
              server = true
          }

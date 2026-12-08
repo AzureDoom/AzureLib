@@ -4,29 +4,19 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.ReloadableTexture;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
-/**
- * Base type for AzureLib's generated textures.
- * <p>
- * 26.2 replaced the old {@code AbstractTexture#load}/{@code RenderCall}-based upload path with
- * {@link ReloadableTexture#loadContents}, which returns the decoded image and lets the texture manager perform the GPU
- * upload on the render thread — see {@link AnimatableTexture} and {@link AutoGlowingTexture} for the subclasses that
- * implement it.
- */
-public abstract class AzAbstractTexture extends ReloadableTexture {
+public abstract class AzAbstractTexture extends AnimatableTexture {
 
     protected static final String APPENDIX = "_glowmask";
 
@@ -35,27 +25,13 @@ public abstract class AzAbstractTexture extends ReloadableTexture {
     /** Base texture to glowmask path. Glow layers ask for this every frame, and building the path allocates. */
     private static final Map<Identifier, Identifier> EMISSIVE_PATHS = new ConcurrentHashMap<>();
 
-    private static final BiFunction<Identifier, Boolean, RenderType> GLOWING_RENDER_TYPE =
-        Util.memoize((texture, isGlowing) -> {
-            var state = RenderSetup.builder(
-                RenderPipelines.ENTITY_TRANSLUCENT
-            )
-                .withTexture("Sampler0", texture)
-                .useLightmap()
-                .useOverlay()
-                .sortOnUpload()
-                .setOutline(
-                    isGlowing
-                        ? RenderSetup.OutlineProperty.AFFECTS_OUTLINE
-                        : RenderSetup.OutlineProperty.NONE
-                )
-                .createRenderSetup();
-
-            return RenderType.create("az_glowing_layer", state);
-        });
-
-    public AzAbstractTexture(Identifier location) {
-        super(location);
+    protected AzAbstractTexture(
+        Identifier location,
+        NativeImage sheet,
+        @Nullable AnimationMetadataSection animation,
+        boolean interpolateAlpha
+    ) {
+        super(location, sheet, animation, interpolateAlpha);
     }
 
     public static void onRenderThread(Runnable renderCall) {
@@ -91,7 +67,9 @@ public abstract class AzAbstractTexture extends ReloadableTexture {
         if (texture == null || texture.isClosed())
             return;
 
-        RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, image);
+        RenderSystem.getDevice()
+            .createCommandEncoder()
+            .writeToTexture(texture, image.getPixelBytes(), 0, 0, 0, 0, image.getWidth(), image.getHeight());
     }
 
     public static Identifier appendToPath(Identifier location, String suffix) {
@@ -108,6 +86,7 @@ public abstract class AzAbstractTexture extends ReloadableTexture {
         var cached = EMISSIVE_PATHS.get(baseResource);
 
         if (cached != null) {
+            updateFrame(cached);
             return cached;
         }
 
@@ -115,28 +94,26 @@ public abstract class AzAbstractTexture extends ReloadableTexture {
 
         generateTexture(
             path,
-            textureManager -> textureManager.registerAndLoad(path, new AutoGlowingTexture(baseResource, path))
+            textureManager -> {
+                ensureAzureLibTexture(baseResource);
+                textureManager.registerProvider(path, AutoGlowingTexture.provider(baseResource));
+            }
         );
 
         EMISSIVE_PATHS.put(baseResource, path);
+        updateFrame(path);
         return path;
     }
 
     public static RenderType getRenderTypeForTexture(Identifier texture, boolean outline) {
-        return GLOWING_RENDER_TYPE.apply(texture, outline);
+        return RenderTypes.entityTranslucent(texture, outline);
     }
 
     public static RenderType getRenderType(Identifier texture) {
-        return GLOWING_RENDER_TYPE.apply(
-            getEmissiveResource(texture),
-            false
-        );
+        return getRenderTypeForTexture(getEmissiveResource(texture), false);
     }
 
     public static RenderType getOutlineRenderType(Identifier texture) {
-        return GLOWING_RENDER_TYPE.apply(
-            getEmissiveResource(texture),
-            true
-        );
+        return getRenderTypeForTexture(getEmissiveResource(texture), true);
     }
 }

@@ -1,9 +1,8 @@
 package mod.azure.azurelib.mixins;
 
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.renderer.texture.*;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.spongepowered.asm.mixin.Final;
@@ -11,6 +10,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.Map;
 
 import mod.azure.azurelib.cache.texture.AnimatableTexture;
 
@@ -22,75 +25,41 @@ public abstract class TextureManagerMixin {
     private ResourceManager resourceManager;
 
     @Shadow
-    protected abstract TextureContents loadContentsSafe(
-        Identifier textureId,
-        ReloadableTexture texture
-    );
-
-    @Shadow
-    public abstract void register(
-        Identifier location,
-        AbstractTexture texture
-    );
-
-    @WrapOperation(
-        method = "getTexture(Lnet/minecraft/resources/Identifier;)" +
-            "Lnet/minecraft/client/renderer/texture/AbstractTexture;",
-        at = @At(
-            value = "NEW",
-            target = "(Lnet/minecraft/resources/Identifier;)" +
-                "Lnet/minecraft/client/renderer/texture/SimpleTexture;"
-        ),
-        require = 0
-    )
-    private SimpleTexture azurelib$replaceAnimatableTexture(
-        Identifier location,
-        Operation<SimpleTexture> original
-    ) {
-        if (!azurelib$hasMcmeta(location)) {
-            return original.call(location);
-        }
-
-        AnimatableTexture texture = new AnimatableTexture(location);
-        TextureContents contents = loadContentsSafe(location, texture);
-
-        if (texture.hasPendingAnimation()) {
-            texture.apply(contents);
-            register(location, texture);
-
-            return texture;
-        }
-
-        texture.close();
-        contents.image().close();
-
-        return original.call(location);
-    }
-
-    @WrapWithCondition(
-        method = "getTexture(Lnet/minecraft/resources/Identifier;)" +
-            "Lnet/minecraft/client/renderer/texture/AbstractTexture;",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/texture/TextureManager;" +
-                "registerAndLoad(" +
-                "Lnet/minecraft/resources/Identifier;" +
-                "Lnet/minecraft/client/renderer/texture/ReloadableTexture;)V"
-        ),
-        require = 0
-    )
-    private boolean azurelib$skipAnimatedRegistration(
-        TextureManager textureManager,
-        Identifier textureId,
-        ReloadableTexture texture
-    ) {
-        return !(texture instanceof AnimatableTexture);
-    }
+    @Final
+    private Map<Identifier, ?> byPath;
 
     @Unique
-    private boolean azurelib$hasMcmeta(Identifier location) {
-        return this.resourceManager.getResource(
-            Identifier.fromNamespaceAndPath(location.getNamespace(), location.getPath() + ".mcmeta")
-        ).isPresent();
+    private boolean azurelib$registering;
+
+    @Shadow
+    public abstract <R extends TextureProvider.IntermediaryResources, H extends TextureHandle> void registerProvider(
+        Identifier location,
+        TextureProvider<R, H> provider
+    );
+
+    @Inject(
+        method = "getTexture(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/texture/TextureHandle;",
+        at = @At("HEAD"),
+        require = 0
+    )
+    private void azurelib$registerAnimatableTexture(
+        Identifier location,
+        CallbackInfoReturnable<TextureHandle> cir
+    ) {
+        if (this.azurelib$registering || this.byPath.containsKey(location)) {
+            return;
+        }
+
+        if (!AnimatableTexture.hasAnimation(this.resourceManager, location)) {
+            return;
+        }
+
+        this.azurelib$registering = true;
+
+        try {
+            this.registerProvider(location, AnimatableTexture.PROVIDER);
+        } finally {
+            this.azurelib$registering = false;
+        }
     }
 }

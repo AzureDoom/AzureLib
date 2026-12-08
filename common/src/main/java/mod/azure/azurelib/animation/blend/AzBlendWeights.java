@@ -1,7 +1,5 @@
 package mod.azure.azurelib.animation.blend;
 
-import net.minecraft.util.Mth;
-
 import java.util.Arrays;
 
 import mod.azure.azurelib.animation.controller.AzBlendMode;
@@ -94,7 +92,7 @@ public final class AzBlendWeights {
                 }
 
                 double h = 1 - (px * ex + py * ey) / lengthSq;
-                weight = Mth.clamp(Math.min(1, h), 0, weight);
+                weight = Math.clamp(Math.min(1, h), 0, weight);
             }
 
             dest[i] = weight;

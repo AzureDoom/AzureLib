@@ -81,10 +81,10 @@ public final class ColorWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         var providedColor = this.colorSupplier.getAsInt();
         var color = this.argb ? providedColor : (0xFF << 24) | providedColor;
-        var border = this.isHoveredOrFocused() ? 0xFFFFFFFF : 0xFFA0A0A0;
+        var border = (this.isHovered() || this.isFocused()) ? 0xFFFFFFFF : 0xFFA0A0A0;
         graphics.fill(this.getX(), this.getY(), this.getRight(), this.getBottom(), border);
         graphics.fillGradient(
             this.getX() + 1,
@@ -233,12 +233,7 @@ public final class ColorWidget extends AbstractWidget {
             }
 
             @Override
-            public void extractWidgetRenderState(
-                @NonNull GuiGraphicsExtractor graphics,
-                int mouseX,
-                int mouseY,
-                float partialTicks
-            ) {
+            public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
                 var color = this.colorProvider.getAsInt();
                 if (!this.argb) {
                     color |= 0xFF << 24;

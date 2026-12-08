@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.pose;
 
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -427,7 +426,7 @@ public final class AzBoneChain {
      * closest to the previous angles so blending and later keyframes never take the long way round.
      */
     private void toEulerNearest(float[] m, float px, float py, float pz, int e) {
-        float sy = Mth.clamp(-m[6], -1f, 1f);
+        float sy = Math.clamp(-m[6], -1f, 1f);
         float y1 = (float) Math.asin(sy);
         float cy = (float) Math.cos(y1);
         int count;

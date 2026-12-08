@@ -78,9 +78,9 @@ public class DialogScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
         var backgroundColor = 0xFF << 24;
-        this.background.extractRenderState(graphics, -1, -1, partialTicks);
+        graphics.extractWithoutMouse(() -> this.background.extractRenderState(graphics));
         graphics.nextStratum();
         graphics.fill(0, 0, this.width, this.height, 0xAA << 24);
         graphics.fill(
@@ -97,8 +97,8 @@ public class DialogScreen extends Screen {
             this.dialogTop + this.dialogHeight,
             backgroundColor
         );
-        this.renderForeground(graphics, mouseX, mouseY, partialTicks);
-        this.renderables.forEach(renderable -> renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks));
+        this.renderForeground(graphics);
+        this.renderables.forEach(renderable -> renderable.extractRenderState(graphics));
     }
 
     @Override
@@ -115,7 +115,7 @@ public class DialogScreen extends Screen {
         return super.keyPressed(event);
     }
 
-    protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderForeground(GuiGraphicsExtractor graphics) {
         var headerWidth = this.font.width(this.title);
         graphics.text(
             this.font,

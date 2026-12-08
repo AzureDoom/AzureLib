@@ -84,8 +84,8 @@ public final class AzPoseModifiers {
 
     public static <T> AzPoseModifier<T> spring(String boneName, float stiffness, float damping) {
         Objects.requireNonNull(boneName, "boneName");
-        float k = Mth.clamp(stiffness, 0, 1);
-        float c = Mth.clamp(damping, 0, 1);
+        float k = Math.clamp(stiffness, 0, 1);
+        float c = Math.clamp(damping, 0, 1);
 
         return pose -> {
             AzPoseBone bone = pose.bone(boneName);
@@ -149,8 +149,8 @@ public final class AzPoseModifiers {
             float pt = pose.partialTick();
             float bodyYaw = Mth.rotLerp(pt, entity.yBodyRotO, entity.yBodyRot);
             float headYaw = Mth.rotLerp(pt, entity.yHeadRotO, entity.yHeadRot);
-            float yaw = Mth.clamp(Mth.wrapDegrees(headYaw - bodyYaw), -maxYaw, maxYaw);
-            float pitch = Mth.clamp(Mth.lerp(pt, entity.xRotO, entity.getXRot()), -maxPitch, maxPitch);
+            float yaw = Math.clamp(Mth.wrapDegrees(headYaw - bodyYaw), -maxYaw, maxYaw);
+            float pitch = Math.clamp(Mth.lerp(pt, entity.xRotO, entity.getXRot()), -maxPitch, maxPitch);
 
             float share = 1f / boneNames.length;
             float x = pitch * pitchSign * share * Mth.DEG_TO_RAD;

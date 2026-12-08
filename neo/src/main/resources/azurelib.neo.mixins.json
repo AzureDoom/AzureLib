@@ -34,7 +34,8 @@
     "GameRendererMixin_AzFrameArena",
     "EntityRenderDispatcherAccessor",
     "MinecraftMixin_AzMorphCompat",
-    "ClientHooksMixin_AzIdentityReequip"
+    "ClientHooksMixin_AzIdentityReequip",
+    "SpecialModelRenderersMixin"
   ],
   "overwrites": {
     "requireAnnotations": true

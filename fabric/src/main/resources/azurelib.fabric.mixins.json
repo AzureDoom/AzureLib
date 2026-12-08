@@ -33,7 +33,8 @@
     "TextureManagerMixin",
     "GameRendererMixin_AzFrameArena",
     "EntityRenderDispatcherAccessor",
-    "MinecraftMixin_AzMorphCompat"
+    "MinecraftMixin_AzMorphCompat",
+    "SpecialModelRenderersMixin"
   ],
   "overwrites": {
     "requireAnnotations": true

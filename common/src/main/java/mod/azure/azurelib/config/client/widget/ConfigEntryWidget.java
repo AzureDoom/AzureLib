@@ -89,12 +89,7 @@ public class ConfigEntryWidget extends ContainerWidget implements WidgetAdder {
     public void updateWidgetNarration(@NonNull NarrationElementOutput output) {}
 
     @Override
-    public void extractWidgetRenderState(
-        @NonNull GuiGraphicsExtractor graphics,
-        int mouseX,
-        int mouseY,
-        float partialTicks
-    ) {
+    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         var font = Minecraft.getInstance().font;
         if (this.isHovered) {
             if (!this.lastHoverState) {
@@ -117,7 +112,7 @@ public class ConfigEntryWidget extends ContainerWidget implements WidgetAdder {
             graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE)
         );
 
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
+        super.extractWidgetRenderState(graphics);
 
         var hasProblem = !this.result.isOk();
         if (hasProblem && this.renderer != null) {

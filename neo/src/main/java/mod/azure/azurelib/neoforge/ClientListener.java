@@ -7,7 +7,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 
@@ -27,7 +26,6 @@ import mod.azure.azurelib.network.packet.AzEntityDispatchCommandPacket;
 import mod.azure.azurelib.network.packet.AzItemStackDispatchCommandPacket;
 import mod.azure.azurelib.network.packet.SendConfigDataPacket;
 import mod.azure.azurelib.render.item.AzItemArmArmorRenderUtil;
-import mod.azure.azurelib.render.item.AzItemSpecialRenderer;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = AzureLib.MOD_ID)
 public class ClientListener {
@@ -61,16 +59,6 @@ public class ClientListener {
     @SubscribeEvent
     public static void registerReloadListeners(final AddClientReloadListenersEvent event) {
         event.addListener(AzureLib.modResource("models"), new AzureLibCache());
-    }
-
-    @SubscribeEvent
-    public static void registerSpecialModelRenderers(
-        RegisterSpecialModelRendererEvent event
-    ) {
-        event.register(
-            AzureLib.modResource("azurelib"),
-            AzItemSpecialRenderer.Unbaked.MAP_CODEC
-        );
     }
 
     @SubscribeEvent

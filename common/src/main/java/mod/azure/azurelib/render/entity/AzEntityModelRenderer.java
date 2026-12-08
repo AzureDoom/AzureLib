@@ -544,7 +544,7 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
         if (shouldSit && animatable.getVehicle() instanceof LivingEntity livingentity) {
             lerpBodyRot = Mth.rotLerp(partialTick, livingentity.yBodyRotO, livingentity.yBodyRot);
             float netHeadYaw = lerpHeadRot - lerpBodyRot;
-            float clampedHeadYaw = Mth.clamp(Mth.wrapDegrees(netHeadYaw), -85, 85);
+            float clampedHeadYaw = Math.clamp(Mth.wrapDegrees(netHeadYaw), -85, 85);
             lerpBodyRot = lerpHeadRot - clampedHeadYaw;
 
             if (clampedHeadYaw * clampedHeadYaw > 2500f)

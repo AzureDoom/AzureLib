@@ -91,7 +91,7 @@ public class ConfigGroupScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         var titleWidth = this.font.width(this.title);
         graphics.fill(0, 0, this.width, HEADER_HEIGHT, 0x99 << 24);
         graphics.text(
@@ -114,7 +114,7 @@ public class ConfigGroupScreen extends Screen {
             this.pageSize,
             0xFF << 24
         );
-        this.renderables.forEach(renderable -> renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks));
+        this.renderables.forEach(renderable -> renderable.extractRenderState(graphics));
     }
 
     protected void correctScrollingIndex(int count) {
@@ -144,12 +144,7 @@ public class ConfigGroupScreen extends Screen {
         }
 
         @Override
-        public void extractWidgetRenderState(
-            GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTicks
-        ) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             graphics.text(
                 this.font,
                 this.getMessage(),
