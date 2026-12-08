@@ -1,15 +1,12 @@
 package mod.azure.azurelib.util.client;
 
-import mod.azure.azurelib.AzureLib;
-import mod.azure.azurelib.animation.controller.keyframe.handler.AzSoundKeyframeHandler;
-import mod.azure.azurelib.animation.event.AzSoundKeyframeEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.audio.SoundHandler;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -17,6 +14,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Pattern;
+
+import mod.azure.azurelib.AzureLib;
+import mod.azure.azurelib.animation.controller.keyframe.handler.AzSoundKeyframeHandler;
+import mod.azure.azurelib.animation.event.AzSoundKeyframeEvent;
 
 @SuppressWarnings("unused")
 public final class AzAnimationSounds {
@@ -31,8 +32,8 @@ public final class AzAnimationSounds {
         return contextual(event -> {
             T entity = event.getAnimatable();
             return entity.world.isRemote && !entity.isDead && !entity.isSilent()
-                    ? AzSoundContext.spatial(entity.getSoundCategory(), entity.getPositionVector())
-                    : null;
+                ? AzSoundContext.spatial(entity.getSoundCategory(), entity.getPositionVector())
+                : null;
         });
     }
 
@@ -40,14 +41,14 @@ public final class AzAnimationSounds {
         return spatial(SoundCategory.BLOCKS, block -> {
             World level = block.getWorld();
             return level.isRemote && !block.isInvalid()
-                    ? new Vec3d(block.getPos()).addVector(0.5D, 0.5D, 0.5D)
-                    : null;
+                ? new Vec3d(block.getPos()).addVector(0.5D, 0.5D, 0.5D)
+                : null;
         });
     }
 
     public static <T> AzSoundKeyframeHandler<T> spatial(
-            SoundCategory source,
-            Function<T, Vec3d> positionResolver
+        SoundCategory source,
+        Function<T, Vec3d> positionResolver
     ) {
         return contextual(event -> {
             Vec3d position = positionResolver.apply(event.getAnimatable());
@@ -91,18 +92,18 @@ public final class AzAnimationSounds {
         }
 
         manager.playSound(
-                new PositionedSoundRecord(
-                        id,
-                        context.source(),
-                        context.volume(),
-                        context.pitch(),
-                        false,
-                        0,
-                        context.attenuation(),
-                        (float) position.x,
-                        (float) position.y,
-                        (float) position.z
-                )
+            new PositionedSoundRecord(
+                id,
+                context.source(),
+                context.volume(),
+                context.pitch(),
+                false,
+                0,
+                context.attenuation(),
+                (float) position.x,
+                (float) position.y,
+                (float) position.z
+            )
         );
     }
 
