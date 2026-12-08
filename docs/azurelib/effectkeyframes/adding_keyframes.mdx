@@ -14,13 +14,13 @@ Now go to the timeline of the animation and click `Animate Effects`
 ![AnimationEffects](https://i.imgur.com/ifG0uba.png)
 
 <Callout variant="info">
-    Sound keyframes adds a JSON defined key to your animations json that when registered in code, will trigger sounds to play.
+    Sound keyframes trigger sounds through a manual callback or the optional automatic sound handler.
 
     Particle keyframes adds a JSON defined key to your animations json that when registered in code, will trigger particles to spawn.
 
     Custom Instructions keyframes help perform actions on your entity unrelated to sound or particles at specific keyframe timings.
 </Callout>
-This will open the effects tray, allowing you set the time you want a Particle, Sound, or Custom Instructions keyframe to be triggered at during the animation. All that needs set here is the Effect field for Particles and Sounds to set that keyframes name to be you will register in code for the sound, particle, or instruction.
+This will open the effects tray, allowing you set the time you want a Particle, Sound, or Custom Instructions keyframe to be triggered at during the animation. For particles and manual sound callbacks, enter the identifier your callback expects in the Effect field. For automatic sound playback, enter the namespaced Minecraft sound identifier, such as `examplemod:entity.monster.roar`.
 
 ![SettingKeyframe](https://i.imgur.com/Y48knTT.png)
 
@@ -29,6 +29,156 @@ This will open the effects tray, allowing you set the time you want a Particle, 
 In your `registerControllers` method found in your class that extends the various AzAnimators provided (Entity, BlockEntity, and Item are default options)
 
 ## Sound Keyframes
+
+### Automatic sound playback
+
+AzureLib provides `AzAnimationSounds` as an optional client-side sound keyframe handler. It resolves sound identifiers using Minecraft's loaded `sounds.json` definitions, so you do not need to write a callback for each sound.
+
+Add your OGG file at `assets/examplemod/sounds/entity/monster/roar.ogg` and define the sound in `assets/examplemod/sounds.json`:
+
+```json
+{
+    "entity.monster.roar": {
+        "sounds": ["examplemod:entity/monster/roar"]
+    }
+}
+```
+
+In Blockbench, enter `examplemod:entity.monster.roar` in the sound keyframe's Effect field. The exported animation will contain a sound effect like this (timestamps are in seconds):
+
+```json
+"sound_effects": {
+    "0.5": {
+        "effect": "examplemod:entity.monster.roar"
+    }
+}
+```
+
+#### Entity animations
+
+Import `AzAnimationSounds` and use the entity handler when registering your controller:
+
+```java
+@Override
+public void registerControllers(AzAnimationControllerContainer<Entity> animationControllerContainer) {
+    animationControllerContainer.add(
+        AzAnimationController.builder(this, "base_controller")
+            .setKeyframeCallbacks(
+                AzKeyframeCallbacks.<Entity>builder()
+                    .setSoundKeyframeHandler(AzAnimationSounds.entity())
+                    .build()
+            )
+            .build()
+    );
+}
+```
+
+The sound plays at the entity's position using its sound category. Silent and removed entities are ignored.
+
+#### Block entity animations
+
+```java
+AzKeyframeCallbacks.<BlockEntity>builder()
+    .setSoundKeyframeHandler(AzAnimationSounds.blockEntity())
+    .build();
+```
+
+Sounds play at the center of the block using `SoundSource.BLOCKS`.
+
+#### Item animations
+
+```java
+AzKeyframeCallbacks.<ItemStack>builder()
+    .setSoundKeyframeHandler(AzAnimationSounds.local(SoundSource.PLAYERS))
+    .build();
+```
+
+Local sounds are non-positional. Only use this handler in the intended playback context, such as the local player's first-person animation, to avoid duplicate sounds.
+
+#### Custom animatable types
+
+For custom animatables or item animations with a known holder, use `spatial` to provide a world-space `Vec3` position:
+
+```java
+AzKeyframeCallbacks.<MyAnimatable>builder()
+    .setSoundKeyframeHandler(
+        AzAnimationSounds.spatial(SoundSource.PLAYERS, MyAnimatable::getPosition)
+    )
+    .build();
+```
+
+The position resolver can return `null` to skip playback. In this example, `MyAnimatable` is your own type and `getPosition()` returns a `Vec3`.
+
+#### Dynamic sound contexts
+
+Use `AzAnimationSounds.contextual()` when playback settings depend on the animatable or the current sound keyframe.
+
+```java
+AzKeyframeCallbacks.<Entity>builder()
+    .setSoundKeyframeHandler(
+        AzAnimationSounds.contextual(event -> {
+            var entity = event.getAnimatable();
+            if (entity.isSilent() || entity.isRemoved()) {
+                return null;
+            }
+
+            var pitch = 0.9F + entity.getRandom().nextFloat() * 0.2F;
+            var context = AzSoundContext.spatial(
+                entity.getSoundSource(), entity.position()
+            ).withPitch(pitch);
+
+            return switch (event.getKeyframeData().getSound()) {
+                case "examplemod:entity.footstep" -> context.withVolume(0.5F);
+                case "examplemod:entity.attack" -> context.withPitch(1.0F);
+                case "examplemod:entity.monster.roar" ->
+                    AzSoundContext.spatial(SoundSource.HOSTILE, entity.position())
+                        .withVolume(2.0F)
+                        .withPitch(0.85F)
+                        .withAttenuation(SoundInstance.Attenuation.LINEAR);
+                case "examplemod:entity.alert" ->
+                    AzSoundContext.local(SoundSource.HOSTILE).withVolume(0.75F);
+                case "examplemod:entity.disabled" -> null;
+                default -> context;
+            };
+        })
+    )
+    .build();
+```
+
+Define each sound that will be played in `sounds.json` and use its namespaced identifier in Blockbench. A suppressed keyframe does not need a sound definition.
+
+`AzSoundContextResolver<T>` receives the complete `AzSoundKeyframeEvent<T>`, including the animatable, controller, animation tick and original sound keyframe data. Return `null` or a context with zero volume to suppress playback.
+
+| Property | Spatial default | Local default |
+| --- | --- | --- |
+| Volume | `1.0F` | `1.0F` |
+| Pitch | `1.0F` | `1.0F` |
+| Attenuation | `LINEAR` | `NONE` |
+| Relative | `false` | `true` |
+| Position | Supplied world position | `Vec3.ZERO` |
+| Category | Supplied `SoundSource` | Supplied `SoundSource` |
+
+Contexts are immutable. `withVolume`, `withPitch` and `withAttenuation` return new contexts. Positions must be finite, volume must be finite and non-negative, and pitch must be finite and positive. Minecraft may apply its own playback limits and sound definition modifiers.
+
+For an item animator, a contextual local handler can be used instead of the default local handler:
+
+```java
+AzAnimationSounds.<ItemStack>contextual(event ->
+    AzSoundContext.local(SoundSource.PLAYERS)
+        .withVolume(0.75F)
+        .withPitch(1.1F)
+)
+```
+
+Only attach this handler to the intended first-person playback context. The resolver does not automatically distinguish first-person, third-person or GUI rendering. Spatial sounds can also use `withAttenuation(SoundInstance.Attenuation.NONE)` to disable distance attenuation without changing their position.
+
+<Callout variant="info">
+    Automatic playback is opt-in and client-side. AzureLib does not generate `sounds.json` or register `SoundEvent` entries. A loaded sound definition is sufficient for this client-side handler; if your mod needs registered sound events for other Minecraft systems, register them yourself. The default handlers use a volume and pitch of `1.0F`; contextual handlers can override both. Playback respects the selected sound category, and logs invalid or missing sound identifiers once. It follows existing animation evaluation and does not broadcast sounds from the server or deduplicate playback across separate controllers. Use these helpers only in client-side animation setup.
+</Callout>
+
+### Manual sound callbacks
+
+Existing sound callbacks remain supported without changes. Use a manual callback when you need custom sound selection, server-side broadcasting, or additional logic beyond the context API. Automatic and manual handlers use the same callback slot; setting another handler replaces the previous one.
 
 Example:
 ```java
