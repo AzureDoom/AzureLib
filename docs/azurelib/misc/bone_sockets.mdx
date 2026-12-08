@@ -76,7 +76,7 @@ Reuse one `AzSocketTransform` rather than creating one per call.
 On the client, for example in `tick()` on the client side, or in a keyframe handler:
 
 ```java
-if (level().isClientSide && AzBoneSockets.resolve(this, MUZZLE, 1, muzzle)) {
+if (level().isClientSide() && AzBoneSockets.resolve(this, MUZZLE, 1, muzzle)) {
     var dir = muzzle.forward();
     level().addParticle(ParticleTypes.SMOKE, muzzle.x(), muzzle.y(), muzzle.z(), dir.x * 0.1, dir.y * 0.1, dir.z * 0.1);
 }
@@ -166,7 +166,7 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
 ```java
 .attach(HALO_SOCKET, (context, bone) -> {
     var poseStack = context.poseStack();
-    var buffer = context.multiBufferSource().getBuffer(RenderType.entityTranslucent(HALO_TEXTURE));
+    var buffer = context.multiBufferSource().getBuffer(RenderTypes.entityTranslucent(HALO_TEXTURE));
     // Draw your quad here using poseStack.last().
 })
 ```

@@ -185,7 +185,7 @@ AzEntityRendererConfig.builder(MODEL, TEXTURE)
     )
     .setBoneRenderTypeOverrideProvider(bone ->
         "glowLayer".equals(bone.getName())
-            ? RenderType.eyes(GLOW_TEXTURE)
+            ? RenderTypes.eyes(GLOW_TEXTURE)
             : null
     )
     .build();
@@ -204,7 +204,7 @@ AzEntityRendererConfig.builder(MODEL, TEXTURE)
     })
     .setBoneRenderTypeOverrideProvider((entity, bone) -> {
         if (entity != null && entity.isGlowing() && "glowLayer".equals(bone.getName())) {
-            return RenderType.eyes(GLOW_TEXTURE);
+            return RenderTypes.eyes(GLOW_TEXTURE);
         }
 
         return null;

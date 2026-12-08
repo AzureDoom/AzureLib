@@ -73,7 +73,7 @@ public InteractionResult onHitboxInteract(AzHitboxHit hit, Player player, Intera
         if (!level().isClientSide()) {
             openSaddlebag(player);
         }
-        return InteractionResult.sidedSuccess(level().isClientSide());
+        return InteractionResult.SUCCESS;
     }
     return InteractionResult.PASS;
 }
@@ -283,11 +283,11 @@ A modified client can move a mob's hitboxes, but only within `maxReach` of the e
 
 ## Large entities
 
-If hitboxes stick far outside the vanilla box (long tails or necks), the game can cull the entity while part of it is on screen, which also stops the hitboxes updating. Grow the culling box:
+If hitboxes stick far outside the vanilla box (long tails or necks), the game can cull the entity while part of it is on screen, which also stops the hitboxes updating. Grow the culling box in your entity's renderer:
 
 ```java
 @Override
-public AABB getBoundingBoxForCulling() {
-    return AzHitboxes.getCullingBox(this, super.getBoundingBoxForCulling());
+protected AABB getBoundingBoxForCulling(ExampleEntity entity, float partialTicks) {
+    return AzHitboxes.getCullingBox(entity, super.getBoundingBoxForCulling(entity, partialTicks));
 }
 ```

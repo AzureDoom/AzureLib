@@ -303,7 +303,7 @@ protected void defineSynchedData(SynchedEntityData.Builder builder) {
 private void syncLimbHealth(ExampleLimb limb) {
     var fraction = limbHealth[limb.ordinal()] / limb.maxHealth;
     // Round up so a limb that's still attached never shows as empty.
-    var value = (long) Mth.clamp(Mth.ceil(fraction * 255), 0, 255);
+    var value = (long) Math.clamp(Mth.ceil(fraction * 255), 0, 255);
     var shift = limb.ordinal() * 8;
     var packed = entityData.get(LIMB_HEALTH);
 
@@ -401,8 +401,8 @@ To let another mob's melee attack hit a limb too, pick one yourself in `actually
 
 ```java
 @Override
-protected void actuallyHurt(DamageSource source, float amount) {
-    super.actuallyHurt(source, amount);
+protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
+    super.actuallyHurt(level, source, amount);
 
     if (
         source.getDirectEntity() instanceof LivingEntity attacker

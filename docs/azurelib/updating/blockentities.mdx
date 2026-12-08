@@ -170,27 +170,49 @@ This is where you will now register the Identifier model and texture of your arm
 
 ## Registering
 
-Basic Example of Fabric and NeoForge
+Since 26.4, block entity renderers are registered into the vanilla `BuiltInClientRegistries.BLOCK_ENTITY_RENDERER` registry, keyed by the block entity type's id. The small helper below wraps that call and works on both loaders.
 
 <CodeTabs>
 
 ```java !!tabs Fabric
 @Override
 public void onInitializeClient() {
-    BlockEntityRenderers.register(
-        ExampleRegistry.EXAMPLE_BE,
-        (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new ExampleBERenderer()
+    registerBlockRenderer(ExampleRegistry.EXAMPLE_BE, context -> new ExampleBERenderer());
+}
+
+private static <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockRenderer(
+    BlockEntityType<? extends T> type,
+    BlockEntityRendererProvider<T, S> provider
+) {
+    Registry.register(
+        BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+        Objects.requireNonNull(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)),
+        (BlockEntityRendererProvider<T, S>) provider::create
     );
 }
 ```
 
 ```java !!tabs NeoForge
-@SubscribeEvent
-public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
-    event.registerBlockEntityRenderer(
-        ExampleRegistry.EXAMPLE_BE.get(),
-        (BlockEntityRendererProvider.Context rendererDispatcherIn) -> new ExampleBERenderer()
-    );
+@EventBusSubscriber(modid = YourMod.MOD_ID, value = Dist.CLIENT)
+public class YourClientMod {
+
+    @SubscribeEvent
+    public static void registerRenderers(final RegisterEvent event) {
+        if (event.getRegistryKey().equals(ClientRegistries.BLOCK_ENTITY_RENDERER)) {
+            registerBlockRenderer(ExampleRegistry.EXAMPLE_BE.get(), context -> new ExampleBERenderer());
+        }
+    }
+
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockRenderer(
+        BlockEntityType<? extends T> type,
+        BlockEntityRendererProvider<T, S> provider
+    ) {
+        Registry.register(
+            BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+            Objects.requireNonNull(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)),
+            (BlockEntityRendererProvider<T, S>) provider::create
+        );
+    }
 }
 ```
 

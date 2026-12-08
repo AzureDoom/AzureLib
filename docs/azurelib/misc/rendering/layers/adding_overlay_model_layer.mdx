@@ -76,7 +76,7 @@ public class SaddleLayer implements AzRenderLayer<UUID, ExampleEntity> {
 
         var bufferSource = context.multiBufferSource();
         var previousRenderType = context.renderType();
-        var layerRenderType = RenderType.entityCutoutNoCull(TEXTURE);
+        var layerRenderType = RenderTypes.entityCutout(TEXTURE);
 
         context.setRenderType(layerRenderType);
         context.setVertexConsumer(bufferSource.getBuffer(layerRenderType));
@@ -118,7 +118,7 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
 
 ### Choosing a Render Type
 
-Use a regular entity render type such as `RenderType.entityCutoutNoCull`, or `RenderType.entityTranslucent` for semi-transparent overlays.
+Use a regular entity render type such as `RenderTypes.entityCutout`, or `RenderTypes.entityTranslucent` for semi-transparent overlays.
 
 **Don't use a polygon-offset render type.** Duplicated cubes are posed from exactly the same bone values as the body, so their vertices match exactly and the overlay wins the depth test by drawing second, the same way vanilla's horse markings work. Polygon offset pulls overlay geometry toward the camera, which drags edges of buried overlay cubes through the body as faint lines.
 
@@ -186,7 +186,7 @@ this.reRenderWithAnimatedBakedModel(context, model, SaddleAnimator::new);
    - Make sure shared bones have the same pivots as in the entity model.
 
 3. **Faint Lines or Flickering Where the Overlay Meets the Body:**
-   - Switch from a polygon-offset render type to `RenderType.entityCutoutNoCull`.
+   - Switch from a polygon-offset render type to `RenderTypes.entityCutout`.
    - If a render-batching mod changes draw order and duplicated cubes z-fight, give those cubes a tiny inflate (around `0.01`) in Blockbench instead.
 
 4. **Overlay Never Appears:**

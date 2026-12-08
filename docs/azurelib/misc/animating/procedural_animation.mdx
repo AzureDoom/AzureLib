@@ -228,7 +228,7 @@ modifiers.add("look", pose -> {
 
     // Where the entity is looking, relative to its body, in degrees.
     float bodyYaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
-    float headYaw = Mth.clamp(Mth.wrapDegrees(entity.getViewYRot(partialTicks) - bodyYaw), -60, 60);
+    float headYaw = Math.clamp(Mth.wrapDegrees(entity.getViewYRot(partialTicks) - bodyYaw), -60, 60);
     float headPitch = entity.getViewXRot(partialTicks);
 
     pose.bone("head").rotateDegrees(headPitch, headYaw, 0);

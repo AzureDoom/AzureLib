@@ -6,7 +6,7 @@ hide_meta: true
 <Callout variant="info">
     This page assumes you have exported the assets properly as per [How to Export Your Project](../blockbench/exporting_assets)
 
-    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/26.3/common/src/main/java/mod/azure/azexamples/items/armors)
+    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/26.4/common/src/main/java/mod/azure/azexamples/items/armors)
 </Callout>
 
 # How to animate Armor
@@ -81,36 +81,40 @@ public class ExampleArmorDispatcher {
 
 ## Accessing your Dispatcher to trigger animations
 
-You will now define your ExampleArmorDispatcher from above in your ArmorItem class.
+You will now define your ExampleArmorDispatcher from above in your armor item class. Since there is no `ArmorItem` anymore, your armor is a plain `Item` given armor properties when you register it.
 
 Example:
 ```java
-public class ExampleArmor extends ArmorItem {
+public class ExampleArmor extends Item {
     // This is your class where you will setup the AzCommands/Animations you wish to play
     public final ExampleArmorDispatcher dispatcher;
 
-    public ExampleArmor(Type type) {
-        super(ArmorMaterials.NETHERITE, type, new Properties());
+    public ExampleArmor(Properties properties) {
+        super(properties);
         // Create the instance of the class here to use later.
         this.dispatcher = new ExampleArmorDispatcher();
     }
 }
 ```
 
-Now you can all your dispatcher in to trigger different animations, like if you want to trigger one when equipping the armor piece:
+Register it with `humanoidArmor` on its properties, for example:
+```java
+YourItemRegistry.register(
+    "example_chestplate",
+    ExampleArmor::new,
+    properties -> properties.humanoidArmor(ArmorMaterials.NETHERITE, ArmorType.CHESTPLATE)
+);
+```
+
+Now you can call your dispatcher to trigger different animations, like if you want to trigger one when equipping the armor piece by right-clicking it:
 ```java
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> swapWithEquipmentSlot(
-        Item item,
-        Level level,
-        Player player,
-        InteractionHand hand
-    ) {
-        var result = super.swapWithEquipmentSlot(item, level, player, hand);
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        var equippable = player.getItemInHand(hand).get(DataComponents.EQUIPPABLE);
+        var result = super.use(level, player, hand);
 
-        if (!level.isClientSide) {
-            var slot = getEquipmentSlot();
-            var itemStack = player.getItemBySlot(slot);
+        if (!level.isClientSide() && equippable != null && result.consumesAction()) {
+            var itemStack = player.getItemBySlot(equippable.slot());
             // This is where you now trigger an animation to play
             dispatcher.equip(player, itemStack);
         }
@@ -118,19 +122,19 @@ Now you can all your dispatcher in to trigger different animations, like if you 
         return result;
     }
 ```
-or trigger an idle animation that should play all the time:
+or trigger an idle animation that should play all the time while it's worn:
 ```java
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        if (!level.isClientSide && entity instanceof Player player ) {
-            player.getArmorSlots().forEach(wornArmor -> {
-                if (wornArmor != null && wornArmor.is(YourItemRegistry.YOUR_ARMOR_CHESTPLATE)) {
-                    dispatcher.serverIdleArmor(player, wornArmor);
-                }
-            });
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        if (slot != null && slot.isArmor() && entity instanceof Player player) {
+            dispatcher.serverIdleArmor(player, stack);
         }
     }
 ```
+
+<Callout variant="info">
+    `inventoryTick` only runs on the server now, and worn armor is ticked with the slot it's equipped in, so there's no need to loop over the armor slots yourself.
+</Callout>
 
 ## Creating your Renderer
 

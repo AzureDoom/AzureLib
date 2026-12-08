@@ -51,7 +51,7 @@ public class ExampleEntity extends Entity {
     public void tick() {
         super.tick();
 
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             animationDispatcher.idle();
         }
     }
@@ -179,21 +179,49 @@ This is where you will now register the Identifier model and texture of your arm
 
 ## Registering
 
-Basic Example of Fabric and NeoForge
+Since 26.4, entity renderers are registered into the vanilla `BuiltInClientRegistries.ENTITY_RENDERER` registry, keyed by the entity type's id. The small helper below wraps that call and works on both loaders.
 
 <CodeTabs>
 
 ```java !!tabs Fabric
 @Override
 public void onInitializeClient() {
-    EntityRendererRegistry.register(EntityType.CREEPER, ExampleEntityRenderer::new);
+    registerEntityRenderer(ExampleRegistry.EXAMPLE_ENTITY, ExampleEntityRenderer::new);
+}
+
+private static <T extends Entity> void registerEntityRenderer(
+    EntityType<? extends T> type,
+    EntityRendererProvider<T> provider
+) {
+    Registry.register(
+        BuiltInClientRegistries.ENTITY_RENDERER,
+        Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getKey(type)),
+        (EntityRendererProvider<T>) provider::create
+    );
 }
 ```
 
 ```java !!tabs NeoForge
-@SubscribeEvent
-public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
-    event.registerEntityRenderer(ExampleRegistry.EXAMPLE_ENTITY.get(), ExampleEntityRenderer::new);
+@EventBusSubscriber(modid = YourMod.MOD_ID, value = Dist.CLIENT)
+public class YourClientMod {
+
+    @SubscribeEvent
+    public static void registerRenderers(final RegisterEvent event) {
+        if (event.getRegistryKey().equals(ClientRegistries.ENTITY_RENDERER)) {
+            registerEntityRenderer(ExampleRegistry.EXAMPLE_ENTITY.get(), ExampleEntityRenderer::new);
+        }
+    }
+
+    private static <T extends Entity> void registerEntityRenderer(
+        EntityType<? extends T> type,
+        EntityRendererProvider<T> provider
+    ) {
+        Registry.register(
+            BuiltInClientRegistries.ENTITY_RENDERER,
+            Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getKey(type)),
+            (EntityRendererProvider<T>) provider::create
+        );
+    }
 }
 ```
 

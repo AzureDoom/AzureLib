@@ -48,14 +48,42 @@ Register it like any other entity renderer:
 ```java !!tabs Fabric
 @Override
 public void onInitializeClient() {
-    EntityRendererRegistry.register(YourEntities.MONSTER, MonsterRenderer::new);
+    registerEntityRenderer(YourEntities.MONSTER, MonsterRenderer::new);
+}
+
+private static <T extends Entity> void registerEntityRenderer(
+    EntityType<? extends T> type,
+    EntityRendererProvider<T> provider
+) {
+    Registry.register(
+        BuiltInClientRegistries.ENTITY_RENDERER,
+        Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getKey(type)),
+        (EntityRendererProvider<T>) provider::create
+    );
 }
 ```
 
 ```java !!tabs NeoForge
-@SubscribeEvent
-public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
-    event.registerEntityRenderer(YourEntities.MONSTER.get(), MonsterRenderer::new);
+@EventBusSubscriber(modid = YourMod.MOD_ID, value = Dist.CLIENT)
+public class YourClientMod {
+
+    @SubscribeEvent
+    public static void registerRenderers(final RegisterEvent event) {
+        if (event.getRegistryKey().equals(ClientRegistries.ENTITY_RENDERER)) {
+            registerEntityRenderer(YourEntities.MONSTER.get(), MonsterRenderer::new);
+        }
+    }
+
+    private static <T extends Entity> void registerEntityRenderer(
+        EntityType<? extends T> type,
+        EntityRendererProvider<T> provider
+    ) {
+        Registry.register(
+            BuiltInClientRegistries.ENTITY_RENDERER,
+            Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getKey(type)),
+            (EntityRendererProvider<T>) provider::create
+        );
+    }
 }
 ```
 

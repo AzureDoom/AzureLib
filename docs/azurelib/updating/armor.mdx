@@ -38,28 +38,23 @@ public class ExampleArmor extends ArmorItem implements GeoItem {
 ```
 
 ```java !!tabs AzureLib 3.x
-public class ExampleArmor extends ArmorItem {
+public class ExampleArmor extends Item {
     // This is your class where you will setup the AzCommands/Animations you wish to play
     public final ExampleArmorDispatcher dispatcher;
 
-    public ExampleArmor(Type type) {
-        super(ArmorMaterials.NETHERITE, type, new Properties());
+    public ExampleArmor(Properties properties) {
+        super(properties);
         // Create the instance of the class here to use later.
         this.dispatcher = new ExampleArmorDispatcher();
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> swapWithEquipmentSlot(
-        Item item,
-        Level level,
-        Player player,
-        InteractionHand hand
-    ) {
-        var result = super.swapWithEquipmentSlot(item, level, player, hand);
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        var equippable = player.getItemInHand(hand).get(DataComponents.EQUIPPABLE);
+        var result = super.use(level, player, hand);
 
-        if (!level.isClientSide) {
-            var slot = getEquipmentSlot();
-            var itemStack = player.getItemBySlot(slot);
+        if (!level.isClientSide() && equippable != null && result.consumesAction()) {
+            var itemStack = player.getItemBySlot(equippable.slot());
             // This is where you now trigger an animation to play
             dispatcher.equip(player, itemStack);
         }

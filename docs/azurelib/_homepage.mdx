@@ -24,7 +24,7 @@ repositories {
 
 The Gradle property `MODVERSION` should be something like `3.0.0` with the Mod's version. Versions can be found on [CurseForge](https://www.curseforge.com/) and [Modrinth](https://modrinth.com/mod/azurelib)
 
-The Gradle property `MCVERSION` should be something like `1.21.1` with the Minecraft version.
+The Gradle property `MCVERSION` should be something like `26.4` with the Minecraft version.
 
 Here are common dependency setups for different loaders.
 
@@ -36,7 +36,13 @@ dependencies {
 }
 ```
 
-```markdown !!tabs Fabric/Quilt
+```markdown !!tabs Fabric/Quilt 26.x
+dependencies {
+	implementation "mod.azure.azurelib:azurelib-fabric-MCVERSION:MODVERSION"
+}
+```
+
+```markdown !!tabs Fabric/Quilt 1.21.x and older
 dependencies {
 	modImplementation "mod.azure.azurelib:azurelib-fabric-MCVERSION:MODVERSION"
 }

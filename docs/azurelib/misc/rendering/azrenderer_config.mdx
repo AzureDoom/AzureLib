@@ -68,8 +68,8 @@ public class ExampleArmorRenderer extends AzArmorRenderer {
             AzArmorRendererConfig.builder(MODEL, TEXTURE)
                 .setAnimatorProvider(CustomArmorAnimator::new) // Custom animations
                 .setBoneProvider(new CustomArmorBoneProvider()) // Bone provider for skeleton animations
-                .setRenderType(RenderType.itemEntityTranslucentCull(TEXTURE)) // Sets RenderType
-                .setRenderType(exampleArmor -> RenderType.itemEntityTranslucentCull(TEXTURE)) // Sets RenderType with context
+                .setRenderType(RenderTypes.itemTranslucent(TEXTURE)) // Sets RenderType
+                .setRenderType(exampleArmor -> RenderTypes.itemTranslucent(TEXTURE)) // Sets RenderType with context
                 .setModelRenderer(ExampleCustomArmorModelRenderer::new) // Sets the Model Renderer of your render to the ExampleCustomArmorModelRenderer
                 .setPipelineContext(ExampleArmorRendererPipelineContext::new) // Sets the Pipeline Context to the ExampleArmorRendererPipelineContext
                 .setBoneTextureOverrideProvider(bone ->
@@ -77,7 +77,7 @@ public class ExampleArmorRenderer extends AzArmorRenderer {
                 )
                 .setBoneRenderTypeOverrideProvider(bone ->
                     "exampleBone".equals(bone.getName())
-                        ? RenderType.entityTranslucent(EXTRA_TEX)
+                        ? RenderTypes.entityTranslucent(EXTRA_TEX)
                         : null
                 )
                 .setPrerenderEntry(context -> {
@@ -129,8 +129,8 @@ public class ExampleBERenderer extends AzBlockEntityRenderer<ExampleBE> {
         super(
             AzBlockEntityRendererConfig.<ExampleBE>builder(MODEL, TEXTURE)
                 .setAnimatorProvider(ExampleBEAnimator::new) // Custom animator
-                .setRenderType(RenderType.entityTranslucent(TEXTURE)) // Sets RenderType
-                .setRenderType(exampleBEEntity -> RenderType.entityTranslucent(TEXTURE)) // Sets RenderType with context
+                .setRenderType(RenderTypes.entityTranslucent(TEXTURE)) // Sets RenderType
+                .setRenderType(exampleBEEntity -> RenderTypes.entityTranslucent(TEXTURE)) // Sets RenderType with context
                 .setModelRenderer(ExampleCustomBEModelRenderer::new) // Sets the Model Renderer of your render to the ExampleCustomBEModelRenderer
                 .setPipelineContext(ExampleBERendererPipelineContext::new) // Sets the Pipeline Context to the ExampleBERendererPipelineContext
                 .addRenderLayer(new CustomBlockRenderLayer()) // Add render layers
@@ -139,7 +139,7 @@ public class ExampleBERenderer extends AzBlockEntityRenderer<ExampleBE> {
                 )
                 .setBoneRenderTypeOverrideProvider(bone ->
                     "exampleBone".equals(bone.getName())
-                        ? RenderType.entityTranslucent(EXTRA_TEX)
+                        ? RenderTypes.entityTranslucent(EXTRA_TEX)
                         : null
                 )
                 .setPrerenderEntry(context -> {
@@ -196,8 +196,8 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
                 .setDeathMaxRotation(180F) // Custom death rotation
                 .setShadowRadius(1.0F) // Sets a shadow radius
                 .setShadowRadius(exampleEntity -> 1.0F) // Sets a shadow radius with context
-                .setRenderType(RenderType.entityTranslucent(TEXTURE)) // Sets RenderType
-                .setRenderType(exampleEntity -> RenderType.entityTranslucent(TEXTURE)) // Sets RenderType with context
+                .setRenderType(RenderTypes.entityTranslucent(TEXTURE)) // Sets RenderType
+                .setRenderType(exampleEntity -> RenderTypes.entityTranslucent(TEXTURE)) // Sets RenderType with context
                 .addRenderLayer(new CustomEntityRenderLayer()) // Add render layers
                 .setModelRenderer(ExampleCustomEntityModelRenderer::new) // Sets the Model Renderer of your render to the ExampleCustomEntityModelRenderer
                 .setPipelineContext(ExampleEntityRendererPipelineContext::new) // Sets the Pipeline Context to the ExampleEntityRendererPipelineContext
@@ -206,7 +206,7 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
                 )
                 .setBoneRenderTypeOverrideProvider(bone ->
                     "exampleBone".equals(bone.getName())
-                        ? RenderType.entityTranslucent(EXTRA_TEX)
+                        ? RenderTypes.entityTranslucent(EXTRA_TEX)
                         : null
                 )
                 .setPrerenderEntry(context2 -> {
@@ -349,8 +349,8 @@ public class ExampleItemRenderer extends AzItemRenderer {
                 .setAnimatorProvider(ExampleItemAnimator::new) // Custom animator
                 .useEntityGuiLighting() // Enable GUI lighting
                 .useNewOffset(true) // Use new offset for BlockBench 4.11+
-                .setRenderType(RenderType.itemEntityTranslucentCull(TEXTURE)) // Sets RenderType
-                .setRenderType(exampleItem -> RenderType.itemEntityTranslucentCull(TEXTURE)) // Sets RenderType with context
+                .setRenderType(RenderTypes.itemTranslucent(TEXTURE)) // Sets RenderType
+                .setRenderType(exampleItem -> RenderTypes.itemTranslucent(TEXTURE)) // Sets RenderType with context
                 .setModelRenderer(ExampleCustomItemModelRenderer::new) // Sets the Model Renderer of your render to the ExampleCustomItemModelRenderer
                 .setPipelineContext(ExampleItemRendererPipelineContext::new) // Sets the Pipeline Context to the ExampleItemRendererPipelineContext
                 .setBoneTextureOverrideProvider(bone ->
@@ -358,7 +358,7 @@ public class ExampleItemRenderer extends AzItemRenderer {
                 )
                 .setBoneRenderTypeOverrideProvider(bone ->
                     "exampleBone".equals(bone.getName())
-                        ? RenderType.entityTranslucent(EXTRA_TEX)
+                        ? RenderTypes.entityTranslucent(EXTRA_TEX)
                         : null
                 )
                 .addRenderLayer(new CustomItemRenderLayer()) // Add render layers

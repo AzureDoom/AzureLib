@@ -6,7 +6,7 @@ hide_meta: true
 <Callout variant="info">
     This page assumes you have exported the assets properly as per [How to Export Your Project](../blockbench/exporting_assets)
 
-    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/26.3/common/src/main/java/mod/azure/azexamples/entities)
+    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/26.4/common/src/main/java/mod/azure/azexamples/entities)
 </Callout>
 
 # How to animate Entities
@@ -134,7 +134,7 @@ Example of playing a death animation, movement animations and an idle animation.
         super.tick();
         moveAnalysis.update();
 
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             var isMovingOnGround = moveAnalysis.isMovingHorizontally() && onGround();
             Runnable animationRunner;
             if (!this.isAlive()) { // if dead, play death animation
@@ -193,21 +193,49 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
 
 ## Registering your Renderer
 
-Basic Example of Fabric and NeoForge
+Since 26.4, entity renderers are registered into the vanilla `BuiltInClientRegistries.ENTITY_RENDERER` registry, keyed by the entity type's id. The small helper below wraps that call and works on both loaders.
 
 <CodeTabs>
 
 ```java !!tabs Fabric
 @Override
 public void onInitializeClient() {
-    EntityRendererRegistry.register(EntityType.CREEPER, ExampleEntityRenderer::new);
+    registerEntityRenderer(ExampleRegistry.EXAMPLE_ENTITY, ExampleEntityRenderer::new);
+}
+
+private static <T extends Entity> void registerEntityRenderer(
+    EntityType<? extends T> type,
+    EntityRendererProvider<T> provider
+) {
+    Registry.register(
+        BuiltInClientRegistries.ENTITY_RENDERER,
+        Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getKey(type)),
+        (EntityRendererProvider<T>) provider::create
+    );
 }
 ```
 
 ```java !!tabs NeoForge
-@SubscribeEvent
-public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
-    event.registerEntityRenderer(ExampleRegistry.EXAMPLE_ENTITY.get(), ExampleEntityRenderer::new);
+@EventBusSubscriber(modid = YourMod.MOD_ID, value = Dist.CLIENT)
+public class YourClientMod {
+
+    @SubscribeEvent
+    public static void registerRenderers(final RegisterEvent event) {
+        if (event.getRegistryKey().equals(ClientRegistries.ENTITY_RENDERER)) {
+            registerEntityRenderer(ExampleRegistry.EXAMPLE_ENTITY.get(), ExampleEntityRenderer::new);
+        }
+    }
+
+    private static <T extends Entity> void registerEntityRenderer(
+        EntityType<? extends T> type,
+        EntityRendererProvider<T> provider
+    ) {
+        Registry.register(
+            BuiltInClientRegistries.ENTITY_RENDERER,
+            Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getKey(type)),
+            (EntityRendererProvider<T>) provider::create
+        );
+    }
 }
 ```
 
