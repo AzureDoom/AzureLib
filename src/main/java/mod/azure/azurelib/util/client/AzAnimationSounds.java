@@ -1,11 +1,8 @@
 package mod.azure.azurelib.util.client;
 
-import mod.azure.azurelib.AzureLib;
-import mod.azure.azurelib.animation.controller.keyframe.handler.AzSoundKeyframeHandler;
-import mod.azure.azurelib.animation.event.AzSoundKeyframeEvent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.audio.ISound;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.tileentity.TileEntity;
@@ -17,6 +14,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Pattern;
+
+import mod.azure.azurelib.AzureLib;
+import mod.azure.azurelib.animation.controller.keyframe.handler.AzSoundKeyframeHandler;
+import mod.azure.azurelib.animation.event.AzSoundKeyframeEvent;
 
 @SuppressWarnings("unused")
 public final class AzAnimationSounds {
@@ -31,8 +32,8 @@ public final class AzAnimationSounds {
         return contextual(event -> {
             T entity = event.getAnimatable();
             return entity.worldObj != null && entity.worldObj.isRemote && !entity.isDead
-                    ? AzSoundContext.spatial(Vec3.createVectorHelper(entity.posX, entity.posY, entity.posZ))
-                    : null;
+                ? AzSoundContext.spatial(Vec3.createVectorHelper(entity.posX, entity.posY, entity.posZ))
+                : null;
         });
     }
 
@@ -40,13 +41,13 @@ public final class AzAnimationSounds {
         return spatial(block -> {
             World level = block.getWorldObj();
             return level != null && level.isRemote && !block.isInvalid()
-                    ? Vec3.createVectorHelper(block.xCoord + 0.5D, block.yCoord + 0.5D, block.zCoord + 0.5D)
-                    : null;
+                ? Vec3.createVectorHelper(block.xCoord + 0.5D, block.yCoord + 0.5D, block.zCoord + 0.5D)
+                : null;
         });
     }
 
     public static <T> AzSoundKeyframeHandler<T> spatial(
-            Function<T, Vec3> positionResolver
+        Function<T, Vec3> positionResolver
     ) {
         return contextual(event -> {
             Vec3 position = positionResolver.apply(event.getAnimatable());
@@ -89,19 +90,22 @@ public final class AzAnimationSounds {
             return;
         }
 
-        manager.playSound(new PositionedSoundRecord(
+        manager.playSound(
+            new PositionedSoundRecord(
                 id,
                 context.volume(),
                 context.pitch(),
                 (float) position.xCoord,
                 (float) position.yCoord,
                 (float) position.zCoord
-        ) {
-            @Override
-            public ISound.AttenuationType getAttenuationType() {
-                return context.attenuation();
+            ) {
+
+                @Override
+                public ISound.AttenuationType getAttenuationType() {
+                    return context.attenuation();
+                }
             }
-        });
+        );
     }
 
     private static ResourceLocation parseSoundId(String effect) {
