@@ -1,14 +1,21 @@
-v3.3.11
+v3.3.12
 
 ### Additions
-- N/A
+- Added opt-in automatic sound keyframe playback using existing `sounds.json` definitions, removing the need for individual sound playback callbacks.
+- Added built-in sound handlers for entities, block entities, items, and custom animatable types.
+- Added contextual sound playback through `AzSoundContext` and `AzSoundContextResolver`.
+- Added support for dynamic volume, pitch, sound categories, positional and non-positional playback, and distance attenuation.
+- Added support for per-keyframe sound customization and conditional playback suppression.
 
 ### Fixes
-- Fixed incorrect packet deserialization of per-stage animation speeds and start tick offsets.
-- Fixed potential client disconnections when dispatching animations with custom stage properties.
+- N/A
 
 ### Changes
 - N/A
 
 ### Developer Notes
-- N/A
+- Automatic sound playback can be enabled through the new `AzAnimationSounds` utility.
+- Sound context resolvers provide access to the full `AzSoundKeyframeEvent`, allowing playback properties to be dynamically determined based on the animation, sound identifier, or animatable state.
+- Sound definitions and registration remain the responsibility of the mod developer.
+- Automatic sound playback is entirely client-side. Developers should account for duplicate playback when using multiple animation controllers or rendering contexts.
+- All existing manual sound keyframe implementations remain fully backwards compatible. Automatic playback is entirely opt-in and requires no changes to existing implementations.
