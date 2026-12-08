@@ -1,8 +1,5 @@
 package mod.azure.azurelib.util.client;
 
-import mod.azure.azurelib.AzureLib;
-import mod.azure.azurelib.animation.controller.keyframe.handler.AzSoundKeyframeHandler;
-import mod.azure.azurelib.animation.event.AzSoundKeyframeEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
@@ -15,6 +12,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
+
+import mod.azure.azurelib.AzureLib;
+import mod.azure.azurelib.animation.controller.keyframe.handler.AzSoundKeyframeHandler;
+import mod.azure.azurelib.animation.event.AzSoundKeyframeEvent;
 
 @SuppressWarnings("unused")
 public final class AzAnimationSounds {

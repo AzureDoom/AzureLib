@@ -1,7 +1,8 @@
 package mod.azure.azurelib.util.client;
 
-import mod.azure.azurelib.animation.event.AzSoundKeyframeEvent;
 import org.jetbrains.annotations.Nullable;
+
+import mod.azure.azurelib.animation.event.AzSoundKeyframeEvent;
 
 @FunctionalInterface
 public interface AzSoundContextResolver<T> {
