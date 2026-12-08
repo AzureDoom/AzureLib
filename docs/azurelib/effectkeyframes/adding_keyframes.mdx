@@ -14,13 +14,13 @@ Now go to the timeline of the animation and click `Animate Effects`
 ![AnimationEffects](https://i.imgur.com/ifG0uba.png)
 
 <Callout variant="info">
-    Sound keyframes adds a JSON defined key to your animations json that when registered in code, will trigger sounds to play.
+    Sound keyframes define when sounds play during an animation. They can be handled manually or automatically using existing sounds.json definitions.
 
     Particle keyframes adds a JSON defined key to your animations json that when registered in code, will trigger particles to spawn.
 
     Custom Instructions keyframes help perform actions on your entity unrelated to sound or particles at specific keyframe timings.
 </Callout>
-This will open the effects tray, allowing you set the time you want a Particle, Sound, or Custom Instructions keyframe to be triggered at during the animation. All that needs set here is the Effect field for Particles and Sounds to set that keyframes name to be you will register in code for the sound, particle, or instruction.
+This will open the effects tray, allowing you set the time you want a Particle, Sound, or Custom Instructions keyframe to be triggered at during the animation. For automatic sound playback, enter the namespaced sound identifier in the Effect field. For manual callbacks, enter the key expected by your handler.
 
 ![SettingKeyframe](https://i.imgur.com/Y48knTT.png)
 
@@ -29,6 +29,143 @@ This will open the effects tray, allowing you set the time you want a Particle, 
 In your `registerControllers` method found in your class that extends the various AzAnimators provided (Entity, TileEntity, and Item are default options)
 
 ## Sound Keyframes
+
+### Automatic sound playback
+
+On Minecraft 1.7.10, `AzAnimationSounds` provides opt-in client-side playback of sound keyframes defined in `sounds.json`. Existing manual handlers remain unchanged.
+
+Place your OGG files in `assets/examplemod/sounds/entity/` and define the sounds in `assets/examplemod/sounds.json`:
+
+```json
+{
+    "entity.footstep": {
+        "category": "hostile",
+        "sounds": ["entity/footstep"]
+    },
+    "entity.roar": {
+        "category": "hostile",
+        "sounds": ["entity/roar"]
+    }
+}
+```
+
+In Blockbench, use `examplemod:entity.footstep` or `examplemod:entity.roar` as the Effect field. The animation JSON will contain entries like these:
+
+```json
+{
+    "sound_effects": {
+        "0.25": { "effect": "examplemod:entity.footstep" },
+        "0.75": { "effect": "examplemod:entity.roar" }
+    }
+}
+```
+
+Minecraft 1.7.10 resolves the sound category from the sound definition itself. Unlike newer versions, the playback context does not accept a sound category. Set it in `sounds.json` instead. AzureLib does not generate or register sound definitions.
+
+#### Entities
+
+```java
+import mod.azure.azurelib.util.client.AzAnimationSounds;
+
+@Override
+public void registerControllers(AzAnimationControllerContainer<Entity> animationControllerContainer) {
+    animationControllerContainer.add(
+        AzAnimationController.builder(this, "base_controller")
+            .setKeyframeCallbacks(
+                AzKeyframeCallbacks.<Entity>builder()
+                    .setSoundKeyframeHandler(AzAnimationSounds.entity())
+                    .build()
+            )
+            .build()
+    );
+}
+```
+
+The entity handler uses the entity's world position and skips dead entities or entities outside a client world.
+
+#### Tile entities
+
+```java
+AzKeyframeCallbacks.<TileEntity>builder()
+    .setSoundKeyframeHandler(AzAnimationSounds.blockEntity())
+    .build();
+```
+
+Sounds originate at the center of the tile entity's block. Invalid tile entities and tile entities without a client world are ignored.
+
+#### Items and local sounds
+
+```java
+AzKeyframeCallbacks.<ItemStack>builder()
+    .setSoundKeyframeHandler(AzAnimationSounds.local())
+    .build();
+```
+
+Local sounds use no distance attenuation. The legacy sound engine does not expose true listener-relative positioning through this API. Only attach this handler to the intended animation rendering context.
+
+#### Custom positions
+
+```java
+AzAnimationSounds.<Entity>spatial(entity ->
+    Vec3.createVectorHelper(entity.posX, entity.posY + 1.0D, entity.posZ)
+)
+```
+
+Return `null` from the position resolver to suppress playback.
+
+### Contextual sound playback
+
+Use `AzAnimationSounds.contextual()` to customize each sound using the full `AzSoundKeyframeEvent`.
+
+```java
+import mod.azure.azurelib.util.client.AzAnimationSounds;
+import mod.azure.azurelib.util.client.AzSoundContext;
+import net.minecraft.client.audio.ISound;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.Vec3;
+
+AzKeyframeCallbacks.<Entity>builder()
+    .setSoundKeyframeHandler(
+        AzAnimationSounds.contextual(event -> {
+            Entity entity = event.getAnimatable();
+            if (entity.isDead) {
+                return null;
+            }
+
+            float pitch = 0.9F + entity.worldObj.rand.nextFloat() * 0.2F;
+            AzSoundContext context = AzSoundContext.spatial(
+                Vec3.createVectorHelper(entity.posX, entity.posY, entity.posZ)
+            ).withPitch(pitch);
+
+            switch (event.getKeyframeData().getSound()) {
+                case "examplemod:entity.footstep":
+                    return context.withVolume(0.5F);
+                case "examplemod:entity.roar":
+                    return context.withVolume(2.0F).withPitch(0.85F);
+                case "examplemod:entity.alert":
+                    return AzSoundContext.local().withVolume(0.75F);
+                case "examplemod:entity.disabled":
+                    return null;
+                default:
+                    return context;
+            }
+        })
+    )
+    .build();
+```
+
+Define any additional playable identifiers in `sounds.json` before using them.
+
+`AzSoundContext` is immutable and defensively copies the mutable Minecraft 1.7.10 `Vec3`. The `withVolume`, `withPitch`, and `withAttenuation` methods return new contexts. Volume must be finite and non-negative; pitch must be finite and positive. A zero volume or null context suppresses playback. Spatial contexts default to `ISound.AttenuationType.LINEAR`, while local contexts default to `ISound.AttenuationType.NONE`. Both default to volume and pitch of `1.0F`.
+
+```java
+AzSoundContext.spatial(position)
+    .withAttenuation(ISound.AttenuationType.NONE);
+```
+
+Automatic playback follows client animation evaluation, not server-authoritative sound broadcasting. Avoid duplicate playback across first-person, third-person and GUI controllers. Missing or invalid sound identifiers are logged once. Minecraft 1.7.10 does not expose the newer entity silence API; use a contextual resolver for custom suppression rules.
+
+### Manual sound playback
 
 Example:
 ```java
