@@ -5,7 +5,7 @@ plugins {
 }
 
 neoForge {
-    neoFormVersion = "26.4-1"
+    neoFormVersion = "${minecraft_version}-1"
     accessTransformers = ["../common/src/main/resources/META-INF/accesstransformer.cfg"]
 }
 
