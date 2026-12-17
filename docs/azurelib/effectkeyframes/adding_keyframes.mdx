@@ -14,13 +14,13 @@ Now go to the timeline of the animation and click `Animate Effects`
 ![AnimationEffects](https://i.imgur.com/ifG0uba.png)
 
 <Callout variant="info">
-    Sound keyframes adds a JSON defined key to your animations json that when registered in code, will trigger sounds to play.
+    Sound keyframes define when sounds play during an animation. They can be handled manually or automatically using legacy vanilla sounds and custom sounds registered by AzureLib on Ornithe.
 
     Particle keyframes adds a JSON defined key to your animations json that when registered in code, will trigger particles to spawn.
 
     Custom Instructions keyframes help perform actions on your entity unrelated to sound or particles at specific keyframe timings.
 </Callout>
-This will open the effects tray, allowing you set the time you want a Particle, Sound, or Custom Instructions keyframe to be triggered at during the animation. All that needs set here is the Effect field for Particles and Sounds to set that keyframes name to be you will register in code for the sound, particle, or instruction.
+This will open the effects tray, allowing you set the time you want a Particle, Sound, or Custom Instructions keyframe to be triggered at during the animation. For automatic sound playback, enter the legacy dot-separated sound identifier in the Effect field. For manual callbacks, enter the key expected by your handler.
 
 ![SettingKeyframe](https://i.imgur.com/Y48knTT.png)
 
@@ -29,6 +29,183 @@ This will open the effects tray, allowing you set the time you want a Particle, 
 In your `registerControllers` method found in your class that extends the various AzAnimators provided (Entity, BlockEntity, and Item are default options)
 
 ## Sound Keyframes
+
+### Automatic sound playback
+
+On Minecraft Beta 1.7.3 (Ornithe), `AzAnimationSounds` provides opt-in client-side playback of sound keyframes. Existing manual handlers remain unchanged. The sound helpers are Java 8 compatible.
+
+Beta 1.7.3 does not use `sounds.json`. Vanilla sounds use legacy string IDs such as `step.stone` and `random.bow`. Custom sounds are registered automatically by AzureLib's `AzModSounds` when the client sound engine loads.
+
+Place your OGG files in the following directory structure:
+
+```text
+src/main/resources/
+└── assets/
+    └── examplemod/
+        └── sounds/
+            └── entity/
+                ├── footstep.ogg
+                ├── roar.ogg
+                └── alert.ogg
+```
+
+AzureLib registers these files as sound effects. The sound ID is the asset namespace followed by the path below `sounds/`, using dots instead of slashes and omitting the file extension. File and folder names cannot contain extra dots before the extension. As with vanilla sounds, numbered variants such as `footstep1.ogg` and `footstep2.ogg` share the ID `examplemod.entity.footstep` and are picked at random. Supported formats are OGG, WAV and MUS.
+
+In Blockbench, use `examplemod.entity.footstep` or `examplemod.entity.roar` as the Effect field. The animation JSON will contain entries like these:
+
+```json
+{
+    "sound_effects": {
+        "0.25": { "effect": "examplemod.entity.footstep" },
+        "0.75": { "effect": "examplemod.entity.roar" }
+    }
+}
+```
+
+Vanilla sound IDs can also be used directly, for example `step.stone`. Use dot-separated IDs for native Ornithe sounds. The automatic helper additionally accepts `examplemod:entity/footstep` or `examplemod:entity.footstep` as compatibility aliases, normalizing them to `examplemod.entity.footstep`. It strips the optional `minecraft:` prefix for vanilla sounds. Manual calls to the vanilla sound engine must use native dot-separated IDs. Contextual resolvers receive the original, unnormalized keyframe string.
+
+Beta 1.7.3 does not expose modern sound categories or a `sounds.json` registry. AzureLib discovers and registers the sound files themselves; no extra registration code is needed. See [Item Icons, Names and Sounds](../misc/icons_and_lang).
+
+For example, the example mod ships `assets/azexamples/sounds/vigilance_fire.ogg`, registered as `azexamples.vigilance_fire`. Enter this identifier in the Blockbench sound keyframe Effect field to play that sound automatically instead of using a manual `firing` callback.
+
+#### Entities
+
+```java
+import mod.azure.azurelib.util.client.AzAnimationSounds;
+import net.minecraft.entity.Entity;
+
+@Override
+public void registerControllers(AzAnimationControllerContainer<Entity> animationControllerContainer) {
+    animationControllerContainer.add(
+        AzAnimationController.builder(this, "base_controller")
+            .setKeyframeCallbacks(
+                AzKeyframeCallbacks.<Entity>builder()
+                    .setSoundKeyframeHandler(AzAnimationSounds.entity())
+                    .build()
+            )
+            .build()
+    );
+}
+```
+
+The entity handler uses the entity's world position and skips dead entities or entities outside the active client's world. This works in singleplayer and multiplayer without relying on the world's remote flag.
+
+#### Block entities
+
+```java
+import net.minecraft.block.entity.BlockEntity;
+
+AzKeyframeCallbacks.<BlockEntity>builder()
+    .setSoundKeyframeHandler(AzAnimationSounds.blockEntity())
+    .build();
+```
+
+Sounds originate at the center of the block entity's block. The handler checks that the block entity is still present at its position in the active client's world.
+
+#### Items and local sounds
+
+```java
+import net.minecraft.item.ItemStack;
+
+AzKeyframeCallbacks.<ItemStack>builder()
+    .setSoundKeyframeHandler(AzAnimationSounds.local())
+    .build();
+```
+
+Local sounds use the legacy sound engine's non-positional playback method without distance attenuation. Only attach this handler to the intended animation rendering context, such as first-person item rendering.
+
+For the example mod's gun animation, replace the manual `firing` sound Effect with `azexamples.vigilance_fire` and use the local handler above for non-positional playback. To preserve positional playback at the client player, use:
+
+```java
+import mod.azure.azurelib.platform.mc.Mc;
+import mod.azure.azurelib.platform.mc.McClient;
+import mod.azure.azurelib.util.math.Vec3;
+import net.minecraft.entity.Entity;
+
+AzAnimationSounds.<ItemStack>spatial(stack -> {
+    Entity player = McClient.player();
+
+    return player == null
+        ? null
+        : new Vec3(Mc.x(player), Mc.y(player), Mc.z(player));
+})
+```
+
+#### Custom positions
+
+```java
+import mod.azure.azurelib.platform.mc.Mc;
+import mod.azure.azurelib.util.math.Vec3;
+
+AzAnimationSounds.<Entity>spatial(entity ->
+    new Vec3(Mc.x(entity), Mc.y(entity) + 1.0D, Mc.z(entity))
+)
+```
+
+Use AzureLib's immutable `Vec3` class rather than a Minecraft vector factory. Return `null` from the position resolver to suppress playback.
+
+### Contextual sound playback
+
+Use `AzAnimationSounds.contextual()` to customize each sound using the full `AzSoundKeyframeEvent`.
+
+```java
+import mod.azure.azurelib.util.client.AzAnimationSounds;
+import mod.azure.azurelib.util.client.AzSoundContext;
+import mod.azure.azurelib.platform.mc.Mc;
+import mod.azure.azurelib.platform.mc.McClient;
+import mod.azure.azurelib.util.math.Vec3;
+import net.minecraft.entity.Entity;
+
+AzKeyframeCallbacks.<Entity>builder()
+    .setSoundKeyframeHandler(
+        AzAnimationSounds.contextual(event -> {
+            Entity entity = event.getAnimatable();
+
+            if (!Mc.isAlive(entity) || Mc.world(entity) != McClient.world()) {
+                return null;
+            }
+
+            float pitch = 0.9F + Mc.world(entity).random.nextFloat() * 0.2F;
+            AzSoundContext context = AzSoundContext.spatial(
+                new Vec3(Mc.x(entity), Mc.y(entity), Mc.z(entity))
+            ).withPitch(pitch);
+
+            switch (event.getKeyframeData().getSound()) {
+                case "examplemod.entity.footstep":
+                    return context.withVolume(0.5F);
+                case "examplemod.entity.roar":
+                    return context.withVolume(2.0F).withPitch(0.85F);
+                case "examplemod.entity.alert":
+                    return AzSoundContext.local().withVolume(0.75F);
+                case "examplemod.entity.disabled":
+                    return null;
+                default:
+                    return context;
+            }
+        })
+    )
+    .build();
+```
+
+Store any additional custom sounds in the mod's `assets/<modid>/sounds/` directory before referencing them.
+
+`AzSoundContext` is immutable and uses AzureLib's immutable `Vec3`. The `withVolume`, `withPitch`, and `withAttenuation` methods return new contexts. Volume must be finite and non-negative; pitch must be finite and positive. A zero volume or null context suppresses playback. Both spatial and local contexts default to a volume and pitch of `1.0F`.
+
+Beta 1.7.3 does not provide `ISound.AttenuationType`. Instead, use AzureLib's `AzSoundContext.AttenuationType`:
+
+- `LINEAR`: positional playback through the world, with the legacy engine's distance attenuation.
+- `NONE`: non-positional playback through the client sound manager.
+
+Spatial contexts default to `LINEAR`, while local contexts default to `NONE`. A local context uses non-positional playback regardless of attenuation.
+
+```java
+AzSoundContext.spatial(position)
+    .withAttenuation(AzSoundContext.AttenuationType.NONE);
+```
+
+Automatic playback follows client animation evaluation, not server-authoritative sound broadcasting. Playback is skipped when there is no active client world or player or the game is paused. Avoid duplicate playback across first-person, third-person and GUI controllers. Invalid sound identifier formats are logged once. Unlike newer versions, there is no `sounds.json` lookup to warn about missing sound files. Use a contextual resolver for custom suppression rules.
+
+### Manual sound playback
 
 Example:
 ```java
