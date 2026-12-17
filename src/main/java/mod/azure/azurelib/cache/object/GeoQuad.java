@@ -5,11 +5,11 @@
  */
 package mod.azure.azurelib.cache.object;
 
+import java.util.Objects;
+
 import mod.azure.azurelib.loading.json.raw.FaceUV;
 import mod.azure.azurelib.util.math.Direction;
 import mod.azure.azurelib.util.math.Vector3f;
-
-import java.util.Objects;
 
 /**
  * Quad data holder

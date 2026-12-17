@@ -5,13 +5,13 @@
  */
 package mod.azure.azurelib.cache.object;
 
+import java.util.Objects;
+
 import mod.azure.azurelib.model.AzBone;
 import mod.azure.azurelib.util.math.Matrix3f;
 import mod.azure.azurelib.util.math.Matrix4f;
 import mod.azure.azurelib.util.math.Vec3;
 import mod.azure.azurelib.util.math.Vector3f;
-
-import java.util.Objects;
 
 /**
  * Baked cuboid for a {@link AzBone}
@@ -59,36 +59,36 @@ public final class GeoCube {
     }
 
     public GeoCube(
-            GeoQuad[] quads,
-            Vec3 pivot,
-            Vec3 rotation,
-            Vec3 size,
-            double inflate,
-            boolean mirror,
-            boolean inverted
+        GeoQuad[] quads,
+        Vec3 pivot,
+        Vec3 rotation,
+        Vec3 size,
+        double inflate,
+        boolean mirror,
+        boolean inverted
     ) {
         this(
-                quads,
-                pivot,
-                rotation,
-                size,
-                inflate,
-                mirror,
-                Transform.of(pivot, rotation),
-                inverted ? 0 : normalFlipsFor(size),
-                inverted
+            quads,
+            pivot,
+            rotation,
+            size,
+            inflate,
+            mirror,
+            Transform.of(pivot, rotation),
+            inverted ? 0 : normalFlipsFor(size),
+            inverted
         );
     }
 
     public GeoCube(
-            GeoQuad[] quads,
-            Vec3 pivot,
-            Vec3 rotation,
-            Vec3 size,
-            double inflate,
-            boolean mirror,
-            Transform transform,
-            int normalFlips
+        GeoQuad[] quads,
+        Vec3 pivot,
+        Vec3 rotation,
+        Vec3 size,
+        double inflate,
+        boolean mirror,
+        Transform transform,
+        int normalFlips
     ) {
         this(quads, pivot, rotation, size, inflate, mirror, transform, normalFlips, false);
     }

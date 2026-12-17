@@ -9,10 +9,10 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 
+import java.util.Objects;
+
 import mod.azure.azurelib.util.GsonHelper;
 import mod.azure.azurelib.util.JsonUtil;
-
-import java.util.Objects;
 
 /**
  * Container class for cube information, only used in deserialization at startup
@@ -58,13 +58,13 @@ public final class Cube {
     }
 
     public Cube(
-            Double inflate,
-            Boolean mirror,
-            double[] origin,
-            double[] pivot,
-            double[] rotation,
-            double[] size,
-            UVUnion uv
+        Double inflate,
+        Boolean mirror,
+        double[] origin,
+        double[] pivot,
+        double[] rotation,
+        double[] size,
+        UVUnion uv
     ) {
         this(inflate, mirror, origin, pivot, rotation, size, uv, null);
     }
