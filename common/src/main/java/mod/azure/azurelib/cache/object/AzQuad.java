@@ -80,6 +80,12 @@ public record AzQuad(
 
     private static final float UV_EPSILON = 1.0E-5f;
 
+    public AzQuad inverted() {
+        AzVertex[] reversed = new AzVertex[] { vertices[0], vertices[3], vertices[2], vertices[1] };
+
+        return new AzQuad(reversed, new Vector3f(normal).negate(), direction);
+    }
+
     public static AzQuad clipToTexture(AzQuad quad) {
         if (quad == null) {
             return null;
