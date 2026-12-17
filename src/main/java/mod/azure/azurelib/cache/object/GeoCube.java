@@ -11,6 +11,8 @@ import mod.azure.azurelib.util.math.Matrix4f;
 import mod.azure.azurelib.util.math.Vec3;
 import mod.azure.azurelib.util.math.Vector3f;
 
+import java.util.Objects;
+
 /**
  * Baked cuboid for a {@link AzBone}
  */
@@ -32,6 +34,8 @@ public final class GeoCube {
 
     private final int normalFlips;
 
+    private final boolean inverted;
+
     public GeoCube(
         GeoQuad[] quads,
         Vec3 pivot,
@@ -40,7 +44,8 @@ public final class GeoCube {
         double inflate,
         boolean mirror,
         Transform transform,
-        int normalFlips
+        int normalFlips,
+        boolean inverted
     ) {
         this.quads = quads;
         this.pivot = pivot;
@@ -50,6 +55,42 @@ public final class GeoCube {
         this.mirror = mirror;
         this.transform = transform;
         this.normalFlips = normalFlips;
+        this.inverted = inverted;
+    }
+
+    public GeoCube(
+            GeoQuad[] quads,
+            Vec3 pivot,
+            Vec3 rotation,
+            Vec3 size,
+            double inflate,
+            boolean mirror,
+            boolean inverted
+    ) {
+        this(
+                quads,
+                pivot,
+                rotation,
+                size,
+                inflate,
+                mirror,
+                Transform.of(pivot, rotation),
+                inverted ? 0 : normalFlipsFor(size),
+                inverted
+        );
+    }
+
+    public GeoCube(
+            GeoQuad[] quads,
+            Vec3 pivot,
+            Vec3 rotation,
+            Vec3 size,
+            double inflate,
+            boolean mirror,
+            Transform transform,
+            int normalFlips
+    ) {
+        this(quads, pivot, rotation, size, inflate, mirror, transform, normalFlips, false);
     }
 
     public GeoQuad[] quads() {
@@ -84,6 +125,10 @@ public final class GeoCube {
         return this.normalFlips;
     }
 
+    public boolean inverted() {
+        return this.inverted;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o)
@@ -91,26 +136,26 @@ public final class GeoCube {
         if (!(o instanceof GeoCube))
             return false;
         GeoCube other = (GeoCube) o;
-        return java.util.Objects.equals(this.quads, other.quads)
-            && java.util.Objects.equals(this.pivot, other.pivot)
-            && java.util.Objects.equals(this.rotation, other.rotation)
-            && java.util.Objects.equals(this.size, other.size)
+        return Objects.equals(this.quads, other.quads)
+            && Objects.equals(this.pivot, other.pivot)
+            && Objects.equals(this.rotation, other.rotation)
+            && Objects.equals(this.size, other.size)
             && Double.compare(this.inflate, other.inflate) == 0
             && this.mirror == other.mirror
-            && java.util.Objects.equals(this.transform, other.transform)
+            && Objects.equals(this.transform, other.transform)
             && this.normalFlips == other.normalFlips;
     }
 
     @Override
     public int hashCode() {
         int result = 0;
-        result = 31 * result + java.util.Objects.hashCode(this.quads);
-        result = 31 * result + java.util.Objects.hashCode(this.pivot);
-        result = 31 * result + java.util.Objects.hashCode(this.rotation);
-        result = 31 * result + java.util.Objects.hashCode(this.size);
+        result = 31 * result + Objects.hashCode(this.quads);
+        result = 31 * result + Objects.hashCode(this.pivot);
+        result = 31 * result + Objects.hashCode(this.rotation);
+        result = 31 * result + Objects.hashCode(this.size);
         result = 31 * result + Double.hashCode(this.inflate);
         result = 31 * result + Boolean.hashCode(this.mirror);
-        result = 31 * result + java.util.Objects.hashCode(this.transform);
+        result = 31 * result + Objects.hashCode(this.transform);
         result = 31 * result + Integer.hashCode(this.normalFlips);
         return result;
     }
@@ -157,15 +202,6 @@ public final class GeoCube {
         return flips;
     }
 
-    /**
-     * A cube's rotation around its pivot, baked once at load since it never changes:
-     * {@code pose = T(pivot) * Rz * Ry * Rx * T(-pivot)} and {@code normal = Rz * Ry * Rx}, matching the order the
-     * renderer used to apply them to the pose stack for every cube on every frame.
-     *
-     * @param pose     the cube-local transform, in model units (pixels / 16)
-     * @param normal   the matching normal transform
-     * @param identity {@code true} for an unrotated cube, which needs no transform at all
-     */
     public static final class Transform {
 
         private final Matrix4f pose;
@@ -174,6 +210,15 @@ public final class GeoCube {
 
         private final boolean identity;
 
+        /**
+         * A cube's rotation around its pivot, baked once at load since it never changes:
+         * {@code pose = T(pivot) * Rz * Ry * Rx * T(-pivot)} and {@code normal = Rz * Ry * Rx}, matching the order the
+         * renderer used to apply them to the pose stack for every cube on every frame.
+         *
+         * @param pose     the cube-local transform, in model units (pixels / 16)
+         * @param normal   the matching normal transform
+         * @param identity {@code true} for an unrotated cube, which needs no transform at all
+         */
         public Transform(Matrix4f pose, Matrix3f normal, boolean identity) {
             this.pose = pose;
             this.normal = normal;
@@ -199,16 +244,16 @@ public final class GeoCube {
             if (!(o instanceof Transform))
                 return false;
             Transform other = (Transform) o;
-            return java.util.Objects.equals(this.pose, other.pose)
-                && java.util.Objects.equals(this.normal, other.normal)
+            return Objects.equals(this.pose, other.pose)
+                && Objects.equals(this.normal, other.normal)
                 && this.identity == other.identity;
         }
 
         @Override
         public int hashCode() {
             int result = 0;
-            result = 31 * result + java.util.Objects.hashCode(this.pose);
-            result = 31 * result + java.util.Objects.hashCode(this.normal);
+            result = 31 * result + Objects.hashCode(this.pose);
+            result = 31 * result + Objects.hashCode(this.normal);
             result = 31 * result + Boolean.hashCode(this.identity);
             return result;
         }
