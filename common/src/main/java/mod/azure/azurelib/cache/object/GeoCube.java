@@ -42,36 +42,36 @@ public record GeoCube(
     }
 
     public GeoCube(
-            GeoQuad[] quads,
-            Vec3 pivot,
-            Vec3 rotation,
-            Vec3 size,
-            double inflate,
-            boolean mirror,
-            boolean inverted
+        GeoQuad[] quads,
+        Vec3 pivot,
+        Vec3 rotation,
+        Vec3 size,
+        double inflate,
+        boolean mirror,
+        boolean inverted
     ) {
         this(
-                quads,
-                pivot,
-                rotation,
-                size,
-                inflate,
-                mirror,
-                Transform.of(pivot, rotation),
-                inverted ? 0 : normalFlipsFor(size),
-                inverted
+            quads,
+            pivot,
+            rotation,
+            size,
+            inflate,
+            mirror,
+            Transform.of(pivot, rotation),
+            inverted ? 0 : normalFlipsFor(size),
+            inverted
         );
     }
 
     public GeoCube(
-            GeoQuad[] quads,
-            Vec3 pivot,
-            Vec3 rotation,
-            Vec3 size,
-            double inflate,
-            boolean mirror,
-            Transform transform,
-            int normalFlips
+        GeoQuad[] quads,
+        Vec3 pivot,
+        Vec3 rotation,
+        Vec3 size,
+        double inflate,
+        boolean mirror,
+        Transform transform,
+        int normalFlips
     ) {
         this(quads, pivot, rotation, size, inflate, mirror, transform, normalFlips, false);
     }
