@@ -238,7 +238,7 @@ public class AzRendererConfig<K, T> {
             this.modelLocationProvider = modelLocationProvider;
             this.modelRendererProvider = AzModelRenderer::new;
             this.pipelineContextFunction = null;
-            this.renderTypeProvider = (entity, animatable) -> RenderTypes.entityCutout(
+            this.renderTypeProvider = (entity, animatable) -> RenderTypes.entityCutoutCull(
                 textureLocationProvider.apply(entity, animatable)
             );
             this.renderLayers = new ObjectArrayList<>();

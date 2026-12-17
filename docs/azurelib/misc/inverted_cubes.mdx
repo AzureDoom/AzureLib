@@ -7,7 +7,9 @@ hide_meta: true
 
 ## Overview
 
-An inverted cube is turned inside out: every face points inward, so you see it from inside and it disappears from outside. Use it for rooms, cockpits, mouths, skyboxes and shells, without giving the cube negative dimensions.
+An inverted cube is turned inside out by reversing the winding of each face and flipping its normal. When back-face culling is enabled, the exterior-facing surfaces are hidden and the interior-facing surfaces become visible.
+
+Use inverted cubes for rooms, cockpits, mouths, skyboxes, and shells without giving the cube negative dimensions.
 
 ## In Blockbench
 
@@ -27,10 +29,26 @@ The plugin marks the cube in the `.geo.json`:
 
 AzureLib reverses the winding of each face and flips its normal when it bakes the model, so the cube costs no more to render than any other cube. Opening the `.geo.json` in Blockbench brings the switch back. Older AzureLib versions ignore the key and render the cube normally.
 
+## Render Types
+
+Inverted cubes require a render type that enables back-face culling to display correctly. Render types that disable back-face culling will draw both sides of each face, regardless of whether the cube is inverted.
+
+AzureLib's default entity renderer enables back-face culling. Item, armor, and block entity renderers use non-culling render types by default.
+
+If you override your entity's render type, make sure to select one that enables back-face culling.
+
+```java
+.setRenderType(entity -> RenderTypes.entityCutoutCull(TEXTURE))
+```
+
+Per-bone texture overrides preserve the configured culling
+behavior when using supported render types.
+
 ## Tips
 
-- Inverting only shows with a render type that culls back faces, such as the default `entityCutout` for entities and armor. Render types with "NoCull" in the name (the item renderer's default), and the default translucent type for block entities, draw both sides. On those, an inverted cube looks the same from outside and only its lighting changes.
-- Seen from inside, a face shows its texture mirrored, the same in Blockbench and in game.
-- Remove a face (set its texture to none) to look into an inverted cube from outside, like a room with an open wall.
-- Rotation, inflate, mirrored UVs, box UV and per-face UV all work with inverted cubes.
+- Use a render type with back-face culling enabled to display inverted cubes correctly.
+- Non-culling render types render both sides of a face, making inversion primarily affect lighting rather than face visibility.
+- When viewed from the inside, a face shows its texture mirrored, just as it does in Blockbench.
+- Remove a face (set its texture to none) to create an opening into an inverted cube.
+- Rotation, inflate, mirrored UVs, box UVs, and per-face UVs are supported.
 - Code that builds its own quads can call `AzBakedModelFactory.invertQuads(...)` or `AzQuad#inverted()`.

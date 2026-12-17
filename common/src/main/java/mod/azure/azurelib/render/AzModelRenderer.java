@@ -587,7 +587,7 @@ public class AzModelRenderer<K, T> {
      * <p>
      * Render types can't be re-pointed at another texture directly, so this recognizes the standard entity render types
      * AzureLib and most renderers use and rebuilds the matching one for {@code newTexture}. Anything else falls back to
-     * {@link RenderTypes#entityCutout}. For full control over an overridden bone's render type, use the bone render
+     * {@link RenderTypes#entityCutoutCull}. For full control over an overridden bone's render type, use the bone render
      * type override provider instead, which takes precedence over this.
      * </p>
      *
@@ -601,10 +601,20 @@ public class AzModelRenderer<K, T> {
         Identifier newTexture
     ) {
         if (newTexture.equals(baseTexture)) {
-            return renderType != null ? renderType : RenderTypes.entityCutout(newTexture);
+            return renderType != null
+                ? renderType
+                : RenderTypes.entityCutoutCull(newTexture);
         }
 
         if (renderType != null && baseTexture != null) {
+            if (renderType == RenderTypes.entityCutoutCull(baseTexture)) {
+                return RenderTypes.entityCutoutCull(newTexture);
+            }
+
+            if (renderType == RenderTypes.entityCutout(baseTexture)) {
+                return RenderTypes.entityCutout(newTexture);
+            }
+
             if (renderType == RenderTypes.entityTranslucent(baseTexture)) {
                 return RenderTypes.entityTranslucent(newTexture);
             }
@@ -618,7 +628,7 @@ public class AzModelRenderer<K, T> {
             }
         }
 
-        return RenderTypes.entityCutout(newTexture);
+        return RenderTypes.entityCutoutCull(newTexture);
     }
 
     public void cacheTexture(AzRendererPipelineContext<K, T> context) {
