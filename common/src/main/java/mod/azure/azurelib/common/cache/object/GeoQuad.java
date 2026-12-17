@@ -80,6 +80,12 @@ public record GeoQuad(
         return new GeoQuad(vertices, normal, direction);
     }
 
+    public GeoQuad inverted() {
+        GeoVertex[] reversed = new GeoVertex[] { vertices[0], vertices[3], vertices[2], vertices[1] };
+
+        return new GeoQuad(reversed, new Vector3f(normal).negate(), direction);
+    }
+
     public static GeoQuad clipToTexture(GeoQuad quad) {
         if (quad == null) {
             return null;
