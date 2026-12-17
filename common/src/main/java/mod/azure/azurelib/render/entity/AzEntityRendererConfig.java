@@ -120,7 +120,7 @@ public class AzEntityRendererConfig<T extends Entity> extends AzRendererConfig<U
                 layer
             );
             this.pipelineContextFunction = AzEntityRendererPipelineContext::new;
-            this.renderTypeProvider = (a, b) -> RenderTypes.entityCutout(textureLocationProvider.apply(b));
+            this.renderTypeProvider = (a, b) -> RenderTypes.entityCutoutCull(textureLocationProvider.apply(b));
             this.deathMaxRotationProvider = $ -> 90F;
             this.shadowRadius = $ -> 0.0F;
         }
