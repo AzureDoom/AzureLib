@@ -24,7 +24,8 @@ public record AzCube(
     double inflate,
     boolean mirror,
     Transform transform,
-    int normalFlips
+    int normalFlips,
+    boolean inverted
 ) {
 
     /** {@link #normalFlips} bit: flip a negative X normal. */
@@ -37,7 +38,42 @@ public record AzCube(
     public static final int FLIP_Z = 4;
 
     public AzCube(AzQuad[] quads, Vec3 pivot, Vec3 rotation, Vec3 size, double inflate, boolean mirror) {
-        this(quads, pivot, rotation, size, inflate, mirror, Transform.of(pivot, rotation), normalFlipsFor(size));
+        this(quads, pivot, rotation, size, inflate, mirror, false);
+    }
+
+    public AzCube(
+        AzQuad[] quads,
+        Vec3 pivot,
+        Vec3 rotation,
+        Vec3 size,
+        double inflate,
+        boolean mirror,
+        boolean inverted
+    ) {
+        this(
+            quads,
+            pivot,
+            rotation,
+            size,
+            inflate,
+            mirror,
+            Transform.of(pivot, rotation),
+            inverted ? 0 : normalFlipsFor(size),
+            inverted
+        );
+    }
+
+    public AzCube(
+        AzQuad[] quads,
+        Vec3 pivot,
+        Vec3 rotation,
+        Vec3 size,
+        double inflate,
+        boolean mirror,
+        Transform transform,
+        int normalFlips
+    ) {
+        this(quads, pivot, rotation, size, inflate, mirror, transform, normalFlips, false);
     }
 
     /**

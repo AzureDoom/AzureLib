@@ -14,12 +14,7 @@ import mod.azure.azurelib.cache.object.AzCube;
 import mod.azure.azurelib.cache.object.AzMesh;
 import mod.azure.azurelib.cache.object.AzQuad;
 import mod.azure.azurelib.cache.object.AzSkinnedMesh;
-import mod.azure.azurelib.loading.json.raw.Cube;
-import mod.azure.azurelib.loading.json.raw.FaceUV;
-import mod.azure.azurelib.loading.json.raw.ModelProperties;
-import mod.azure.azurelib.loading.json.raw.PolyMesh;
-import mod.azure.azurelib.loading.json.raw.SkinnedMesh;
-import mod.azure.azurelib.loading.json.raw.UVUnion;
+import mod.azure.azurelib.loading.json.raw.*;
 import mod.azure.azurelib.loading.object.BoneStructure;
 import mod.azure.azurelib.loading.object.GeometryTree;
 import mod.azure.azurelib.model.AzBakedModel;
@@ -251,13 +246,25 @@ public abstract class AzBakedModelFactory {
             Direction.SOUTH,
             Direction.UP,
             Direction.DOWN };
+        boolean invert = cube != null && cube.isInverted();
 
         for (int i = 0; i < directions.length; i++) {
             AzQuad quad = buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, directions[i]);
-            quads[i] = dropIfDegenerate(clipUvs ? AzQuad.clipToTexture(quad) : quad);
+            quad = dropIfDegenerate(clipUvs ? AzQuad.clipToTexture(quad) : quad);
+            quads[i] = invert && quad != null ? quad.inverted() : quad;
         }
 
         return quads;
+    }
+
+    public static AzQuad[] invertQuads(AzQuad[] quads) {
+        AzQuad[] inverted = new AzQuad[quads.length];
+
+        for (int i = 0; i < quads.length; i++) {
+            inverted[i] = quads[i] == null ? null : quads[i].inverted();
+        }
+
+        return inverted;
     }
 
     /**

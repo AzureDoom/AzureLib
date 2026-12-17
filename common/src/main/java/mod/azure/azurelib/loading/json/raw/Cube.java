@@ -23,8 +23,27 @@ public record Cube(
     double[] pivot,
     double[] rotation,
     double[] size,
-    UVUnion uv
+    UVUnion uv,
+    @Nullable Boolean invertFaces
 ) {
+
+    public static final String INVERT_FACES_KEY = "azurelib:invert_faces";
+
+    public Cube(
+        @Nullable Double inflate,
+        @Nullable Boolean mirror,
+        double[] origin,
+        double[] pivot,
+        double[] rotation,
+        double[] size,
+        UVUnion uv
+    ) {
+        this(inflate, mirror, origin, pivot, rotation, size, uv, null);
+    }
+
+    public boolean isInverted() {
+        return invertFaces == Boolean.TRUE;
+    }
 
     public static JsonDeserializer<Cube> deserializer() throws JsonParseException {
         return (json, type, context) -> {
@@ -36,8 +55,9 @@ public record Cube(
             double[] rotation = JsonUtil.jsonArrayToDoubleArray(GsonHelper.getAsJsonArray(obj, "rotation", null));
             double[] size = JsonUtil.jsonArrayToDoubleArray(GsonHelper.getAsJsonArray(obj, "size", null));
             UVUnion uvUnion = GsonHelper.getAsObject(obj, "uv", null, context, UVUnion.class);
+            Boolean invertFaces = JsonUtil.getOptionalBoolean(obj, INVERT_FACES_KEY);
 
-            return new Cube(inflate, mirror, origin, pivot, rotation, size, uvUnion);
+            return new Cube(inflate, mirror, origin, pivot, rotation, size, uvUnion, invertFaces);
         };
     }
 }
