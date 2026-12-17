@@ -158,6 +158,6 @@ public final class AzBuiltinBakedModelFactory extends AzBakedModelFactory {
             properties.shouldClipUvs()
         );
 
-        return new AzCube(quads, pivot, rotation, size, inflate, mirror);
+        return new AzCube(quads, pivot, rotation, size, inflate, mirror, cube.isInverted());
     }
 }
