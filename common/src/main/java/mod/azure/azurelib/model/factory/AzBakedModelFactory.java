@@ -270,13 +270,25 @@ public abstract class AzBakedModelFactory {
             Direction.SOUTH,
             Direction.UP,
             Direction.DOWN };
+        boolean invert = cube != null && cube.isInverted();
 
         for (int i = 0; i < directions.length; i++) {
             GeoQuad quad = buildQuad(vertices, cube, uvUnion, textureWidth, textureHeight, mirror, directions[i]);
-            quads[i] = dropIfDegenerate(clipUvs ? GeoQuad.clipToTexture(quad) : quad);
+            quad = dropIfDegenerate(clipUvs ? GeoQuad.clipToTexture(quad) : quad);
+            quads[i] = invert && quad != null ? quad.inverted() : quad;
         }
 
         return quads;
+    }
+
+    public static GeoQuad[] invertQuads(GeoQuad[] quads) {
+        GeoQuad[] inverted = new GeoQuad[quads.length];
+
+        for (int i = 0; i < quads.length; i++) {
+            inverted[i] = quads[i] == null ? null : quads[i].inverted();
+        }
+
+        return inverted;
     }
 
     /**
