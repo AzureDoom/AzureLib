@@ -22,6 +22,7 @@
   "client": [
     "BlockEntityMixin_AzBlockEntityAnimatorCache",
     "EntityMixin_AzEntityAnimatorCache",
+    "EntityRenderersMixin_AzRendererRegistry",
     "ItemStackMixin_AzItemAnimatorCache",
     "ItemModelResolverMixin_AzItemHolder",
     "ItemStackRenderStateMixin_AzDisplayContext",

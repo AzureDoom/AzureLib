@@ -193,7 +193,7 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
 
 ## Registering your Renderer
 
-Since 26.4, entity renderers are registered into the vanilla `BuiltInClientRegistries.ENTITY_RENDERER` registry, keyed by the entity type's id. The small helper below wraps that call and works on both loaders.
+Since 26.4, renderers for new entity types are registered into the vanilla `BuiltInClientRegistries.ENTITY_RENDERER` registry, keyed by the entity type's ID. The small helper below wraps that call and works on both loaders. If you want to replace an existing renderer instead, see [Replacing an Existing Entity Renderer](#replacing-an-existing-entity-renderer).
 
 <CodeTabs>
 
@@ -240,3 +240,54 @@ public class YourClientMod {
 ```
 
 </CodeTabs>
+
+## Replacing an Existing Entity Renderer
+
+<Callout variant="info">
+    Available starting with AzureLib 4.1.14.
+</Callout>
+
+To replace the renderer of an existing vanilla or modded entity type, use `AzEntityRendererRegistry.replace` instead of registering another provider under the same ID in the vanilla client registry.
+
+For example, if you've created a custom `CreeperRenderer` that extends `AzEntityRenderer<Creeper>`, you can replace the vanilla Creeper renderer without writing your own renderer replacement mixin.
+
+Import the registry from AzureLib:
+
+```java
+import mod.azure.azurelib.render.entity.AzEntityRendererRegistry;
+```
+
+<CodeTabs>
+
+```java !!tabs Fabric
+@Override
+public void onInitializeClient() {
+    AzEntityRendererRegistry.replace(EntityTypes.CREEPER, CreeperRenderer::new);
+}
+```
+
+```java !!tabs NeoForge
+@EventBusSubscriber(modid = YourMod.MOD_ID, value = Dist.CLIENT)
+public class YourClientMod {
+
+    @SubscribeEvent
+    public static void onClientSetup(final FMLClientSetupEvent event) {
+        event.enqueueWork(() ->
+            AzEntityRendererRegistry.replace(EntityTypes.CREEPER, CreeperRenderer::new)
+        );
+    }
+}
+```
+
+</CodeTabs>
+
+The same API works with an existing modded entity type. Pass the entity type and a renderer provider compatible with that entity's class. AzureLib handles the replacement internally when Minecraft creates its entity renderers, including on resource reloads.
+
+- Call `replace` once during client initialization, before the renderers are created.
+- Only one replacement can be registered per entity type through this API. Duplicate replacements are rejected.
+- This changes the renderer for every entity of the specified type. It does not replace the entity class, change its AI or automatically dispatch custom animations.
+- Replacing a vanilla renderer can affect other mods that expect its original renderer or render layers.
+
+<Callout variant="info">
+    For a new entity type, use the normal renderer registration shown above. The replacement API is intended for existing entity renderers and also works with `AzSimpleEntityRenderer`.
+</Callout>
