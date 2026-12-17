@@ -35,6 +35,10 @@
         "name": "Polygon Meshes and Skinning",
         "icon": "Shapes"
     },
+    "inverted_cubes.mdx": {
+        "name": "Inverted Cubes",
+        "icon": "Box"
+    },
     "misc.mdx": {
         "name": "Miscellaneous Features",
         "icon": "Info"

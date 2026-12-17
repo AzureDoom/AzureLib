@@ -24,7 +24,8 @@ public record GeoCube(
     double inflate,
     boolean mirror,
     Transform transform,
-    int normalFlips
+    int normalFlips,
+    boolean inverted
 ) {
 
     /** {@link #normalFlips} bit: flip a negative X normal. */
@@ -37,7 +38,42 @@ public record GeoCube(
     public static final int FLIP_Z = 4;
 
     public GeoCube(GeoQuad[] quads, Vec3 pivot, Vec3 rotation, Vec3 size, double inflate, boolean mirror) {
-        this(quads, pivot, rotation, size, inflate, mirror, Transform.of(pivot, rotation), normalFlipsFor(size));
+        this(quads, pivot, rotation, size, inflate, mirror, false);
+    }
+
+    public GeoCube(
+            GeoQuad[] quads,
+            Vec3 pivot,
+            Vec3 rotation,
+            Vec3 size,
+            double inflate,
+            boolean mirror,
+            boolean inverted
+    ) {
+        this(
+                quads,
+                pivot,
+                rotation,
+                size,
+                inflate,
+                mirror,
+                Transform.of(pivot, rotation),
+                inverted ? 0 : normalFlipsFor(size),
+                inverted
+        );
+    }
+
+    public GeoCube(
+            GeoQuad[] quads,
+            Vec3 pivot,
+            Vec3 rotation,
+            Vec3 size,
+            double inflate,
+            boolean mirror,
+            Transform transform,
+            int normalFlips
+    ) {
+        this(quads, pivot, rotation, size, inflate, mirror, transform, normalFlips, false);
     }
 
     /**

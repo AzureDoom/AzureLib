@@ -1,0 +1,36 @@
+---
+title: Inverted Cubes
+hide_meta: true
+---
+
+# Inverted Cubes
+
+## Overview
+
+An inverted cube is turned inside out: every face points inward, so you see it from inside and it disappears from outside. Use it for rooms, cockpits, mouths, skyboxes and shells, without giving the cube negative dimensions.
+
+## In Blockbench
+
+1. Select one or more cubes in an AzureLib model.
+2. Tick **Invert Faces** in the Element panel, or right-click and choose **Invert Faces** (run it again to turn it off).
+3. Export the model with **Export AzureLib .geo Model**.
+
+The preview shows the cube inside out. Blockbench normally draws both sides of every face, which would hide the effect, so while an AzureLib model has an inverted cube the preview culls back faces the way entities do in game. To change this, go to Settings → AzureLib → **Preview back faces**. Blockbench's own Settings → Preview → **Render Sides** and each texture's **Render Sides** still take priority.
+
+## Geometry format
+
+The plugin marks the cube in the `.geo.json`:
+
+```json
+{ "origin": [-4, 0, -4], "size": [8, 8, 8], "uv": [0, 0], "azurelib:invert_faces": true }
+```
+
+AzureLib reverses the winding of each face and flips its normal when it bakes the model, so the cube costs no more to render than any other cube. Opening the `.geo.json` in Blockbench brings the switch back. Older AzureLib versions ignore the key and render the cube normally.
+
+## Tips
+
+- Inverting only shows with a render type that culls back faces, such as the default `entityCutout` for entities and armor. Render types with "NoCull" in the name (the item renderer's default), and the default translucent type for block entities, draw both sides. On those, an inverted cube looks the same from outside and only its lighting changes.
+- Seen from inside, a face shows its texture mirrored, the same in Blockbench and in game.
+- Remove a face (set its texture to none) to look into an inverted cube from outside, like a room with an open wall.
+- Rotation, inflate, mirrored UVs, box UV and per-face UV all work with inverted cubes.
+- Code that builds its own quads can call `AzBakedModelFactory.invertQuads(...)` or `GeoQuad#inverted()`.

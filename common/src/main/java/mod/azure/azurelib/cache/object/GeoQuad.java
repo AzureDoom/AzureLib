@@ -19,6 +19,8 @@ public record GeoQuad(
     Direction direction
 ) {
 
+    private static final float UV_EPSILON = 1.0E-5f;
+
     public static GeoQuad build(
         GeoVertex[] vertices,
         double[] uvCoords,
@@ -78,7 +80,11 @@ public record GeoQuad(
         return new GeoQuad(vertices, normal, direction);
     }
 
-    private static final float UV_EPSILON = 1.0E-5f;
+    public GeoQuad inverted() {
+        GeoVertex[] reversed = new GeoVertex[] { vertices[0], vertices[3], vertices[2], vertices[1] };
+
+        return new GeoQuad(reversed, new Vector3f(normal).negate(), direction);
+    }
 
     public static GeoQuad clipToTexture(GeoQuad quad) {
         if (quad == null) {
