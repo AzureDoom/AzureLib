@@ -23,34 +23,34 @@ public final class AzSoundContext {
     private final boolean relative;
 
     public AzSoundContext(
-            Vec3 position,
-            float volume,
-            float pitch,
-            AttenuationType attenuation,
-            boolean relative
+        Vec3 position,
+        float volume,
+        float pitch,
+        AttenuationType attenuation,
+        boolean relative
     ) {
         this.position = Objects.requireNonNull(position);
         this.attenuation = Objects.requireNonNull(attenuation);
 
         if (
-                !Double.isFinite(position.x)
-                        || !Double.isFinite(position.y)
-                        || !Double.isFinite(position.z)
+            !Double.isFinite(position.x)
+                || !Double.isFinite(position.y)
+                || !Double.isFinite(position.z)
         ) {
             throw new IllegalArgumentException(
-                    "Sound position must be finite"
+                "Sound position must be finite"
             );
         }
 
         if (!Float.isFinite(volume) || volume < 0.0F) {
             throw new IllegalArgumentException(
-                    "Sound volume must be finite and non-negative"
+                "Sound volume must be finite and non-negative"
             );
         }
 
         if (!Float.isFinite(pitch) || pitch <= 0.0F) {
             throw new IllegalArgumentException(
-                    "Sound pitch must be finite and positive"
+                "Sound pitch must be finite and positive"
             );
         }
 
@@ -81,53 +81,53 @@ public final class AzSoundContext {
 
     public static AzSoundContext spatial(Vec3 position) {
         return new AzSoundContext(
-                position,
-                1.0F,
-                1.0F,
-                AttenuationType.LINEAR,
-                false
+            position,
+            1.0F,
+            1.0F,
+            AttenuationType.LINEAR,
+            false
         );
     }
 
     public static AzSoundContext local() {
         return new AzSoundContext(
-                Vec3.ZERO,
-                1.0F,
-                1.0F,
-                AttenuationType.NONE,
-                true
+            Vec3.ZERO,
+            1.0F,
+            1.0F,
+            AttenuationType.NONE,
+            true
         );
     }
 
     public AzSoundContext withVolume(float volume) {
         return new AzSoundContext(
-                position,
-                volume,
-                pitch,
-                attenuation,
-                relative
+            position,
+            volume,
+            pitch,
+            attenuation,
+            relative
         );
     }
 
     public AzSoundContext withPitch(float pitch) {
         return new AzSoundContext(
-                position,
-                volume,
-                pitch,
-                attenuation,
-                relative
+            position,
+            volume,
+            pitch,
+            attenuation,
+            relative
         );
     }
 
     public AzSoundContext withAttenuation(
-            AttenuationType attenuation
+        AttenuationType attenuation
     ) {
         return new AzSoundContext(
-                position,
-                volume,
-                pitch,
-                attenuation,
-                relative
+            position,
+            volume,
+            pitch,
+            attenuation,
+            relative
         );
     }
 
@@ -144,29 +144,29 @@ public final class AzSoundContext {
         AzSoundContext other = (AzSoundContext) obj;
 
         return position.equals(other.position)
-                && Float.compare(volume, other.volume) == 0
-                && Float.compare(pitch, other.pitch) == 0
-                && attenuation == other.attenuation
-                && relative == other.relative;
+            && Float.compare(volume, other.volume) == 0
+            && Float.compare(pitch, other.pitch) == 0
+            && attenuation == other.attenuation
+            && relative == other.relative;
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                position,
-                volume,
-                pitch,
-                attenuation,
-                relative
+            position,
+            volume,
+            pitch,
+            attenuation,
+            relative
         );
     }
 
     @Override
     public String toString() {
         return "AzSoundContext[position=" + position
-                + ", volume=" + volume
-                + ", pitch=" + pitch
-                + ", attenuation=" + attenuation
-                + ", relative=" + relative + "]";
+            + ", volume=" + volume
+            + ", pitch=" + pitch
+            + ", attenuation=" + attenuation
+            + ", relative=" + relative + "]";
     }
 }
