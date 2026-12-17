@@ -30,13 +30,13 @@ public record Cube(
     public static final String INVERT_FACES_KEY = "azurelib:invert_faces";
 
     public Cube(
-            @Nullable Double inflate,
-            @Nullable Boolean mirror,
-            double[] origin,
-            double[] pivot,
-            double[] rotation,
-            double[] size,
-            UVUnion uv
+        @Nullable Double inflate,
+        @Nullable Boolean mirror,
+        double[] origin,
+        double[] pivot,
+        double[] rotation,
+        double[] size,
+        UVUnion uv
     ) {
         this(inflate, mirror, origin, pivot, rotation, size, uv, null);
     }
