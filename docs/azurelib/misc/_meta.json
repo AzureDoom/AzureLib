@@ -27,6 +27,10 @@
         "name": "Miscellaneous Features",
         "icon": "Info"
     },
+    "inverted_cubes.mdx": {
+        "name": "Inverted Cubes",
+        "icon": "Box"
+    },
     "icons_and_lang.mdx": {
         "name": "Item Icons, Names and Sounds",
         "icon": "Info"
