@@ -7,6 +7,8 @@ package mod.azure.azurelib.cache.object;
 
 import net.minecraft.util.EnumFacing;
 
+import java.util.Objects;
+
 import mod.azure.azurelib.loading.json.raw.FaceUV;
 import mod.azure.azurelib.util.math.Vector3f;
 
@@ -20,6 +22,8 @@ public final class GeoQuad {
     private final Vector3f normal;
 
     private final EnumFacing direction;
+
+    private static final float UV_EPSILON = 1.0E-5f;
 
     public GeoQuad(GeoVertex[] vertices, Vector3f normal, EnumFacing direction) {
         this.vertices = vertices;
@@ -46,17 +50,17 @@ public final class GeoQuad {
         if (!(o instanceof GeoQuad))
             return false;
         GeoQuad other = (GeoQuad) o;
-        return java.util.Objects.equals(this.vertices, other.vertices)
-            && java.util.Objects.equals(this.normal, other.normal)
-            && java.util.Objects.equals(this.direction, other.direction);
+        return Objects.equals(this.vertices, other.vertices)
+            && Objects.equals(this.normal, other.normal)
+            && Objects.equals(this.direction, other.direction);
     }
 
     @Override
     public int hashCode() {
         int result = 0;
-        result = 31 * result + java.util.Objects.hashCode(this.vertices);
-        result = 31 * result + java.util.Objects.hashCode(this.normal);
-        result = 31 * result + java.util.Objects.hashCode(this.direction);
+        result = 31 * result + Objects.hashCode(this.vertices);
+        result = 31 * result + Objects.hashCode(this.normal);
+        result = 31 * result + Objects.hashCode(this.direction);
         return result;
     }
 
@@ -128,7 +132,11 @@ public final class GeoQuad {
         return new GeoQuad(vertices, normal, direction);
     }
 
-    private static final float UV_EPSILON = 1.0E-5f;
+    public GeoQuad inverted() {
+        GeoVertex[] reversed = new GeoVertex[] { vertices[0], vertices[3], vertices[2], vertices[1] };
+
+        return new GeoQuad(reversed, new Vector3f(-normal.x(), -normal.y(), -normal.z()), direction);
+    }
 
     public static GeoQuad clipToTexture(GeoQuad quad) {
         if (quad == null) {

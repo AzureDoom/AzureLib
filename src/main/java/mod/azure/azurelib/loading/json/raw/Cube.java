@@ -9,6 +9,8 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 
+import java.util.Objects;
+
 import mod.azure.azurelib.util.GsonHelper;
 import mod.azure.azurelib.util.JsonUtil;
 
@@ -31,6 +33,30 @@ public final class Cube {
 
     private final UVUnion uv;
 
+    private final Boolean invertFaces;
+
+    public static final String INVERT_FACES_KEY = "azurelib:invert_faces";
+
+    public Cube(
+        Double inflate,
+        Boolean mirror,
+        double[] origin,
+        double[] pivot,
+        double[] rotation,
+        double[] size,
+        UVUnion uv,
+        Boolean invertFaces
+    ) {
+        this.inflate = inflate;
+        this.mirror = mirror;
+        this.origin = origin;
+        this.pivot = pivot;
+        this.rotation = rotation;
+        this.size = size;
+        this.uv = uv;
+        this.invertFaces = invertFaces;
+    }
+
     public Cube(
         Double inflate,
         Boolean mirror,
@@ -40,13 +66,11 @@ public final class Cube {
         double[] size,
         UVUnion uv
     ) {
-        this.inflate = inflate;
-        this.mirror = mirror;
-        this.origin = origin;
-        this.pivot = pivot;
-        this.rotation = rotation;
-        this.size = size;
-        this.uv = uv;
+        this(inflate, mirror, origin, pivot, rotation, size, uv, null);
+    }
+
+    public boolean isInverted() {
+        return invertFaces == Boolean.TRUE;
     }
 
     public Double inflate() {
@@ -77,6 +101,10 @@ public final class Cube {
         return this.uv;
     }
 
+    public Boolean invertFaces() {
+        return this.invertFaces;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o)
@@ -84,25 +112,25 @@ public final class Cube {
         if (!(o instanceof Cube))
             return false;
         Cube other = (Cube) o;
-        return java.util.Objects.equals(this.inflate, other.inflate)
-            && java.util.Objects.equals(this.mirror, other.mirror)
-            && java.util.Objects.equals(this.origin, other.origin)
-            && java.util.Objects.equals(this.pivot, other.pivot)
-            && java.util.Objects.equals(this.rotation, other.rotation)
-            && java.util.Objects.equals(this.size, other.size)
-            && java.util.Objects.equals(this.uv, other.uv);
+        return Objects.equals(this.inflate, other.inflate)
+            && Objects.equals(this.mirror, other.mirror)
+            && Objects.equals(this.origin, other.origin)
+            && Objects.equals(this.pivot, other.pivot)
+            && Objects.equals(this.rotation, other.rotation)
+            && Objects.equals(this.size, other.size)
+            && Objects.equals(this.uv, other.uv);
     }
 
     @Override
     public int hashCode() {
         int result = 0;
-        result = 31 * result + java.util.Objects.hashCode(this.inflate);
-        result = 31 * result + java.util.Objects.hashCode(this.mirror);
-        result = 31 * result + java.util.Objects.hashCode(this.origin);
-        result = 31 * result + java.util.Objects.hashCode(this.pivot);
-        result = 31 * result + java.util.Objects.hashCode(this.rotation);
-        result = 31 * result + java.util.Objects.hashCode(this.size);
-        result = 31 * result + java.util.Objects.hashCode(this.uv);
+        result = 31 * result + Objects.hashCode(this.inflate);
+        result = 31 * result + Objects.hashCode(this.mirror);
+        result = 31 * result + Objects.hashCode(this.origin);
+        result = 31 * result + Objects.hashCode(this.pivot);
+        result = 31 * result + Objects.hashCode(this.rotation);
+        result = 31 * result + Objects.hashCode(this.size);
+        result = 31 * result + Objects.hashCode(this.uv);
         return result;
     }
 
@@ -122,8 +150,9 @@ public final class Cube {
             double[] rotation = JsonUtil.jsonArrayToDoubleArray(GsonHelper.getAsJsonArray(obj, "rotation", null));
             double[] size = JsonUtil.jsonArrayToDoubleArray(GsonHelper.getAsJsonArray(obj, "size", null));
             UVUnion uvUnion = GsonHelper.getAsObject(obj, "uv", null, context, UVUnion.class);
+            Boolean invertFaces = JsonUtil.getOptionalBoolean(obj, INVERT_FACES_KEY);
 
-            return new Cube(inflate, mirror, origin, pivot, rotation, size, uvUnion);
+            return new Cube(inflate, mirror, origin, pivot, rotation, size, uvUnion, invertFaces);
         };
     }
 }
