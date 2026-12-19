@@ -1,10 +1,13 @@
-v4.1.13
+v4.1.14
 
 ### Additions
-- Added inverted cubes: a cube flagged `"azurelib:invert_faces": true` in its geometry is rendered inside out (faces wound the other way, normals pointing inward), set with the new **Invert Faces** option in the AzureLib Blockbench plugin. No negative cube dimensions needed.
+- N/A
 
 ### Fixes
-- N/A
+- Fixed inverted cube rendering on Minecraft 26.3 by restoring back-face culling with `RenderTypes.entityCutoutCull()`, matching the behavior of earlier Minecraft versions.
+- Corrected default render types to account for Minecraft's changes to culling behavior.
+- Fixed per-bone texture overrides to preserve the original render type's culling behavior.
+- Preserved existing non-culling behavior for item, armor, and translucent block entity renderers.
 
 ### Changes
 - N/A
