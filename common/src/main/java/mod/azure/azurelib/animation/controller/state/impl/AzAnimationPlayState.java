@@ -51,6 +51,11 @@ public class AzAnimationPlayState<T> extends AzAnimationState<T> {
         if (currentAnimation == null) {
             // If the current animation is null, we should try to play the next animation.
             tryPlayNextOrStop(context);
+
+            if (context.stateMachine().isTransitioning() && controller.currentAnimation() != null) {
+                context.stateMachine().requestUpdate();
+            }
+
             return;
         }
 
@@ -68,10 +73,15 @@ public class AzAnimationPlayState<T> extends AzAnimationState<T> {
 
         var stateMachine = context.stateMachine();
 
-        if (stateMachine.isStopped() || stateMachine.isTransitioning()) {
-            // Either nothing more will play, or the play behavior moved on to the next queued stage. In the latter
-            // case the controller now holds the next animation and its transition has already snapshot the bones,
-            // so executing the finished animation's keyframes here would flash its first frame for one update.
+        if (stateMachine.isStopped()) {
+            return;
+        }
+
+        if (stateMachine.isTransitioning()) {
+            if (controller.currentAnimation() != null && controller.currentAnimation() != currentAnimation) {
+                stateMachine.requestUpdate();
+            }
+
             return;
         }
 

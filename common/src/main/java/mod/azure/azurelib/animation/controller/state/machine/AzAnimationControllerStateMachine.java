@@ -20,6 +20,8 @@ public class AzAnimationControllerStateMachine<T> extends StateMachine<AzAnimati
 
     private final StateHolder<T> stateHolder;
 
+    private boolean updateRequested;
+
     public AzAnimationControllerStateMachine(
         StateHolder<T> stateHolder,
         AzAnimationController<T> animationController,
@@ -38,7 +40,19 @@ public class AzAnimationControllerStateMachine<T> extends StateMachine<AzAnimati
     }
 
     public void update() {
-        super.update(getContext());
+        update(getContext());
+    }
+
+    @Override
+    public void update(Context<T> context) {
+        do {
+            updateRequested = false;
+            super.update(context);
+        } while (updateRequested);
+    }
+
+    public void requestUpdate() {
+        updateRequested = true;
     }
 
     public void pause() {
