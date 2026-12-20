@@ -1,13 +1,10 @@
-v4.1.14
+v4.1.15
 
 ### Additions
 - N/A
 
 ### Fixes
-- Fixed inverted cube rendering on Minecraft 26.3 by restoring back-face culling with `RenderTypes.entityCutoutCull()`, matching the behavior of earlier Minecraft versions.
-- Corrected default render types to account for Minecraft's changes to culling behavior.
-- Fixed per-bone texture overrides to preserve the original render type's culling behavior.
-- Preserved existing non-culling behavior for item, armor, and translucent block entity renderers.
+- Fixed missing animation pose during sequence stage transitions
 
 ### Changes
 - N/A
