@@ -1,5 +1,7 @@
 package mod.azure.azurelib.animation.controller.state.machine;
 
+import java.util.Objects;
+
 import mod.azure.azurelib.animation.AzAnimationContext;
 import mod.azure.azurelib.animation.controller.AzAnimationController;
 import mod.azure.azurelib.animation.controller.state.AzAnimationState;
@@ -19,6 +21,8 @@ import mod.azure.azurelib.util.state.StateMachineContext;
 public class AzAnimationControllerStateMachine<T> extends StateMachine<AzAnimationControllerStateMachine.Context<T>, AzAnimationState<T>> {
 
     private final StateHolder<T> stateHolder;
+
+    private boolean updateRequested;
 
     public AzAnimationControllerStateMachine(
         StateHolder<T> stateHolder,
@@ -45,7 +49,19 @@ public class AzAnimationControllerStateMachine<T> extends StateMachine<AzAnimati
     }
 
     public void update() {
-        super.update(getContext());
+        update(getContext());
+    }
+
+    @Override
+    public void update(Context<T> context) {
+        do {
+            updateRequested = false;
+            super.update(context);
+        } while (updateRequested);
+    }
+
+    public void requestUpdate() {
+        updateRequested = true;
     }
 
     public void pause() {
@@ -125,19 +141,19 @@ public class AzAnimationControllerStateMachine<T> extends StateMachine<AzAnimati
             if (!(o instanceof StateHolder))
                 return false;
             StateHolder<?> other = (StateHolder<?>) o;
-            return java.util.Objects.equals(this.playState, other.playState)
-                && java.util.Objects.equals(this.pauseState, other.pauseState)
-                && java.util.Objects.equals(this.stopState, other.stopState)
-                && java.util.Objects.equals(this.transitionState, other.transitionState);
+            return Objects.equals(this.playState, other.playState)
+                && Objects.equals(this.pauseState, other.pauseState)
+                && Objects.equals(this.stopState, other.stopState)
+                && Objects.equals(this.transitionState, other.transitionState);
         }
 
         @Override
         public int hashCode() {
             int result = 0;
-            result = 31 * result + java.util.Objects.hashCode(this.playState);
-            result = 31 * result + java.util.Objects.hashCode(this.pauseState);
-            result = 31 * result + java.util.Objects.hashCode(this.stopState);
-            result = 31 * result + java.util.Objects.hashCode(this.transitionState);
+            result = 31 * result + Objects.hashCode(this.playState);
+            result = 31 * result + Objects.hashCode(this.pauseState);
+            result = 31 * result + Objects.hashCode(this.stopState);
+            result = 31 * result + Objects.hashCode(this.transitionState);
             return result;
         }
 
