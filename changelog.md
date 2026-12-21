@@ -1,10 +1,10 @@
-v3.2.13
+v3.2.14
 
 ### Additions
-- N/A
+- Added optional ordered animation file lookup through `AzAnimator#getAnimationLocations` and shared fallback files through the Simple API builder's `additionalAnimations` method.
 
 ### Fixes
-- Fixed missing animation pose during sequence stage transitions
+- N/A
 
 ### Changes
 - N/A
