@@ -21,7 +21,7 @@ import mod.azure.azurelib.animation.dispatch.command.sequence.AzAnimationSequenc
 import mod.azure.azurelib.animation.play_behavior.AzPlayBehavior;
 import mod.azure.azurelib.animation.play_behavior.AzPlayBehaviors;
 import mod.azure.azurelib.animation.pose.AzPoseModifierRegistry;
-import mod.azure.azurelib.animation.primitive.AzBakedAnimations;
+import mod.azure.azurelib.animation.primitive.AzBakedAnimation;
 import mod.azure.azurelib.animation.property.AzAnimationStageProperties;
 import mod.azure.azurelib.util.ResourceLocation;
 
@@ -482,20 +482,20 @@ public final class AzSimpleAnimationResolver<T> implements AzAnimatorUpdateHook<
             return false;
         }
 
-        ResourceLocation location = animator.getAnimationLocation(animatable);
-        AzBakedAnimations animations = AzBakedAnimationCache.getInstance().getNullable(location);
+        List<ResourceLocation> locations = animator.getAnimationLocations(animatable);
+        AzBakedAnimation animation = AzBakedAnimationCache.getInstance()
+            .findAnimation(
+                locations,
+                name,
+                location -> warnOnce("file:" + location, "AzSimple: animation file {} was not found", location)
+            );
 
-        if (animations == null) {
-            warnOnce("file:" + location, "AzSimple: animation file {} was not found", location);
-            return false;
-        }
-
-        if (animations.getAnimation(name) == null) {
+        if (animation == null) {
             warnOnce(
-                "anim:" + location + "#" + name,
+                "anim:" + locations + "#" + name,
                 "AzSimple: animation '{}' was not found in {}",
                 name,
-                location
+                locations
             );
             return false;
         }
