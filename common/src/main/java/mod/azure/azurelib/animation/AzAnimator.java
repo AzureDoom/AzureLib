@@ -342,11 +342,12 @@ public abstract class AzAnimator<K, T> {
      * Get the baked animation object used for rendering from the given resource path
      */
     public AzBakedAnimation getAnimation(T animatable, String name) {
-        return AzBakedAnimationCache.getInstance().findAnimation(
-            getAnimationLocations(animatable),
-            name,
-            location -> AzureLib.LOGGER.error("Unable to find animations file: {}", location)
-        );
+        return AzBakedAnimationCache.getInstance()
+            .findAnimation(
+                getAnimationLocations(animatable),
+                name,
+                location -> AzureLib.LOGGER.error("Unable to find animations file: {}", location)
+            );
     }
 
     public AzAnimationContext<T> context() {
