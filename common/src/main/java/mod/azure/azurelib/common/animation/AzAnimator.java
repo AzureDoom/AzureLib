@@ -158,6 +158,10 @@ public abstract class AzAnimator<K, T> {
 
     public abstract @NotNull ResourceLocation getAnimationLocation(T animatable);
 
+    public @NotNull List<ResourceLocation> getAnimationLocations(T animatable) {
+        return List.of(getAnimationLocation(animatable));
+    }
+
     public void animate(T animatable, float partialTicks, boolean updateTimer) {
         AzProfiler.begin(AzProfileStage.ANIMATE, animatable);
         this.currentContext.animatable = animatable;
@@ -337,14 +341,12 @@ public abstract class AzAnimator<K, T> {
      * Get the baked animation object used for rendering from the given resource path
      */
     public AzBakedAnimation getAnimation(T animatable, String name) {
-        var location = getAnimationLocation(animatable);
-        var bakedAnimations = AzBakedAnimationCache.getInstance().getNullable(location);
-        if (bakedAnimations == null) {
-            AzureLib.LOGGER.error("Unable to find animations file: {}", location);
-            return null;
-        }
-
-        return bakedAnimations.getAnimation(name);
+        return AzBakedAnimationCache.getInstance()
+            .findAnimation(
+                getAnimationLocations(animatable),
+                name,
+                location -> AzureLib.LOGGER.error("Unable to find animations file: {}", location)
+            );
     }
 
     public AzAnimationContext<T> context() {

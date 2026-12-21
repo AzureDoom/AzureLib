@@ -4,11 +4,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 
 import mod.azure.azurelib.common.animation.molang.functions.AzMolangFunctions;
+import mod.azure.azurelib.common.animation.primitive.AzBakedAnimation;
 import mod.azure.azurelib.common.animation.primitive.AzBakedAnimations;
 import mod.azure.azurelib.common.cache.AzResourceCache;
 import mod.azure.azurelib.common.loading.FileLoader;
@@ -56,6 +59,31 @@ public class AzBakedAnimationCache extends AzResourceCache {
 
     public void apply(Map<ResourceLocation, AzBakedAnimations> animations) {
         this.bakedAnimations = animations;
+    }
+
+    public @Nullable AzBakedAnimation findAnimation(
+        List<ResourceLocation> locations,
+        String name,
+        Consumer<ResourceLocation> missingFile
+    ) {
+        var snapshot = bakedAnimations;
+
+        for (var location : locations) {
+            var animations = snapshot.get(location);
+
+            if (animations == null) {
+                missingFile.accept(location);
+                continue;
+            }
+
+            var animation = animations.getAnimation(name);
+
+            if (animation != null) {
+                return animation;
+            }
+        }
+
+        return null;
     }
 
     public @Nullable AzBakedAnimations getNullable(ResourceLocation resourceLocation) {

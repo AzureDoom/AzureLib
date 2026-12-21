@@ -4,6 +4,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 import mod.azure.azurelib.common.animation.controller.AzAnimationControllerContainer;
 import mod.azure.azurelib.common.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.common.animation.impl.AzItemAnimator;
@@ -40,6 +42,11 @@ public class AzSimpleItemAnimator extends AzItemAnimator implements AzSimpleAnim
     @Override
     public @NotNull ResourceLocation getAnimationLocation(ItemStack animatable) {
         return simpleConfig.animationLocation(animatable);
+    }
+
+    @Override
+    public @NotNull List<ResourceLocation> getAnimationLocations(ItemStack animatable) {
+        return simpleConfig.animationLocations(getAnimationLocation(animatable));
     }
 
     @Override
