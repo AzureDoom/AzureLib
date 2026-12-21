@@ -5,6 +5,7 @@ import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
@@ -21,7 +22,6 @@ import mod.azure.azurelib.animation.pose.AzPoseLayer;
 import mod.azure.azurelib.animation.pose.AzPoseModifierRegistry;
 import mod.azure.azurelib.animation.pose.AzPoseModifiers;
 import mod.azure.azurelib.animation.primitive.AzBakedAnimation;
-import mod.azure.azurelib.animation.primitive.AzBakedAnimations;
 import mod.azure.azurelib.core.molang.MolangQueries;
 import mod.azure.azurelib.core.molang.MolangScope;
 import mod.azure.azurelib.core.molang.MolangVariableRef;
@@ -159,6 +159,10 @@ public abstract class AzAnimator<K, T> {
     public abstract void registerControllers(AzAnimationControllerContainer<T> animationControllerContainer);
 
     public abstract @Nonnull ResourceLocation getAnimationLocation(T animatable);
+
+    public @Nonnull List<ResourceLocation> getAnimationLocations(T animatable) {
+        return Collections.singletonList(getAnimationLocation(animatable));
+    }
 
     public void animate(T animatable, float partialTicks, boolean updateTimer) {
         AzProfiler.begin(AzProfileStage.ANIMATE, animatable);
@@ -341,14 +345,12 @@ public abstract class AzAnimator<K, T> {
      * Get the baked animation object used for rendering from the given resource path
      */
     public AzBakedAnimation getAnimation(T animatable, String name) {
-        ResourceLocation location = getAnimationLocation(animatable);
-        AzBakedAnimations bakedAnimations = AzBakedAnimationCache.getInstance().getNullable(location);
-        if (bakedAnimations == null) {
-            AzureLib.LOGGER.error("Unable to find animations file: {}", location);
-            return null;
-        }
-
-        return bakedAnimations.getAnimation(name);
+        return AzBakedAnimationCache.getInstance()
+            .findAnimation(
+                getAnimationLocations(animatable),
+                name,
+                location -> AzureLib.LOGGER.error("Unable to find animations file: {}", location)
+            );
     }
 
     public AzAnimationContext<T> context() {
