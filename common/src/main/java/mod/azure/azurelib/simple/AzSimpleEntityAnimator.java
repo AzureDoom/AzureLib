@@ -4,6 +4,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 import mod.azure.azurelib.animation.controller.AzAnimationControllerContainer;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.impl.AzEntityAnimator;
@@ -38,6 +40,11 @@ public class AzSimpleEntityAnimator<T extends Entity> extends AzEntityAnimator<T
     @Override
     public @NotNull Identifier getAnimationLocation(T animatable) {
         return simpleConfig.animationLocation(animatable);
+    }
+
+    @Override
+    public @NotNull List<Identifier> getAnimationLocations(T animatable) {
+        return simpleConfig.animationLocations(getAnimationLocation(animatable));
     }
 
     @Override
