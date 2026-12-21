@@ -304,6 +304,8 @@ public final class AzSimpleConfig<T> {
 
     private final Function<T, Identifier> animationLocation;
 
+    private final List<Identifier> additionalAnimationLocations;
+
     private final List<State<T>> states;
 
     private final Map<String, Action> actions;
@@ -333,6 +335,7 @@ public final class AzSimpleConfig<T> {
         this.modelLocation = builder.modelLocation;
         this.textureLocation = builder.textureLocation;
         this.animationLocation = builder.animationLocation;
+        this.additionalAnimationLocations = List.copyOf(builder.additionalAnimationLocations);
         this.states = List.copyOf(states);
         this.actions = Collections.unmodifiableMap(new LinkedHashMap<>(builder.actions));
         this.layers = List.copyOf(builder.layers);
@@ -383,6 +386,17 @@ public final class AzSimpleConfig<T> {
 
     public Identifier animationLocation(T animatable) {
         return animationLocation.apply(animatable);
+    }
+
+    List<Identifier> animationLocations(Identifier primary) {
+        if (additionalAnimationLocations.isEmpty()) {
+            return List.of(primary);
+        }
+
+        var locations = new ArrayList<Identifier>(additionalAnimationLocations.size() + 1);
+        locations.add(primary);
+        locations.addAll(additionalAnimationLocations);
+        return List.copyOf(locations);
     }
 
     public List<State<T>> states() {
@@ -447,6 +461,8 @@ public final class AzSimpleConfig<T> {
         private Function<T, Identifier> textureLocation;
 
         private Function<T, Identifier> animationLocation;
+
+        private final List<Identifier> additionalAnimationLocations = new ArrayList<>();
 
         protected @Nullable String idleAnimation;
 
@@ -524,6 +540,11 @@ public final class AzSimpleConfig<T> {
         public B animations(Function<? super T, Identifier> animations) {
             Objects.requireNonNull(animations, "animations");
             this.animationLocation = animations::apply;
+            return self();
+        }
+
+        public B additionalAnimations(Identifier... locations) {
+            additionalAnimationLocations.addAll(List.of(locations));
             return self();
         }
 
