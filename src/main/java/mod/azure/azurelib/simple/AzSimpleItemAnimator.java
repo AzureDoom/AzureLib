@@ -3,6 +3,8 @@ package mod.azure.azurelib.simple;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
+import java.util.List;
+
 import mod.azure.azurelib.animation.controller.AzAnimationControllerContainer;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.impl.AzItemAnimator;
@@ -39,6 +41,11 @@ public class AzSimpleItemAnimator extends AzItemAnimator implements AzSimpleAnim
     @Override
     public ResourceLocation getAnimationLocation(ItemStack animatable) {
         return simpleConfig.animationLocation(animatable);
+    }
+
+    @Override
+    public List<ResourceLocation> getAnimationLocations(ItemStack animatable) {
+        return simpleConfig.animationLocations(getAnimationLocation(animatable));
     }
 
     @Override
