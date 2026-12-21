@@ -22,6 +22,23 @@ AzSimple.entity("mymod", "monster")
 
 `model`, `texture` and `animations` also accept a function of the animatable, for variants.
 
+### Shared animation files
+
+Keep the conventional or custom primary animation file and add shared fallback files:
+
+```java
+AzSimple.entity("mymod", "monster")
+    .additionalAnimations(
+        Identifier.fromNamespaceAndPath("mymod", "animations/shared/combat.animation.json"),
+        Identifier.fromNamespaceAndPath("mymod", "animations/shared/movement.animation.json")
+    )
+    .idle("idle")
+    .animation("punch");
+```
+
+This is also supported by the item and block builders. The primary animation file is searched first, then the
+additional files in the order specified, including any JSON includes. Animation names and dispatch calls are unchanged.
+
 ## Renderer options
 
 ```java

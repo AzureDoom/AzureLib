@@ -44,6 +44,28 @@ The `AzAnimator` is an abstract class with the following key features:
   public abstract @NotNull Identifier getAnimationLocation(T animatable);
   ```
 
+#### Optional: `getAnimationLocations`
+
+Override this method to reuse whole animation files across animatables:
+
+```java
+@Override
+public @NotNull List<Identifier> getAnimationLocations(MyEntity animatable) {
+    return List.of(
+        getAnimationLocation(animatable),
+        SHARED_COMBAT_ANIMATIONS,
+        SHARED_MOVEMENT_ANIMATIONS
+    );
+}
+```
+
+Keep implementing `getAnimationLocation` as before. The default implementation of the plural method returns a
+single-element list containing that identifier, so existing animators work without changes.
+
+Files are searched in list order, including each file's existing JSON includes. The first matching animation wins;
+put the entity-specific file first to override shared animations. A missing file is logged and skipped. Controllers
+still reference animations by name, and models sharing animations must use compatible bones and pivots.
+
 #### 3. **`setCustomAnimations`**
 - Override this method to define custom animations or behaviors:
   ```java

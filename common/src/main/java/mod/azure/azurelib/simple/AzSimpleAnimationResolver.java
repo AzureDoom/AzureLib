@@ -473,20 +473,19 @@ public final class AzSimpleAnimationResolver<T> implements AzAnimatorUpdateHook<
             return false;
         }
 
-        var location = animator.getAnimationLocation(animatable);
-        var animations = AzBakedAnimationCache.getInstance().getNullable(location);
+        var locations = animator.getAnimationLocations(animatable);
+        var animation = AzBakedAnimationCache.getInstance().findAnimation(
+            locations,
+            name,
+            location -> warnOnce("file:" + location, "AzSimple: animation file {} was not found", location)
+        );
 
-        if (animations == null) {
-            warnOnce("file:" + location, "AzSimple: animation file {} was not found", location);
-            return false;
-        }
-
-        if (animations.getAnimation(name) == null) {
+        if (animation == null) {
             warnOnce(
-                "anim:" + location + "#" + name,
+                "anim:" + locations + "#" + name,
                 "AzSimple: animation '{}' was not found in {}",
                 name,
-                location
+                locations
             );
             return false;
         }
