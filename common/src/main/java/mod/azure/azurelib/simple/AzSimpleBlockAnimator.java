@@ -4,6 +4,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 import mod.azure.azurelib.animation.controller.AzAnimationControllerContainer;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.impl.AzBlockAnimator;
@@ -38,6 +40,11 @@ public class AzSimpleBlockAnimator<T extends BlockEntity> extends AzBlockAnimato
     @Override
     public @NotNull ResourceLocation getAnimationLocation(T animatable) {
         return simpleConfig.animationLocation(animatable);
+    }
+
+    @Override
+    public @NotNull List<ResourceLocation> getAnimationLocations(T animatable) {
+        return simpleConfig.animationLocations(getAnimationLocation(animatable));
     }
 
     @Override
