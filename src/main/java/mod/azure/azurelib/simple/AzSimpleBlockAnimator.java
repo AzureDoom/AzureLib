@@ -2,6 +2,8 @@ package mod.azure.azurelib.simple;
 
 import net.minecraft.block.entity.BlockEntity;
 
+import java.util.List;
+
 import mod.azure.azurelib.animation.controller.AzAnimationControllerContainer;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.impl.AzBlockAnimator;
@@ -37,6 +39,11 @@ public class AzSimpleBlockAnimator<T extends BlockEntity> extends AzBlockAnimato
     @Override
     public ResourceLocation getAnimationLocation(T animatable) {
         return simpleConfig.animationLocation(animatable);
+    }
+
+    @Override
+    public List<ResourceLocation> getAnimationLocations(T animatable) {
+        return simpleConfig.animationLocations(getAnimationLocation(animatable));
     }
 
     @Override

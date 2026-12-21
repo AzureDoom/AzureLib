@@ -299,6 +299,8 @@ public final class AzSimpleConfig<T> {
 
     private final Function<T, ResourceLocation> animationLocation;
 
+    private final List<ResourceLocation> additionalAnimationLocations;
+
     private final List<State<T>> states;
 
     private final Map<String, Action> actions;
@@ -328,6 +330,9 @@ public final class AzSimpleConfig<T> {
         this.modelLocation = builder.modelLocation;
         this.textureLocation = builder.textureLocation;
         this.animationLocation = builder.animationLocation;
+        this.additionalAnimationLocations = Collections.unmodifiableList(
+            new ArrayList<>(builder.additionalAnimationLocations)
+        );
         this.states = Collections.unmodifiableList(new ArrayList<>(states));
         this.actions = Collections.unmodifiableMap(new LinkedHashMap<>(builder.actions));
         this.layers = Collections.unmodifiableList(new ArrayList<>(builder.layers));
@@ -380,6 +385,17 @@ public final class AzSimpleConfig<T> {
 
     public ResourceLocation animationLocation(T animatable) {
         return animationLocation.apply(animatable);
+    }
+
+    List<ResourceLocation> animationLocations(ResourceLocation primary) {
+        if (additionalAnimationLocations.isEmpty()) {
+            return Collections.singletonList(primary);
+        }
+
+        List<ResourceLocation> locations = new ArrayList<ResourceLocation>(additionalAnimationLocations.size() + 1);
+        locations.add(primary);
+        locations.addAll(additionalAnimationLocations);
+        return Collections.unmodifiableList(locations);
     }
 
     public List<State<T>> states() {
@@ -444,6 +460,8 @@ public final class AzSimpleConfig<T> {
         private Function<T, ResourceLocation> textureLocation;
 
         private Function<T, ResourceLocation> animationLocation;
+
+        private final List<ResourceLocation> additionalAnimationLocations = new ArrayList<>();
 
         protected String idleAnimation;
 
@@ -521,6 +539,15 @@ public final class AzSimpleConfig<T> {
         public B animations(Function<? super T, ResourceLocation> animations) {
             Objects.requireNonNull(animations, "animations");
             this.animationLocation = animations::apply;
+            return self();
+        }
+
+        public B additionalAnimations(ResourceLocation... locations) {
+            for (ResourceLocation location : locations) {
+                Objects.requireNonNull(location, "location");
+            }
+
+            additionalAnimationLocations.addAll(Arrays.asList(locations));
             return self();
         }
 
