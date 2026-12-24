@@ -7,14 +7,15 @@ hide_meta: true
 
 ## Overview
 
-AzureLib renders Blockbench polygon meshes alongside cubes, and can deform meshes smoothly with an armature. You need the AzureLib Animator Blockbench plugin 2.4.0 or newer and Blockbench 5.0 or newer for armatures. Rigid meshes work on any Blockbench version with meshes.
+AzureLib renders Blockbench polygon meshes alongside cubes, and can deform meshes smoothly using vertex weights. Use the AzureLib Animator Blockbench plugin 2.3.0 or newer for the workflows below. Blockbench 5.0 or newer is recommended for group weight painting and required for native armatures. Rigid meshes work on any supported Blockbench version with mesh support.
 
-There are two kinds of mesh:
+There are three ways to use meshes:
 
 - **Rigid meshes** sit directly inside a bone (group). They move with that bone exactly like a cube does.
-- **Skinned meshes** sit inside an armature. Each vertex is weighted to one or more armature bones, and the mesh bends smoothly as those bones animate.
+- **Group-weighted meshes** sit directly inside a regular group. Their vertices can be weighted to groups elsewhere in the model, including bones on different limbs. No armature is needed.
+- **Armature-weighted meshes** sit inside a Blockbench armature and use its native armature bones and weighting tools.
 
-Nothing changes on the Java side: no new renderer, layer or registration is needed. Meshes render through the normal model renderer for entities, block entities, items and armor.
+All three can coexist with cubes in the same model. Nothing changes on the Java side when using an AzureLib version that already supports polygon meshes and skinning: no new renderer, layer or registration is needed. Meshes render through the normal model renderer for entities, block entities, items and armor.
 
 ## Rigid meshes
 
@@ -22,29 +23,133 @@ Nothing changes on the Java side: no new renderer, layer or registration is need
 2. Model and UV it as usual. Flat and smooth shading both export.
 3. Export the model with **Export AzureLib .geo Model**.
 
-The plugin writes the bone's meshes into the standard Bedrock `poly_mesh` field, so a geometry file written by another tool with `poly_mesh` data also loads.
+The plugin writes the bone's rigid meshes into the standard Bedrock `poly_mesh` field, so a geometry file written by another tool with `poly_mesh` data also loads.
 
 ## Skinned meshes
+
+Skinning lets different vertices on a mesh follow different animated bones. Vertices can also blend between multiple bones, so connecting geometry bends or stretches as those bones move independently.
+
+Each vertex exports its four strongest influences, normalized to sum to one. AzureLib uses linear blend skinning to deform the mesh based on the current bone poses.
+
+### Group-weighted meshes
+
+Use this workflow if you already have a cube-based rig and only need a few deformable parts, such as wing membranes, webbing, flexible joints, straps, cables or cloth. You do not need to convert your entire model to meshes or create an armature.
+
+1. Create the regular group bones that should influence the mesh. Give them unique names and position their pivots correctly.
+2. In Edit mode, add a mesh inside the regular group that owns it.
+3. Assign weights to its vertices with the manual assignment tool or the Group Weight Brush described below.
+4. Animate the regular groups as usual in Animate mode to preview how the mesh deforms.
+5. Export the model with **Export AzureLib .geo Model** and export the animations as usual.
+
+The mesh's parent group is its owner, but its vertices can follow any other exported regular group in the model. Target groups do not need to be children of the owner or share the same limb. Keep target group names unique and make sure they are included in the geometry export.
+
+Vertices without custom weights follow the parent group. If a mesh has no vertices influenced by another group, it remains a rigid mesh on export.
+
+A group-weighted mesh follows both keyframed bone animation and procedural pose changes. In Animate mode, AzureLib's group skinning preview runs after its rig modifiers, such as IK and spring bones.
+
+#### Assigning weights manually
+
+1. In Edit mode, select a regular mesh and switch to vertex selection.
+2. Select one or more vertices.
+3. Open **Edit → Assign Group Vertex Weight**.
+4. Choose the target group and enter its influence as a percentage from 0 to 100.
+5. Confirm and repeat for other vertices or target groups as needed.
+
+Setting a group to 100% makes those vertices follow it entirely. Setting a group to an intermediate percentage blends its influence with the remaining groups. Other influences are rescaled to fill the remaining weight. If there are no other influences available, the parent group supplies the remainder.
+
+Use **Edit → Clear Group Vertex Weights** to remove the custom weights from the selected vertices and make them follow their parent group again. Assignment and clearing support undo and redo.
+
+#### Group Weight Brush
+
+The **Group Weight Brush** is available in Edit mode while an AzureLib model has an editable regular group mesh. It is a separate tool from Blockbench's native armature Weight Brush.
+
+1. Select the regular group you want to weight against in the Outliner.
+2. Activate **Group Weight Brush** from the toolbar or the Edit menu.
+3. Click and drag over a regular mesh to paint its vertices.
+4. Select another group in the Outliner to paint that group's influence. Alternatively, use **Group Weight Brush Settings** to choose a fixed target group, which stays selected for painting even if the Outliner selection changes.
+
+The brush has the following settings:
+
+| Setting | Description |
+| --- | --- |
+| Brush Radius (px) | Controls how far the brush reaches around the cursor in screen space. |
+| Brush Strength (%) | Controls how quickly each stroke moves the affected vertices toward the target weight. |
+| Target Weight (%) | Sets the weight the brush moves toward; 100% gives full influence to the target group. |
+| Paint Through Mesh | Includes vertices hidden behind other faces of the mesh. When disabled, the brush checks for occlusion by the mesh itself. |
+
+Weights fall off smoothly toward the edge of the brush. Other bone influences are adjusted automatically as you paint, and the brush keeps up to four influences per vertex, normalized to sum to one.
+
+| Control | Action |
+| --- | --- |
+| Left-click and drag | Paint toward the target weight. |
+| Ctrl/Cmd + drag | Subtract influence from the target group. |
+| Shift + drag | Paint at reduced strength for finer adjustments. |
+| Undo / redo | Revert or reapply an entire brush stroke. |
+
+While the brush is active, editable regular meshes display a smooth heatmap for the selected target group, using Blockbench's native weight-preview material. Colors interpolate across mesh faces rather than only appearing on individual vertices:
+
+- **Dark**: no influence (0%).
+- **Blue**: approximately 25% influence.
+- **Green**: approximately 50% influence.
+- **Yellow**: approximately 75% influence.
+- **Red**: full influence (100%).
+
+The heatmap is only a viewport preview; it does not change your textures or export any heatmap colors. It updates when you paint or change target groups. Switching to another tool restores the regular mesh materials.
+
+Meshes inside native armatures are not affected by the Group Weight Brush. Continue using Blockbench's native Weight Brush for those meshes.
+
+#### Example: Connecting a wing to a tail
+
+Suppose a wing membrane is inside a regular `wing` group and needs to stay connected to a separately animated `upper_tail` group.
+
+1. Create the membrane mesh with enough intermediate vertices for it to bend smoothly.
+2. Leave the vertices on the wing edge unweighted, so they follow the parent `wing` group.
+3. Select `upper_tail` and paint the vertices on the tail edge to 100% influence.
+4. Paint progressively lower weights on the vertices between the two edges, or assign the following values manually.
+
+| Vertex location | Wing influence | Tail influence |
+| --- | ---: | ---: |
+| Wing edge | 100% | 0% |
+| Near wing | 75% | 25% |
+| Center | 50% | 50% |
+| Near tail | 25% | 75% |
+| Tail edge | 0% | 100% |
+
+The wing and tail can now animate separately while the membrane follows both. The rest of the model can remain cube-based.
+
+#### Saving and exporting group weights
+
+Group weights are saved in the `.bbmodel` using the unique IDs of the groups, so renaming a group does not lose its assignments. Keep the original `.bbmodel` for editing.
+
+On export, meshes with influences outside their parent group are written to the owning bone's `azurelib:skinned_meshes` list. The joint names reference regular exported bones. Rigid meshes on the same bone can still use `poly_mesh`.
+
+Opening the exported `.geo.json` as an AzureLib model restores the group-weighted meshes and their exported weights. If a target group is deleted or cannot be exported, the affected influences fall back to the parent group and the Validator/export warnings identify the problem.
+
+### Armature-weighted meshes
+
+Use native Blockbench armatures when you want to build a skeleton for a fully skinned mesh or use Blockbench's automatic armature weighting.
 
 1. Add an armature (Edit → Add Armature), inside the bone the whole rig should follow, or at the root.
 2. Add armature bones and position them like a skeleton.
 3. Put the mesh inside the armature.
-4. Weight the mesh, either with **Attach Armature** for automatic weights or the **Weight Brush**.
+4. Weight the mesh, either with **Attach Armature** for automatic weights or Blockbench's native **Weight Brush**.
 5. Animate the armature bones in the Animate tab like any other bone, then export the model and animations.
 
 On export the armature becomes a bone named after the armature, and each armature bone becomes a regular bone under it. That means armature bones work everywhere a bone does: animation keyframes, procedural poses, IK, bone sockets, hitboxes and `getBone(...)`.
 
-Each vertex keeps its four strongest weights, normalized to sum to one. Vertices with no weights stay rigid with the armature's parent bone. AzureLib deforms the mesh with linear blend skinning, the same method Blockbench uses for its preview, so the mesh deforms in game the way it does in the editor.
+Each vertex keeps its four strongest weights, normalized to sum to one. Vertices with no weights stay rigid with the armature owner, following its parent group if it has one. AzureLib deforms the mesh with linear blend skinning, the same method Blockbench uses for its native armature preview.
 
 ## Tips
 
-- Armature bone names must not match any group name. AzureLib looks bones up by name, so one of the two would be ignored. The Validator warns about this.
-- Lost the `.bbmodel`? Open the exported `.geo.json` in Blockbench (or use File → Import → Import AzureLib .geo Model) and the plugin rebuilds the meshes, armatures and vertex weights. Then import the `.animation.json` to get the animations back. Weights come back normalized and capped at four per vertex, which is all AzureLib uses anyway.
-- Hiding a bone (or the armature bone) hides its meshes too.
-- Skinning runs on the CPU every frame, so keep skinned meshes to a reasonable vertex count. Rigid meshes cost the same as the equivalent cube faces.
-- Bone hitboxes set to fit their bone's geometry include rigid meshes. Skinned meshes move independently of any single bone, so give hitboxes on armature bones an explicit size.
-- Skinning blends bone transforms linearly, as Blockbench's preview does. Lighting stays correct under bone scaling, but strong twists, or very different scales on neighbouring bones, can pinch the mesh where their weights blend. Add more bones along a twist to spread it out.
+- Give all groups and armature bones unique names. AzureLib looks bones up by name, and duplicate names can prevent weights or animations from resolving correctly. The Validator warns about conflicting names and group weight targets.
+- Lost the `.bbmodel`? Open the exported `.geo.json` in Blockbench (or use File → Import → Import AzureLib .geo Model) and the plugin rebuilds rigid meshes, group-weighted meshes, armatures and their vertex weights. Then import the `.animation.json` to get the animations back. Weights come back normalized and capped at four per vertex.
+- Hiding the owning bone (or the armature bone that owns the mesh) hides its meshes too.
+- Skinning runs on the CPU every frame, so keep skinned meshes to a reasonable vertex count. Rigid meshes have a comparable cost to equivalent cube faces. Only use skinning where the geometry needs to deform, especially on entities that may be rendered in large numbers.
+- A cuboid made into a rigid mesh does not automatically cost substantially more than an equivalent cube. A skinned cuboid, even if its vertices follow a single joint, uses the skinning path when part of a skinned mesh.
+- Bone hitboxes set to fit their bone's geometry include rigid meshes. Skinned meshes move independently of any single bone, so give hitboxes on bones that influence skinned geometry an explicit size.
+- Linear blend skinning can pinch the mesh under strong twists or very different scales on neighboring bones. Add more bones or intermediate vertices to spread deformation out.
 - Skinned meshes deform against the bind pose in the geometry file (each bone's pivot and rotation), not against whatever pose a model happens to be in when it is built.
+- Test the mesh in Animate mode and in game, including extreme poses, UVs, normals and any procedural modifiers used by the model.
 
 ## Limits and errors
 
@@ -52,14 +157,40 @@ A mesh that breaks these rules fails to load, and the log names the model, bone,
 
 - Positions, normals, UVs and weights must be finite numbers that fit in a float (up to about 3.4 × 10³⁸). Positions and normals have 3 values each, UVs 2.
 - Every polygon needs at least 3 corners (at most 64), and every index has to point at an existing position, normal or UV. Normals and UVs can be left out entirely.
-- A skinned mesh needs at least one joint (at most 256) and, if it has `weights`, exactly one entry per position. Each entry is `[jointIndex]` or `[jointIndex, weight]` with a valid joint index and a weight of 0 or more.
+- A skinned mesh needs at least one joint (at most 256) and, if it has `weights`, exactly one entry per position. Each entry is a list of influences of the form `[jointIndex]` or `[jointIndex, weight]` with a valid joint index and a weight of 0 or more.
 - One mesh can have up to 65,536 positions and 131,072 polygons.
 
-Polygons with more than four corners are triangulated in game, concave ones included.
+Polygons with more than four corners are triangulated in game, concave ones included. The Group Weight Brush's surface heatmap supports the triangles and quads used by Blockbench's mesh preview.
 
 ## Geometry format
 
-For tools that write AzureLib geometry directly, skinned meshes live on the owning bone:
+For tools that write AzureLib geometry directly, both group-weighted and armature-weighted meshes live on the owning bone in the `azurelib:skinned_meshes` list.
+
+For example, the following regular `wing` bone owns a triangular membrane weighted to itself and to a separate `upper_tail` bone:
+
+```json
+{
+  "name": "wing",
+  "parent": "body",
+  "pivot": [0, 12, 0],
+  "azurelib:skinned_meshes": [
+    {
+      "name": "membrane",
+      "joints": ["wing", "upper_tail"],
+      "normalized_uvs": false,
+      "positions": [[0, 12, 0], [4, 12, 0], [2, 15, 0]],
+      "normals": [[0, 0, 1]],
+      "uvs": [[0, 0], [4, 0], [2, 3]],
+      "weights": [[[0, 1.0]], [[1, 1.0]], [[0, 0.5], [1, 0.5]]],
+      "polys": [[[0, 0, 0], [1, 0, 1], [2, 0, 2]]]
+    }
+  ]
+}
+```
+
+The regular `body` and `upper_tail` bones must also exist in the model's geometry. Notice that the owner does not need the `azurelib:armature` flag.
+
+For native armatures, the same skinned mesh structure is used on the armature owner. The plugin adds metadata identifying the armature and its armature bones so they can be rebuilt when importing the geometry into Blockbench. For example, an armature mesh owned by `armature` would look like this:
 
 ```json
 {
@@ -69,19 +200,23 @@ For tools that write AzureLib geometry directly, skinned meshes live on the owni
   "azurelib:armature": true,
   "azurelib:skinned_meshes": [
     {
-      "name": "tail",
+      "name": "tail_mesh",
       "joints": ["armature", "tail_1", "tail_2"],
       "normalized_uvs": false,
-      "positions": [[0, 12, 4], [1, 12, 8]],
+      "positions": [[0, 12, 4], [1, 12, 8], [2, 12, 4]],
       "normals": [[0, 1, 0]],
-      "uvs": [[0, 0], [4, 4]],
-      "weights": [[[1, 1.0]], [[1, 0.4], [2, 0.6]]],
+      "uvs": [[0, 0], [4, 4], [4, 0]],
+      "weights": [[[1, 1.0]], [[1, 0.4], [2, 0.6]], [[2, 1.0]]],
       "polys": [[[0, 0, 0], [1, 0, 1], [2, 0, 2]]]
     }
   ]
 }
 ```
 
+The exported `tail_1` and `tail_2` joints must also exist in the model's bone list. The plugin supplies `azurelib:armature_bone` metadata on native armature bones.
+
+- `joints` lists named bones in the model. They are not required to be descendants of the mesh's owner. The first joint should be the owner, so vertices with no usable influences follow it.
 - `positions` are in model space at rest pose, in Bedrock coordinates (pixels, X mirrored).
 - `weights` has one entry per position: a list of `[jointIndex, weight]` pairs indexing into `joints`.
 - `polys`, `normals` and `uvs` follow Bedrock's `poly_mesh` layout. Polygons may mix triangles and quads.
+- The runtime resolves joints by exported bone name, while the plugin stores group weights by UUID in the editable project.
