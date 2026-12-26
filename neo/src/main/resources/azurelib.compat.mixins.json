@@ -9,7 +9,8 @@
   "client": [
     "BetterCombatCollisionFilterMixin",
     "BetterCombatRadialFilterMixin",
-    "BetterCombatInitialTargetsMixin"
+    "BetterCombatInitialTargetsMixin",
+    "GeckoLibCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -4,8 +4,11 @@ import net.minecraft.core.component.DataComponentType;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.neoforgespi.language.IModInfo;
 
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -27,6 +30,26 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public boolean isModLoaded(String modId) {
         return ModList.get().isLoaded(modId);
+    }
+
+    @Override
+    public Set<String> getDependentMods(String modId, boolean includeOptional) {
+        var dependents = new HashSet<String>();
+
+        for (var mod : ModList.get().getMods()) {
+            for (var dependency : mod.getDependencies()) {
+                var type = dependency.getType();
+                var matches = type == IModInfo.DependencyType.REQUIRED
+                    || includeOptional && type == IModInfo.DependencyType.OPTIONAL;
+
+                if (matches && dependency.getModId().equals(modId)) {
+                    dependents.add(mod.getModId());
+                    break;
+                }
+            }
+        }
+
+        return dependents;
     }
 
     @Override

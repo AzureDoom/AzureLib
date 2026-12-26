@@ -2,11 +2,14 @@ package mod.azure.azurelib.fabric.platform;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.metadata.ModDependency;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -28,6 +31,28 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public boolean isModLoaded(String modId) {
         return FabricLoader.getInstance().isModLoaded(modId);
+    }
+
+    @Override
+    public Set<String> getDependentMods(String modId, boolean includeOptional) {
+        var dependents = new HashSet<String>();
+
+        for (var mod : FabricLoader.getInstance().getAllMods()) {
+            var metadata = mod.getMetadata();
+
+            for (var dependency : metadata.getDependencies()) {
+                var kind = dependency.getKind();
+                var matches = kind == ModDependency.Kind.DEPENDS
+                    || includeOptional && kind.isPositive();
+
+                if (matches && dependency.getModId().equals(modId)) {
+                    dependents.add(metadata.getId());
+                    break;
+                }
+            }
+        }
+
+        return dependents;
     }
 
     @Override
