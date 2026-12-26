@@ -32,8 +32,8 @@ import java.util.Objects;
 import java.util.stream.IntStream;
 
 import mod.azure.azurelib.AzureLib;
+import mod.azure.azurelib.animation.AzAnimationClock;
 import mod.azure.azurelib.cache.texture.util.Frame;
-import mod.azure.azurelib.util.client.RenderUtils;
 
 public class AnimatableTexture extends SimpleTexture implements TickableTexture {
 
@@ -233,7 +233,7 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
     }
 
     public static void setAndUpdate(Identifier texturePath) {
-        setAndUpdate(texturePath, (int) RenderUtils.getCurrentTick());
+        setAndUpdate(texturePath, (int) AzAnimationClock.getCurrentTick());
     }
 
     public static void setAndUpdate(Identifier texturePath, int frameTick) {
@@ -292,7 +292,7 @@ public class AnimatableTexture extends SimpleTexture implements TickableTexture 
 
         protected void tick() {
             if (this.animatedTexture != null)
-                this.animatedTexture.setCurrentFrame((int) RenderUtils.getCurrentTick());
+                this.animatedTexture.setCurrentFrame((int) AzAnimationClock.getCurrentTick());
         }
 
         private Texture generateAnimatedTexture(NativeImage image, AnimationMetadataSection animMeta) {
