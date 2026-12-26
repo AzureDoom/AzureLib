@@ -2,8 +2,6 @@ package mod.azure.azurelib.common.animation;
 
 import net.minecraft.client.Minecraft;
 
-import mod.azure.azurelib.common.util.client.RenderUtils;
-
 /**
  * AzAnimationTimer is responsible for managing animation progression based on game events and time deltas. It keeps
  * track of the current animation time and ensures smooth transitions during various game states, such as pausing and
@@ -50,7 +48,7 @@ public class AzAnimationTimer {
      */
     public void tick() {
         var minecraft = Minecraft.getInstance();
-        var currentRenderTick = RenderUtils.getCurrentTick();
+        var currentRenderTick = AzAnimationClock.getCurrentTick();
 
         if (!initialized) {
             this.lastGameTickTime = currentRenderTick;

@@ -24,6 +24,7 @@
     "EntityMixin_AzEntityAnimatorCache",
     "ItemStackMixin_AzItemAnimatorCache",
     "MinecraftMixin",
+    "ClientLevelMixin_AzAnimationClock",
     "MinecraftMixin_AzHitboxOffscreen",
     "MultiPlayerGameModeMixin_AzHitboxAttack",
     "MixinHumanoidArmorLayer",

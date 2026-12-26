@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 import mod.azure.azurelib.AzureLib;
-import mod.azure.azurelib.common.util.client.RenderUtils;
+import mod.azure.azurelib.common.animation.AzAnimationClock;
 
 public class AnimatableTexture extends SimpleTexture {
 
@@ -132,7 +132,7 @@ public class AnimatableTexture extends SimpleTexture {
     };
 
     public static void setAndUpdate(ResourceLocation texturePath) {
-        setAndUpdate(texturePath, (int) RenderUtils.getCurrentTick());
+        setAndUpdate(texturePath, (int) AzAnimationClock.getCurrentTick());
     }
 
     public static void setAndUpdate(ResourceLocation texturePath, int frameTick) {
