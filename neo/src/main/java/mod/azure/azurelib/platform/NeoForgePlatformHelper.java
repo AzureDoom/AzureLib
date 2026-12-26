@@ -7,6 +7,8 @@ import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
 
 import mod.azure.azurelib.platform.services.IPlatformHelper;
 
@@ -20,6 +22,24 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public boolean isModLoaded(String modId) {
         return ModList.get().isLoaded(modId);
+    }
+
+    @Override
+    public Set<String> getDependentMods(String modId, boolean includeOptional) {
+        var dependents = new HashSet<String>();
+
+        for (var mod : ModList.get().getMods()) {
+            for (var dependency : mod.getDependencies()) {
+                var matches = includeOptional || dependency.isMandatory();
+
+                if (matches && dependency.getModId().equals(modId)) {
+                    dependents.add(mod.getModId());
+                    break;
+                }
+            }
+        }
+
+        return dependents;
     }
 
     @Override

@@ -16,6 +16,8 @@ public final class AzureLibCompatMixinPlugin implements IMixinConfigPlugin {
 
     private static final String BETTER_COMBAT_TARGET_FINDER = "net.bettercombat.client.collision.TargetFinder";
 
+    private static final String GECKOLIB_CACHE = "software.bernie.geckolib.cache.GeckoLibCache";
+
     @Override
     public void onLoad(String mixinPackage) {}
 
@@ -35,6 +37,10 @@ public final class AzureLibCompatMixinPlugin implements IMixinConfigPlugin {
 
         if (mixinClassName.contains(".compat.BetterCombat")) {
             return classExists(BETTER_COMBAT_TARGET_FINDER);
+        }
+
+        if (mixinClassName.contains(".compat.GeckoLib")) {
+            return classExists(GECKOLIB_CACHE);
         }
 
         return true;
