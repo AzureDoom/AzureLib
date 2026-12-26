@@ -32,8 +32,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 
 import mod.azure.azurelib.AzureLib;
+import mod.azure.azurelib.animation.AzAnimationClock;
 import mod.azure.azurelib.cache.texture.util.Frame;
-import mod.azure.azurelib.util.client.RenderUtils;
 
 public class AnimatableTexture implements TextureHandle {
 
@@ -134,7 +134,7 @@ public class AnimatableTexture implements TextureHandle {
     }
 
     public static void setAndUpdate(Identifier texturePath) {
-        setAndUpdate(texturePath, (int) RenderUtils.getCurrentTick());
+        setAndUpdate(texturePath, (int) AzAnimationClock.getCurrentTick());
     }
 
     public static void setAndUpdate(Identifier texturePath, int frameTick) {
@@ -146,7 +146,7 @@ public class AnimatableTexture implements TextureHandle {
     }
 
     static void updateFrame(Identifier texturePath) {
-        updateFrame(texturePath, (int) RenderUtils.getCurrentTick());
+        updateFrame(texturePath, (int) AzAnimationClock.getCurrentTick());
     }
 
     static void updateFrame(Identifier texturePath, int frameTick) {

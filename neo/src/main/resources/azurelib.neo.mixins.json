@@ -27,6 +27,7 @@
     "ItemModelResolverMixin_AzItemHolder",
     "ItemStackRenderStateMixin_AzDisplayContext",
     "LevelExtractorMixin",
+    "ClientLevelMixin_AzAnimationClock",
     "MinecraftMixin_AzHitboxOffscreen",
     "MultiPlayerGameModeMixin_AzHitboxAttack",
     "MixinHumanoidArmorLayer",
