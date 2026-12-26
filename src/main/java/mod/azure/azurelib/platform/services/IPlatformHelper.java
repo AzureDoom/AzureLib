@@ -1,6 +1,7 @@
 package mod.azure.azurelib.platform.services;
 
 import java.nio.file.Path;
+import java.util.Set;
 
 public interface IPlatformHelper {
 
@@ -18,6 +19,8 @@ public interface IPlatformHelper {
      * @return True if the mod is loaded, false otherwise.
      */
     boolean isModLoaded(String modId);
+
+    Set<String> getDependentMods(String modId, boolean includeOptional);
 
     /**
      * Check if the game is currently in a development environment.

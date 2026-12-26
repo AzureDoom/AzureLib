@@ -22,7 +22,8 @@
     "ItemMixin_AzIdentityReequip",
     "ItemStackMixin_AzItemAnimatorCache",
     "PlayerControllerMPMixin_AzHitboxClaims",
-    "RenderItemMixin"
+    "RenderItemMixin",
+    "SimpleReloadableResourceManagerMixin_AzGeckoLibFilter"
   ],
   "minVersion": "0.8",
   "injectors": {
