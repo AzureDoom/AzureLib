@@ -1,10 +1,11 @@
-v3.2.14
+v3.2.15
 
 ### Additions
-- Added optional ordered animation file lookup through `AzAnimator#getAnimationLocations` and shared fallback files through the Simple API builder's `additionalAnimations` method.
+- N/A
 
 ### Fixes
-- N/A
+- Fixed animations continuing to play while the game is tick-frozen, including support for advancing animations with /tick step and smoothly resuming playback with /tick unfreeze.
+- Fixed first-person animated arms disappearing or flickering during transitions between animations.
 
 ### Changes
 - N/A
