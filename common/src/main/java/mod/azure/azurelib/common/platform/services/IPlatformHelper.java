@@ -17,6 +17,9 @@ public interface IPlatformHelper {
 
     Set<String> getDependentMods(String modId, boolean includeOptional);
 
+    /** Checks direct superclasses and interfaces using a JVM package prefix ending in '/'. */
+    boolean hasSupertypeInPackage(String modId, String packagePrefix);
+
     Path getGameDir();
 
     boolean isServerEnvironment();

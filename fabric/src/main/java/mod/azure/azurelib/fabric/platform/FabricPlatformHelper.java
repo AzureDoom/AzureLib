@@ -6,7 +6,11 @@ import net.fabricmc.loader.api.metadata.ModDependency;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import org.objectweb.asm.ClassReader;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
@@ -53,6 +57,45 @@ public class FabricPlatformHelper implements IPlatformHelper {
         }
 
         return dependents;
+    }
+
+    @Override
+    public boolean hasSupertypeInPackage(String modId, String packagePrefix) {
+        var mod = FabricLoader.getInstance().getModContainer(modId).orElseThrow();
+
+        for (var root : mod.getRootPaths()) {
+            try (var paths = Files.walk(root)) {
+                var classes = paths.filter(path -> path.toString().endsWith(".class"));
+                if (classes.anyMatch(path -> hasSupertypeInPackage(path, packagePrefix))) {
+                    return true;
+                }
+            } catch (IOException | UncheckedIOException e) {
+                AzureLib.LOGGER.warn("Could not inspect classes in mod {}", modId, e);
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean hasSupertypeInPackage(Path path, String packagePrefix) {
+        try (var input = Files.newInputStream(path)) {
+            var reader = new ClassReader(input);
+            var parent = reader.getSuperName();
+
+            if (parent != null && parent.startsWith(packagePrefix)) {
+                return true;
+            }
+
+            for (var iface : reader.getInterfaces()) {
+                if (iface.startsWith(packagePrefix)) {
+                    return true;
+                }
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            AzureLib.LOGGER.warn("Could not read class header for {}", path, e);
+        }
+
+        return false;
     }
 
     @Override

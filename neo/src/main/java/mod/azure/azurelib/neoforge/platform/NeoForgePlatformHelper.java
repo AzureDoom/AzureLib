@@ -53,6 +53,26 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
+    public boolean hasSupertypeInPackage(String modId, String packagePrefix) {
+        // NeoForge shares scan data across all mod IDs in the same file.
+        var file = ModList.get().getModFileById(modId).getFile();
+
+        for (var type : file.getScanResult().getClasses()) {
+            if (type.parent() != null && type.parent().getInternalName().startsWith(packagePrefix)) {
+                return true;
+            }
+
+            for (var iface : type.interfaces()) {
+                if (iface.getInternalName().startsWith(packagePrefix)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    @Override
     public Path getGameDir() {
         return FMLLoader.getGamePath();
     }
