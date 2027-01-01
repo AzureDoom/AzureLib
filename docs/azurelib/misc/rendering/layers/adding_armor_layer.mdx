@@ -41,7 +41,7 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
     public ExampleEntityRenderer() {
         super(
                 AzEntityRendererConfig.<ExampleEntity>builder(MODEL_LOCATION, TEXTURE_LOCATION)
-                        .addRenderLayer(new AzArmorLayer<>() {
+                        .addRenderLayer(new AzArmorLayer<ExampleEntity>() {
                             // Override methods here
                         }) // Add the armor layer
                         .build()

@@ -15,9 +15,9 @@ Override any of the conventional paths on the builder:
 
 ```java
 AzSimple.entity("mymod", "monster")
-    .model(ResourceLocation.fromNamespaceAndPath("mymod", "geo/mobs/custom.geo.json"))
-    .texture(ResourceLocation.fromNamespaceAndPath("mymod", "textures/mobs/custom.png"))
-    .animations(ResourceLocation.fromNamespaceAndPath("mymod", "animations/mobs/custom.animation.json"));
+    .model(new ResourceLocation("mymod", "geo/mobs/custom.geo.json"))
+    .texture(new ResourceLocation("mymod", "textures/mobs/custom.png"))
+    .animations(new ResourceLocation("mymod", "animations/mobs/custom.animation.json"));
 ```
 
 `model`, `texture` and `animations` also accept a function of the animatable, for variants.
@@ -55,7 +55,7 @@ AzSimple.entity("mymod", "monster")
 When a condition needs your entity's own methods, give the builder your type:
 
 ```java
-AzSimple.<Monster>entity("mymod", "monster")
+AzSimple.<ExampleEntity>entity("mymod", "monster")
 ```
 
 Without it, Java treats the animatable as a plain `Entity`.
@@ -68,7 +68,7 @@ The entity counts as moving when its walk animation speed is above `0.15` (the s
 AzSimple.entity("mymod", "monster")
     .walk("walk")
     .movementThreshold(0.05f)                 // for slow mobs
-    .moving(entity -> entity.isSprinting());  // or your own test
+    .moving(entity -> Math.abs(entity.velocityX) + Math.abs(entity.velocityZ) > 0.01);  // or your own test
 ```
 
 ### More states, and death
@@ -76,15 +76,17 @@ AzSimple.entity("mymod", "monster")
 `when` adds automatic animations. They are checked in the order you add them, before walk and idle, and the first match plays:
 
 ```java
-AzSimple.<Monster>entity("mymod", "monster")
-    .when(Monster::isSwimming, "swim")
-    .when(Monster::isAggressive, "run")
+AzSimple.<ExampleEntity>entity("mymod", "monster")
+    .when(ExampleEntity::isSwimming, "swim")
+    .when(ExampleEntity::isAggressive, "run")
     .walk("walk")
     .idle("idle")
     .death("death"); // holds the last frame once the entity dies
 ```
 
-Block entities and items support `when` too, e.g. `.when(MachineBlockEntity::isRunning, "running")`.
+`isSwimming()` and `isAggressive()` are methods of your own entity; Beta mobs have neither.
+
+Block entities and items support `when` too, e.g. `.when(ExampleBE::isRunning, "running")`.
 
 Automatic animations wait for played animations to finish. `death` is the exception: it interrupts whatever is playing, unless that animation is uninterruptible (see below). To give your own state the same power, give it a priority: `.when(condition, "stagger", AzPlayBehaviors.PLAY_ONCE, 10)`.
 
@@ -156,13 +158,13 @@ For small per-frame adjustments, such as spinning a part:
 ```java
 AzSimple.<Turret>entity("mymod", "turret")
     .idle("idle")
-    .boneTransform("barrel", (turret, bone, partialTick) -> bone.rotate(0, 0, turret.tickCount * 0.2f));
+    .boneTransform("barrel", (turret, bone, partialTick) -> bone.rotate(0, 0, turret.ticks * 0.2f));
 ```
 
 Bone tweaks are pose modifiers under the hood, so they never pile up between frames. Existing modifiers from `AzPoseModifiers` (head look, springs, IK) can be added with `pose`. Head look needs a living entity, so type the builder:
 
 ```java
-AzSimple.<Monster>entity("mymod", "monster")
+AzSimple.<ExampleEntity>entity("mymod", "monster")
     .idle("idle")
     .pose("look", AzPoseModifiers.headLook("neck", "head"));
 ```
@@ -185,14 +187,14 @@ The Simple API runs on ordinary AzureLib controllers, so you can combine it with
 - To add renderer options the builder doesn't cover, such as render layers, start from `rendererConfigBuilder`:
 
 ```java
-public class MonsterRenderer extends AzSimpleEntityRenderer<Monster> {
+public class MonsterRenderer extends AzSimpleEntityRenderer<ExampleEntity> {
 
-    public MonsterRenderer(EntityRendererProvider.Context context) {
-        this(context, AzSimpleConfig.narrow(AzSimple.entity("mymod", "monster").idle("idle").build()));
+    public MonsterRenderer() {
+        this(AzSimpleConfig.narrow(AzSimple.entity("mymod", "monster").idle("idle").build()));
     }
 
-    private MonsterRenderer(EntityRendererProvider.Context context, AzSimpleConfig<Monster> config) {
-        super(context, config, rendererConfigBuilder(config).addRenderLayer(new AzAutoGlowingLayer<>()).build());
+    private MonsterRenderer(AzSimpleConfig<ExampleEntity> config) {
+        super(config, rendererConfigBuilder(config).addRenderLayer(new AzAutoGlowingLayer<>()).build());
     }
 }
 ```

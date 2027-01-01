@@ -15,7 +15,7 @@ hide_meta: true
 
 ```java
     @Override
-    public void setCustomAnimations(EntityCreeper animatable, float partialTicks) {
+    public void setCustomAnimations(CreeperEntity animatable, float partialTicks) {
         super.setCustomAnimations(animatable, partialTicks);
         AzBoneCache boneCache = this.context().boneCache();
         AzBone leftArm = boneCache.getBakedModel().getBoneOrNull("your_bones_name");
@@ -56,9 +56,9 @@ If you'd rather keep the motion in Blockbench and only supply a number from code
 
 ```java
 @Override
-protected void applyMolangQueries(EntityCreeper animatable, double animTime, float partialTicks) {
+protected void applyMolangQueries(CreeperEntity animatable, double animTime, float partialTicks) {
     super.applyMolangQueries(animatable, animTime, partialTicks);
-    this.context().molangScope().set("v.swell", animatable.getSwelling(partialTicks));
+    this.context().molangScope().set("v.swell", animatable.getFuse(partialTicks));
 }
 ```
 
@@ -72,7 +72,7 @@ A keyframe can then use `v.swell * 30`. Each animatable keeps its own values. Se
 
 ```java
     @Override
-    public void setCustomAnimations(EntityCreeper animatable, float partialTicks) {
+    public void setCustomAnimations(CreeperEntity animatable, float partialTicks) {
         super.setCustomAnimations(animatable, partialTicks);
         AzBakedModel model = this.context().boneCache().getBakedModel();
 

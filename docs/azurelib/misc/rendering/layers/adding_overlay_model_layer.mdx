@@ -67,16 +67,16 @@ public class SaddleLayer implements AzRenderLayer<UUID, ExampleEntity> {
             return;
         }
 
-        var model = AzBakedModelCache.getInstance().getNullable(MODEL);
+        AzBakedModel model = AzBakedModelCache.getInstance().getNullable(MODEL);
 
         // Skip until the model is loaded, otherwise the default (empty) model is rendered.
         if (model == null) {
             return;
         }
 
-        var bufferSource = context.multiBufferSource();
-        var previousRenderType = context.renderType();
-        var layerRenderType = RenderType.entityCutoutNoCull(TEXTURE);
+        MultiBufferSource bufferSource = context.multiBufferSource();
+        RenderType previousRenderType = context.renderType();
+        RenderType layerRenderType = RenderType.entityCutoutNoCull(TEXTURE);
 
         context.setRenderType(layerRenderType);
         context.setVertexConsumer(bufferSource.getBuffer(layerRenderType));
@@ -106,11 +106,11 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
     private static final ResourceLocation TEXTURE_LOCATION =
         new ResourceLocation("yourmodid", "textures/entity/example_entity.png");
 
-    public ExampleEntityRenderer(EntityRendererProvider.Context context) {
+    public ExampleEntityRenderer() {
         super(
             AzEntityRendererConfig.<ExampleEntity>builder(MODEL_LOCATION, TEXTURE_LOCATION)
                 .addRenderLayer(new SaddleLayer())
-                .build(), context
+                .build()
         );
     }
 }
@@ -120,7 +120,7 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
 
 Use a regular entity render type such as `RenderType.entityCutoutNoCull`, or `RenderType.entityTranslucent` for semi-transparent overlays.
 
-**Don't use a polygon-offset render type.** Duplicated cubes are posed from exactly the same bone values as the body, so their vertices match exactly and the overlay wins the depth test by drawing second, the same way vanilla's horse markings work. Polygon offset pulls overlay geometry toward the camera, which drags edges of buried overlay cubes through the body as faint lines.
+**Don't use a polygon-offset render type.** Duplicated cubes are posed from exactly the same bone values as the body, so their vertices match exactly and the overlay wins the depth test by drawing second, the same way vanilla's spider eyes work. Polygon offset pulls overlay geometry toward the camera, which drags edges of buried overlay cubes through the body as faint lines.
 
 ## Animated Overlays (Optional)
 
@@ -146,7 +146,7 @@ public class SaddleAnimator extends AzEntityAnimator<ExampleEntity> {
     }
 
     @Override
-    public @NotNull ResourceLocation getAnimationLocation(ExampleEntity entity) {
+    public @Nonnull ResourceLocation getAnimationLocation(ExampleEntity entity) {
         return ANIMATIONS;
     }
 }
