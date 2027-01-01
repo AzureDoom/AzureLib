@@ -121,8 +121,8 @@ Any hitbox can also be a collider, separate from its role:
 
 | Method | Effect |
 | --- | --- |
-| `platform()` | Entities can stand on top of it, like a Happy Ghast. They pass through it from below and the sides. |
-| `solid()` | Blocks movement from every side, like a boat or shulker. |
+| `platform()` | Entities can stand on top of it. They pass through it from below and the sides. |
+| `solid()` | Blocks movement from every side, like a boat. |
 
 ```java
 private static final AzHitboxSet HITBOXES = AzHitboxSet.builder()
@@ -146,7 +146,7 @@ public boolean shouldRotateHitboxRiders(AzHitbox hitbox) {
 }
 ```
 
-Colliders use the world-axis box that encloses the hitbox, so keep platform bones level; a tilted hitbox collides as its enclosing box. Rider rotation follows the hitbox's heading, so a hitbox whose bone points straight up or down does not turn riders. Colliders on mobs only work on the server while its hitbox pose is live, so keep a player near or keep `serverSync` on.
+Colliders use the world-axis box that encloses the hitbox, so keep platform bones level; a tilted hitbox collides as its enclosing box. Rider rotation follows the hitbox's heading, so a hitbox whose bone points straight up or down does not turn riders. Colliders on mobs only work on the server while its hitbox pose is live, so keep a player near and don't use `clientOnly()`.
 
 ## Reacting to hits
 
@@ -172,21 +172,21 @@ Beta has no damage sources and health is a whole number, so the hook differs fro
 
 ### After the damage is applied
 
-`onHitboxDamaged` runs on the server once vanilla has accepted the damage, at the end of `LivingEntity#actuallyHurt`. Hits that are blocked by invulnerability frames or `isInvulnerableTo` never reach it, and it runs at most once per hit, so use it for anything that should only change when the entity actually took damage:
+`onHitboxDamaged` runs on the server (or in the single player world) at the end of `LivingEntity#damage`, once vanilla has accepted the damage. Hits that are blocked by invulnerability frames never reach it, and it runs at most once per hit, so use it for anything that should only change when the entity actually took damage:
 
 ```java
 @Override
-public void onHitboxDamaged(AzHitboxHit hit, DamageSource source, float amount) {
+public void onHitboxDamaged(AzHitboxHit hit, @Nullable Entity source, int amount) {
     if (hit.hasTag("armor_plate")) {
         crackPlate(hit.name(), amount);
     }
 }
 ```
 
-`amount` is the damage `onHitboxHit` returned (or, during invulnerability frames, the part above the previous hit), before armor and absorption. The entity's health has already been reduced, so `isDeadOrDying()` tells you whether the hit killed it. [Limb Health](./limb_health) builds on this hook.
+`amount` is the health the entity actually lost. Its health has already been reduced, so `Mc.health(this) <= 0` tells you whether the hit killed it. [Limb Health](./limb_health) builds on this hook.
 
 <Callout variant="info">
-    If your entity overrides `actuallyHurt`, call `super.actuallyHurt` or the hook won't run.
+    If your entity overrides `damage`, call `super.damage` or the hooks won't run.
 </Callout>
 
 ## Querying hitboxes
@@ -201,66 +201,66 @@ public void onHitboxDamaged(AzHitboxHit hit, DamageSource source, float amount) 
 
 ## Custom projectiles and hitscan
 
-AzureLib hooks vanilla's projectile collision (`ProjectileUtil.getEntityHitResult`), which arrows, tridents, thrown items and fireballs all use. Projectiles that do their own collision, such as many modded bullets, and hitscan weapons with no projectile entity, never go through it. Against hitbox entities they hit the vanilla box and never trigger `onHitboxHit` or `onHitboxDamaged`.
+AzureLib hooks the collision checks of vanilla's arrows, snowballs, eggs and ghast fireballs, including classes that extend them and keep their `tick`. Projectiles that do their own collision, such as modded bullets, and hitscan weapons with no projectile entity, never go through it. Against hitbox entities they hit the vanilla box and never trigger `onHitboxHit` or `onHitboxDamaged`.
 
-To give them hitbox support, do two things in your own hit check:
+To give them hitbox support, do three things in your own hit check:
 
-1. Test the shot against the target's hitboxes with `AzHitboxes.raycast`, instead of (or as well as) its bounding box.
-2. Right before calling `hurt`, pass the hit to `AzHitboxDamageTracker.recordProjectileHit`. This is how `hurt` finds out which hitbox was hit.
+1. Tell AzureLib which entity is dealing the damage with `AzHitboxCollision.begin`. Beta only passes the shooter to `damage`, so this is how AzureLib finds out which hit belongs to it. Always pair it with `endQuery`.
+2. Test the shot against the target's hitboxes with `AzHitboxes.raycast`, instead of (or as well as) its bounding box, and pass the hit to `AzHitboxDamageTracker.recordProjectileHit`.
+3. Call `damage` straight away, before `endQuery`.
 
-This helper does both, and treats misses the same way vanilla projectiles do:
+Run this on the server (`!Mc.isClientSide(world)`, which is also true in single player). These helpers do all of it, and treat misses the same way vanilla projectiles do:
 
 ```java
+/** Damages {@code target} if a shot from {@code from} to {@code to} hits it. */
+public static boolean shoot(Entity direct, Entity shooter, Entity target, Vec3d from, Vec3d to, int damage) {
+    AzHitboxCollision.begin(AzHitboxCollision.Query.PROJECTILE, direct);
+
+    try {
+        return clipWithHitboxes(target, direct, from, to) != null && target.damage(shooter, damage);
+    } finally {
+        AzHitboxCollision.endQuery();
+    }
+}
+
 /**
- * Returns where a shot from {@code from} to {@code to} hits {@code target}, or empty if it misses. If it hits a
- * hitbox, the hit is recorded against {@code direct} for the next {@code hurt} call.
+ * Returns where a shot from {@code from} to {@code to} hits {@code target}, or null if it misses. If it hits a
+ * hitbox, the hit is recorded against {@code direct} for the next {@code damage} call.
  */
-public static Optional<Vec3> clipWithHitboxes(Entity target, Entity direct, Vec3 from, Vec3 to) {
-    var boxHit = target.getBoundingBox().clip(from, to);
+private static Vec3d clipWithHitboxes(Entity target, Entity direct, Vec3d from, Vec3d to) {
+    HitResult boxResult = target.boundingBox.raycast(from, to);
+    Vec3d boxHit = boxResult == null ? null : boxResult.pos;
 
     if (
-        !(target instanceof AzHitboxHolder holder)
+        !(target instanceof AzHitboxHolder)
             || AzHitboxes.getActiveHitboxes(target, AzHitbox::blocksProjectiles).isEmpty()
     ) {
         return boxHit; // No live hitboxes: use the vanilla box.
     }
 
-    var hit = AzHitboxes.raycast(target, from, to, AzHitbox::blocksProjectiles);
-    var keepEntityBox = holder.getHitboxSet().keepEntityBox();
+    AzHitboxHit hit = AzHitboxes.raycast(target, from, to, AzHitbox::blocksProjectiles).orElse(null);
+    boolean keepEntityBox = ((AzHitboxHolder) target).getHitboxSet().keepEntityBox();
 
-    if (hit.isEmpty()) {
-        return keepEntityBox ? boxHit : Optional.empty();
+    if (hit == null) {
+        return keepEntityBox ? boxHit : null;
     }
 
-    var location = hit.get().location();
-
-    if (keepEntityBox && boxHit.isPresent() && from.distanceToSqr(boxHit.get()) < from.distanceToSqr(location)) {
+    if (
+        keepEntityBox && boxHit != null
+            && from.squaredDistanceTo(boxHit) < from.squaredDistanceTo(hit.location())
+    ) {
         return boxHit; // The vanilla box is closer: a plain body hit.
     }
 
-    if (!target.level().isClientSide()) {
-        AzHitboxDamageTracker.recordProjectileHit(direct, hit.get());
-    }
-
-    return Optional.of(location);
+    AzHitboxDamageTracker.recordProjectileHit(direct, hit);
+    return hit.location();
 }
 ```
 
-Then hurt the target straight away, in the same tick:
+- **Projectile entities:** pass the projectile as `direct` and its owner as `shooter`.
+- **Hitscan weapons:** there's no projectile, so pass the shooter for both.
 
-```java
-if (clipWithHitboxes(target, this, from, to).isPresent()) {
-    // thrown(direct, causing): the projectile is the direct entity. Your own damage type works the same way.
-    target.hurt(damageSources().thrown(this, getOwner()), damage);
-}
-```
-
-`direct` must be the entity the damage source names as its direct entity (`DamageSource#getDirectEntity`), because that's what `hurt` looks the hit up by:
-
-- **Projectile entities:** pass the projectile itself, and build the damage source with the projectile as the direct entity, as vanilla does.
-- **Hitscan weapons:** there's no projectile, so pass the shooter, and use a damage source whose direct entity is the shooter.
-
-A recorded hit is used once and expires after a tick, so record it right before `hurt` rather than earlier in the projectile's life.
+Create `from` and `to` with `Vec3d.create(x, y, z)`. `Vec3d.createCached` hands out pooled vectors that are reused every tick.
 
 Some more things to check in your own collision code:
 
@@ -311,55 +311,52 @@ Minecraft Beta 1.7.3 does not have a scale attribute or modern entity-dimensions
 
 ### 1. Sync the scale
 
-Use Beta's `DataTracker` to synchronize growth between the server and clients.
+Sync growth between the server and client with the entity's `DataTracker`, and save it to NBT so it survives world reloads. Beta's data tracker can only read back bytes, ints and strings, so keep growth as an `int`:
 
 ```java
 private static final int GROWTH = 21;
 
-private static final float MAX_GROWTH = 1200f;
-
+private static final int MAX_GROWTH = 1200;
 private static final float BASE_WIDTH = 0.9f;
 private static final float BASE_HEIGHT = 1.9f;
 
 @Override
 protected void initDataTracker() {
     super.initDataTracker();
-    dataTracker.startTracking(GROWTH, Float.valueOf(0f));
+    dataTracker.startTracking(GROWTH, Integer.valueOf(0));
 }
 
 public float getGrowthScale() {
-    float growth = dataTracker.getFloat(GROWTH);
-
-    return Math.max(
-        0.5f,
-        Math.min(
-            1f,
-            0.5f + (growth / MAX_GROWTH) * 0.5f
-        )
-    );
+    return 0.5f + 0.5f * dataTracker.getInt(GROWTH) / MAX_GROWTH;
 }
 
-public void setGrowth(float growth) {
-    if (!world.isRemote) {
-        dataTracker.set(
-            GROWTH,
-            Float.valueOf(
-                Math.max(0f, Math.min(MAX_GROWTH, growth))
-            )
-        );
+public void setGrowth(int growth) {
+    if (!Mc.isClientSide(world)) {
+        dataTracker.set(GROWTH, Integer.valueOf(Math.max(0, Math.min(MAX_GROWTH, growth))));
+        updateScaledDimensions();
     }
+}
+
+@Override
+public void writeNbt(NbtCompound tag) {
+    tag.putInt("Growth", dataTracker.getInt(GROWTH));
+    super.writeNbt(tag);
+}
+
+@Override
+public void readNbt(NbtCompound tag) {
+    super.readNbt(tag);
+    setGrowth(tag.getInt("Growth"));
 }
 ```
 
-Choose a tracker index that does not conflict with the entity's existing tracked data or inherited values.
+`GROWTH` is a data tracker id. Ids go up to 31 and are shared with vanilla and the entity's parent classes; 19 and up are safe for your own, as long as each one is only used once.
 
-The server should be authoritative over growth. The client receives tracked updates and uses the synchronized value for rendering and bounding-box calculations.
-
-Persist the growth value using your entity's NBT read/write hooks, storing it with `putFloat("growth", value)` and restoring it with `getFloat("growth")` in mappings that expose those names.
+The server controls growth, and clients use the synced value for rendering and bounding-box calculations. Save the raw growth amount, not the calculated scale.
 
 ### 2. Scale the entity's bounding box
 
-Beta 1.7.3 uses `setBoundingBoxSpacing(width, height)` rather than modern `setSize()` or `refreshDimensions()`.
+Beta 1.7.3 uses `setBoundingBoxSpacing(width, height)` instead of `EntityDimensions` and `refreshDimensions()`. Beta has no callback for changed synced data, so check the scale every tick. That keeps the server and client boxes the same:
 
 ```java
 private float lastAppliedScale = -1f;
@@ -372,19 +369,9 @@ private void updateScaledDimensions() {
     }
 
     lastAppliedScale = scale;
-
-    setBoundingBoxSpacing(
-        BASE_WIDTH * scale,
-        BASE_HEIGHT * scale
-    );
+    setBoundingBoxSpacing(BASE_WIDTH * scale, BASE_HEIGHT * scale);
 }
-```
 
-Call this after initial entity setup and after restoring saved growth.
-
-Also call it when tracked growth changes. If your Beta mappings do not provide a suitable data-tracker change callback, you can perform the comparison from your entity's regular tick method:
-
-```java
 @Override
 public void tick() {
     super.tick();
@@ -392,11 +379,7 @@ public void tick() {
 }
 ```
 
-The cached-scale comparison makes repeated calls inexpensive and avoids unnecessary bounding-box recalculations.
-
-If growth is modified during a tick, update the server's bounding box immediately after changing it rather than waiting for the next tick.
-
-If your entity overrides eye height, ensure it follows the scaled dimensions.
+If your entity overrides eye height, ensure it follows the scaled dimensions rather than returning an unscaled constant.
 
 ### 3. Scale the model and bones
 
@@ -406,7 +389,7 @@ Pass the growth scale to AzureLib's renderer configuration:
 public ExampleRenderer() {
     super(
         AzEntityRendererConfig.<ExampleEntity>builder(MODEL, TEXTURE)
-            .setAnimatorProvider(XenoAnimator::new)
+            .setAnimatorProvider(ExampleEntityAnimator::new)
             .setScale(ExampleEntity::getGrowthScale)
             .build()
     );

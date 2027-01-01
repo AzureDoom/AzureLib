@@ -75,14 +75,16 @@ Reuse one `AzSocketTransform` rather than creating one per call.
 
 ### Example: Muzzle Particles
 
-On the client, for example in `tick()` on the client side, or in a keyframe handler:
+In the game client, for example in `tick()`, or in a keyframe handler:
 
 ```java
-if (Mc.isClientSide(Mc.world(this)) && AzBoneSockets.resolve(this, MUZZLE, 1, muzzle)) {
+if (CLIENT && AzBoneSockets.resolve(this, MUZZLE, 1, muzzle)) {
     Vec3 dir = muzzle.forward();
     Mc.world(this).addParticle("smoke", muzzle.x(), muzzle.y(), muzzle.z(), dir.x * 0.1, dir.y * 0.1, dir.z * 0.1);
 }
 ```
+
+`CLIENT` is `FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT`. Don't use `world.isRemote` here; it's never true in single player.
 
 `Mc` in these examples is AzureLib's `mod.azure.azurelib.platform.mc.Mc`, which reads entity fields the same way on every Beta mapping.
 

@@ -132,13 +132,13 @@ A target is also a single method, so you can compute your own. It receives the e
 
 ```java
 AzIkTarget<ExampleEntity> holdUp = (pose, effector, dest) -> {
-    dest.set(effector).add(0, 0.25F, 0);   // A quarter block above where the animation put it.
+    dest.set(effector.x, effector.y + 0.25F, effector.z); // A quarter block above where the animation put it.
     return true;
 };
 ```
 
 <Callout variant="info">
-    Remember that the client only knows synced data. A mob's attack target, for example, isn't synced by vanilla, so sync it yourself (an entity data accessor works) before using it in `entityEyes`.
+    Remember that the client only knows synced data. A mob's attack target, for example, isn't synced by vanilla, so sync it yourself (its entity id in the `DataTracker` works) before using it in `entityEyes`.
 </Callout>
 
 ### Following an Animated Bone

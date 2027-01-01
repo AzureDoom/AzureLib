@@ -237,9 +237,9 @@ return math.min(v.air_time, 20) * 2;
 
 ```
 q.get_equipped_item_name == 'bow'
-q.is_item_name_any('slot.weapon.mainhand', 0, 'minecraft:crossbow')
+q.is_item_name_any('slot.weapon.mainhand', 0, 'minecraft:diamond_sword')
 q.equipped_item_any_tag('main_hand', 'minecraft:swords')
-q.any(q.get_equipped_item_name, 'bow', 'crossbow')
+q.any(q.get_equipped_item_name, 'bow', 'diamond_sword')
 ```
 
 A string read as a number is 0.
@@ -276,7 +276,7 @@ math.lerp(this, 45, 0.2)
 
 ### Targets
 
-`q.has_target`, `q.target_x_rotation` and `q.target_y_rotation` read the mob's attack target. Vanilla doesn't sync a mob's target to the client, so on most mobs these read 0 until you implement `AzMolangTargetProvider` on your entity and return a target you sync yourself (for example an entity id in `SynchedEntityData`). The rotations are absolute, like `q.body_y_rotation`; use `math.min_angle(q.target_y_rotation - q.body_y_rotation)` for a body-relative angle.
+`q.has_target`, `q.target_x_rotation` and `q.target_y_rotation` read the mob's attack target. Vanilla doesn't sync a mob's target to the client, so on most mobs these read 0 until you implement `AzMolangTargetProvider` on your entity and return a target you sync yourself (for example an entity id in the `DataTracker`). The rotations are absolute, like `q.body_y_rotation`; use `math.min_angle(q.target_y_rotation - q.body_y_rotation)` for a body-relative angle.
 
 ### Items
 

@@ -91,7 +91,7 @@ For a tint that changes with the entity's state, pass a function instead. It rec
 
 ```java
 .addRenderLayer(new AzEmissiveMapLayer<>(context ->
-    context.animatable().isBurning() ? 0xFFFF4040 : 0xFF40FF60
+    Mc.isOnFire(context.animatable()) ? 0xFFFF4040 : 0xFF40FF60
 ))
 ```
 
@@ -101,7 +101,7 @@ The alpha channel of the tint can also be used to control the overall emission i
 
 ```java
 .addRenderLayer(new AzEmissiveMapLayer<>(context -> {
-    double time = context.animatable().ticksExisted + context.partialTick();
+    double time = context.animatable().age + context.partialTick();
     double intensity = 0.5D + Math.sin(time * 0.1D) * 0.5D;
     int alpha = (int) Math.round(intensity * 255D);
 
@@ -180,7 +180,7 @@ Register a separate layer for each map:
 )
 .addRenderLayer(
     new AzEmissiveMapLayer<UUID, ExampleEntity>(context -> {
-        double time = context.animatable().ticksExisted + context.partialTick();
+        double time = context.animatable().age + context.partialTick();
         int alpha = (int) Math.round(
             (0.5D + Math.sin(time * 0.1D) * 0.5D) * 255D
         );
@@ -205,7 +205,7 @@ The `withTexture` method also accepts a function that receives the render contex
 .addRenderLayer(
     new AzEmissiveMapLayer<UUID, ExampleEntity>()
         .withTexture(context ->
-            context.animatable().isBurning() ? ACTIVE_TEXTURE : IDLE_TEXTURE
+            Mc.isOnFire(context.animatable()) ? ACTIVE_TEXTURE : IDLE_TEXTURE
         )
 )
 ```

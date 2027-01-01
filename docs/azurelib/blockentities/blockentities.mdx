@@ -23,6 +23,10 @@ public class ExampleBEAnimator extends AzBlockAnimator<ExampleBE> {
         "animations/item/examplebe.animation.json"
     );
 
+    public ExampleBEAnimator() {
+        super(AzAnimatorConfig.defaultConfig());
+    }
+
     @Override
     public void registerControllers(AzAnimationControllerContainer<ExampleBE> animationControllerContainer) {
         animationControllerContainer.add(

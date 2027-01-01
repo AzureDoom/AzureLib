@@ -28,10 +28,10 @@ Items use the `item` folder and block entities the `block` folder instead of `en
 ## 2. Make a renderer
 
 ```java
-public class MonsterRenderer extends AzSimpleEntityRenderer<Monster> {
+public class MonsterRenderer extends AzSimpleEntityRenderer<ExampleEntity> {
 
-    public MonsterRenderer(EntityRendererProvider.Context context) {
-        super(context, AzSimple.entity("mymod", "monster")
+    public MonsterRenderer() {
+        super(AzSimple.entity("mymod", "monster")
             .idle("idle")
             .walk("walk")
         );
@@ -41,25 +41,14 @@ public class MonsterRenderer extends AzSimpleEntityRenderer<Monster> {
 
 The monster now loops `idle` while standing still and `walk` while moving.
 
-Register it like any other entity renderer:
+Register it from your `stationapi:event_bus_client` entrypoint like any other entity renderer:
 
-<CodeTabs>
-
-```java !!tabs Fabric
-@Override
-public void onInitializeClient() {
-    EntityRendererRegistry.register(YourEntities.MONSTER, MonsterRenderer::new);
+```java
+@EventListener
+private static void registerEntityRenderers(EntityRendererRegisterEvent event) {
+    event.renderers.put(ExampleEntity.class, new MonsterRenderer());
 }
 ```
-
-```java !!tabs NeoForge
-@SubscribeEvent
-public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
-    event.registerEntityRenderer(YourEntities.MONSTER.get(), MonsterRenderer::new);
-}
-```
-
-</CodeTabs>
 
 ## 3. Play animations
 
@@ -94,32 +83,28 @@ Play animations with the stack and the player holding it, from server-side code 
 AzSimple.play(stack, player, "fire");
 ```
 
-Items need two registrations: the renderer on the client, and the item itself during common setup so each stack can remember its own animation.
+Items need two registrations: the renderer on the client, and the item itself on both sides so each stack can remember its own animation.
 
-<CodeTabs>
-
-```java !!tabs Fabric
-// In onInitialize()
-AzIdentityRegistry.register(YourItems.BLASTER);
-
-// In onInitializeClient()
-AzItemRendererRegistry.register(BlasterRenderer::new, YourItems.BLASTER);
+```java
+// In your stationapi:event_bus entrypoint, after your items are created
+@EventListener
+private static void registerItems(ItemRegistryEvent event) {
+    AzIdentityRegistry.register(YourItems.BLASTER);
+}
 ```
 
-```java !!tabs NeoForge
-// In your FMLCommonSetupEvent handler
-event.enqueueWork(() -> AzIdentityRegistry.register(YourItems.BLASTER.get()));
-
-// In your FMLClientSetupEvent handler
-event.enqueueWork(() -> AzItemRendererRegistry.register(BlasterRenderer::new, YourItems.BLASTER.get()));
+```java
+// In your stationapi:event_bus_client entrypoint
+@EventListener
+private static void registerTextures(TextureRegisterEvent event) {
+    AzItemRendererRegistry.register(BlasterRenderer::new, YourItems.BLASTER);
+}
 ```
-
-</CodeTabs>
 
 ## Block entities
 
 ```java
-public class MachineRenderer extends AzSimpleBlockRenderer<MachineBlockEntity> {
+public class MachineRenderer extends AzSimpleBlockRenderer<ExampleBE> {
 
     public MachineRenderer() {
         super(AzSimple.block("mymod", "machine")
@@ -133,7 +118,14 @@ public class MachineRenderer extends AzSimpleBlockRenderer<MachineBlockEntity> {
 AzSimple.play(blockEntity, "activate");
 ```
 
-Register it with `context -> new MachineRenderer()` wherever you register block entity renderers.
+Register it from your `stationapi:event_bus_client` entrypoint:
+
+```java
+@EventListener
+private static void registerBlockEntityRenderers(BlockEntityRendererRegisterEvent event) {
+    event.renderers.put(ExampleBE.class, new MachineRenderer());
+}
+```
 
 ## Next steps
 

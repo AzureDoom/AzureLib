@@ -351,16 +351,18 @@ AzWeightedPoolBehavior.builder("mymod:example_walk")
 #### **Things to Know**
 - **Picks happen on each client.** Two players watching the same entity may see different variants. That's usually fine for idles and walks. If every player must see the same animation, choose it on the server and send a normal command instead.
 - **Missing animations are skipped.** If a resource pack removes an entry, the pool tries the other entries. If none of them can be found, the current animation loops. A warning is logged for each missing animation.
-- **Blending uses the controller's transition length,** exactly like switching between any two animations. See the [Animation Controller Builder](../misc/animating/animation_controller_builder) page.
+- **Blending uses the controller's transition length,** exactly like switching between any two animations. See the [Animation Controller Builder](./animation_controller_builder) page.
 - **Switching between pools restarts them.** If you switch between an idle pool and a walk pool based on movement, make sure the movement check is stable. A check that flickers for a single tick (for example, between path nodes) will keep restarting the pools and you'll only ever see the first animation. Requiring the new state to hold for a few ticks before switching fixes this.
 
 #### **Full Example**
 <Callout variant="warning">
-    Beta 1.7.3 single player has no integrated server: the client runs the world itself, so a `world.isRemote` check is never true there. Pick looping state animations from the renderer instead (it only exists on the client), by calling a method like `updateAnimations()` below from your renderer's `setPrerenderEntry`, as shown on the [Entities](../../entities/entities#creating-your-renderer) page.
+    Don't pick animations behind a `world.isRemote` check. Beta 1.7.3 single player has no integrated server: the client runs the world itself, so that check is never true there. Check the Fabric environment instead, as below, or pick looping state animations from the renderer (it only exists on the client), by calling a method like `updateAnimations()` from your renderer's `setPrerenderEntry`, as shown on the [Entities](../../entities/entities#creating-your-renderer) page.
 </Callout>
 
 ```java
 public class ExampleEntity extends LivingEntity {
+
+    private static final boolean CLIENT = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
 
     public static final AzWeightedPoolBehavior IDLE_POOL = AzWeightedPoolBehavior.builder("mymod:example_idle")
         .add("IDLE_ANIMATION", 3)
@@ -400,8 +402,8 @@ public class ExampleEntity extends LivingEntity {
             currentCommand = null; // pick a new start for the new state
         }
 
-        if (!Mc.isClientSide(this.world)) {
-            return; // Only dispatch on the client, so the server doesn't send a packet every tick
+        if (!CLIENT) {
+            return; // Only dispatch in the game client, so a dedicated server doesn't send a packet every tick
         }
 
         if (currentCommand == null) {
@@ -504,11 +506,13 @@ With `AzCommand`, you can dynamically dispatch animation commands based on the e
 To enhance the new `AzCommand` approach and replace the `isMoving` logic from the old `AnimationController` example, you can use the `MoveAnalysis` utility class. This class provides advanced functionalities, such as detecting horizontal movement and checking whether the entity is on the ground. Here's how you can implement this:
 
 <Callout variant="warning">
-    Beta 1.7.3 single player has no integrated server: the client runs the world itself, so a `world.isRemote` check is never true there. Pick looping state animations from the renderer instead (it only exists on the client), by calling a method like `updateAnimations()` below from your renderer's `setPrerenderEntry`, as shown on the [Entities](../../entities/entities#creating-your-renderer) page.
+    Don't pick animations behind a `world.isRemote` check. Beta 1.7.3 single player has no integrated server: the client runs the world itself, so that check is never true there. Check the Fabric environment instead, as below, or pick looping state animations from the renderer (it only exists on the client), by calling a method like `updateAnimations()` from your renderer's `setPrerenderEntry`, as shown on the [Entities](../../entities/entities#creating-your-renderer) page.
 </Callout>
 
 ```java
 public class ExampleEntity extends LivingEntity {
+    private static final boolean CLIENT = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
+
     private final AzCommand idleCommand = AzCommand.create("base", "IDLE_ANIMATION", AzPlayBehaviors.LOOP);
     private final AzCommand walkCommand = AzCommand.create("base", "WALK_ANIMATION", AzPlayBehaviors.LOOP);
     private final MoveAnalysis moveAnalysis;
@@ -523,7 +527,7 @@ public class ExampleEntity extends LivingEntity {
         super.tick(); // Update base entity behavior
         moveAnalysis.update(); // Analyze the entity's movement state
 
-        if (Mc.isClientSide(this.world)) { // Only execute animation logic on the client
+        if (CLIENT) { // Only execute animation logic in the game client
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && Mc.onGround(this);
 
             if (isMovingOnGround) {
