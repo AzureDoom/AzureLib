@@ -88,7 +88,7 @@ public class AzArmorRendererPipelineContext extends AzRendererPipelineContext<UU
      */
     @Override
     public Color getRenderColor(ItemStack animatable, float partialTick, int packedLight) {
-        // Beta leather armor can't be dyed, so there is never a tint.
+        // Alpha leather armor can't be dyed, so there is never a tint.
         return Color.WHITE;
     }
 

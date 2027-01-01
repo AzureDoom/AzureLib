@@ -73,11 +73,11 @@ For a tint that changes with the entity's state, pass a function instead. It rec
 
 ```java
 .addRenderLayer(new AzAutoGlowingLayer<>(context ->
-    context.animatable().isBurning() ? 0xFFFF4040 : 0xFF40FF60
+    Mc.isOnFire(context.animatable()) ? 0xFFFF4040 : 0xFF40FF60
 ))
 ```
 
-Because the function runs every frame, you can also use it to pulse the glow, for example by driving the color from `context.animatable().ticksExisted` and `context.partialTick()`.
+Because the function runs every frame, you can also use it to pulse the glow, for example by driving the color from `context.animatable().ticks` and `context.partialTick()`.
 
 **How tinting works:**
 
@@ -108,7 +108,7 @@ Register a separate layer for each overlay:
 )
 .addRenderLayer(
     new AzAutoGlowingLayer<UUID, ExampleEntity>(context -> {
-        double time = context.animatable().ticksExisted + context.partialTick();
+        double time = context.animatable().ticks + context.partialTick();
         int alpha = (int) Math.round(
             (0.5D + Math.sin(time * 0.1D) * 0.5D) * 255D
         );
@@ -136,7 +136,7 @@ The `withTexture` method also accepts a function that receives the render contex
 .addRenderLayer(
     new AzAutoGlowingLayer<UUID, ExampleEntity>()
         .withTexture(context ->
-            context.animatable().isBurning() ? ACTIVE_TEXTURE : IDLE_TEXTURE
+            Mc.isOnFire(context.animatable()) ? ACTIVE_TEXTURE : IDLE_TEXTURE
         )
 )
 ```

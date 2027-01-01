@@ -4,7 +4,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.animal.WolfEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
@@ -14,6 +13,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import net.ornithemc.osl.core.api.util.NamespacedIdentifier;
+import net.ornithemc.osl.items.api.ItemRegistry;
 
 import java.util.Collections;
 import java.util.List;
@@ -27,7 +28,7 @@ import mod.azure.azurelib.util.AzItemStackDataHolder;
 /**
  * The single place where AzureLib touches Minecraft's entity, world, item and NBT members.
  * <p>
- * Each member access is annotated with its MCP (b1.7.3) name. When the Feather mappings for a member differ from the
+ * Each member access is annotated with its MCP (a1.1.2_01) name. When the Feather mappings for a member differ from the
  * name used here, look the MCP name up in the decompiled sources ({@code genSources}) and fix it here only.
  */
 @SuppressWarnings("unused")
@@ -148,15 +149,15 @@ public final class Mc {
     }
 
     public static boolean isOnFire(Entity e) {
-        return e.isOnFire();
+        return e.onFireTimer > 0;
     }
 
     public static boolean isInWater(Entity e) {
-        return e.isInWater();
+        return e.inWater;
     }
 
     public static boolean isTouchingWater(Entity e) {
-        return e.isInWater();
+        return e.inWater;
     }
 
     public static boolean isInLava(Entity e) {
@@ -168,19 +169,19 @@ public final class Mc {
     }
 
     public static boolean isSleeping(MobEntity e) {
-        return e.isSleeping();
+        return false;
     }
 
     public static boolean isTamed(Entity e) {
-        return e instanceof WolfEntity && ((WolfEntity) e).isTame();
+        return false;
     }
 
     public static boolean isSitting(Entity e) {
-        return e instanceof WolfEntity && ((WolfEntity) e).isSitting();
+        return false;
     }
 
     public static boolean isWet(Entity e) {
-        return e.isInWaterOrRain();
+        return e.inWater;
     }
 
     public static boolean isRiding(Entity e) {
@@ -273,7 +274,7 @@ public final class Mc {
         if (e instanceof PlayerEntity) {
             return ((PlayerEntity) e).inventory.getSelectedItem();
         }
-        return e.getDisplayItemInHand();
+        return null;
     }
 
     @Nullable
@@ -297,7 +298,7 @@ public final class Mc {
     }
 
     public static long time(World world) {
-        return world.getTime();
+        return world.ticks;
     }
 
     public static List<Entity> entities(World world) {
@@ -368,7 +369,7 @@ public final class Mc {
     }
 
     public static int damage(ItemStack stack) {
-        return stack.getDamage();
+        return stack.metadata;
     }
 
     public static int maxDamage(ItemStack stack) {
@@ -376,7 +377,7 @@ public final class Mc {
     }
 
     public static boolean isDamageable(ItemStack stack) {
-        return stack.isDamageable();
+        return stack.getMaxSize() == 1 && stack.getMaxDamage() > 0;
     }
 
     public static ItemStack copy(ItemStack stack) {
@@ -391,7 +392,7 @@ public final class Mc {
         return item instanceof ArmorItem ? ((ArmorItem) item).slot : -1;
     }
 
-    /** AzureLib's own per-stack data (Beta stacks have no NBT); created on first use. */
+    /** AzureLib's own per-stack data (Alpha stacks have no NBT); created on first use. */
     public static NbtCompound stackNbt(ItemStack stack) {
         return ((AzItemStackDataHolder) (Object) stack).azurelib$getOrCreateData();
     }
@@ -434,7 +435,7 @@ public final class Mc {
     }
 
     public static boolean isHandheldRod(@Nullable Item item) {
-        return item != null && item.isFlippedWhenWielded();
+        return false;
     }
 
     public static ItemStack itemEntityStack(ItemEntity entity) {
@@ -446,8 +447,8 @@ public final class Mc {
     }
 
     // ---- Hitboxes ---------------------------------------------------------------------------------------------------
-    // Box/Vec3d constructors are private on Beta and opened by azurelib.accesswidener. Constructing directly (rather
-    // than through the static factories) also guarantees fresh instances: Beta's createVector/getBoundingBoxFromPool
+    // Box/Vec3d constructors are private on Alpha and opened by azurelib.accesswidener. Constructing directly (rather
+    // than through the static factories) also guarantees fresh instances: Alpha's createVector/getBoundingBoxFromPool
     // return pooled objects that are reused every tick, and hitbox claims keep their vectors across ticks.
 
     /** MCP: {@code Entity#boundingBox}. */
@@ -479,11 +480,6 @@ public final class Mc {
         return box.clip(from, to);
     }
 
-    /** MCP: {@code AxisAlignedBB#isVecInside(Vec3D)}. */
-    public static boolean boxContains(Box box, Vec3d point) {
-        return box.contains(point);
-    }
-
     /** Squared distance between entity positions, as {@code Entity#getDistanceSqToEntity} computes it. */
     public static double distanceSq(Entity a, Entity b) {
         double dx = x(a) - x(b);
@@ -495,7 +491,7 @@ public final class Mc {
     // Molang
 
     /**
-     * The entity's registry name as Beta knows it ({@code "Pig"}, {@code "PigZombie"}), or {@code "player"} for
+     * The entity's registry name as Alpha knows it ({@code "Pig"}, {@code "PigZombie"}), or {@code "player"} for
      * players, which aren't registered. {@code null} for unregistered entities. Read from {@code Entities}'
      * class-to-key map, the one {@link EntityRegistryAccessor#azurelib$getNameToClass()} exposes.
      */
@@ -511,7 +507,7 @@ public final class Mc {
 
     /**
      * The name {@code query.is_name_any} compares against: the player name for players, otherwise the entity's registry
-     * name. Beta has no name tags.
+     * name. Alpha has no name tags.
      */
     @Nullable
     public static String displayName(Entity entity) {
@@ -519,7 +515,7 @@ public final class Mc {
     }
 
     /**
-     * Attack target for {@code query.has_target} on entities that don't implement {@code AzMolangTargetProvider}. Beta
+     * Attack target for {@code query.has_target} on entities that don't implement {@code AzMolangTargetProvider}. Alpha
      * keeps vanilla targets in protected per-class fields, so none are read here; implement the provider on your
      * entities instead.
      */
@@ -529,8 +525,8 @@ public final class Mc {
     }
 
     /**
-     * The item's Beta key: its translation key without the {@code item.} / {@code tile.} prefix ({@code "bow"},
-     * {@code "swordDiamond"}), or {@code null} if it has none. Beta has no namespaced item ids.
+     * The item's namespaced id from OSL's item registry ({@code "minecraft:bow"}, {@code "minecraft:diamond_sword"}),
+     * or {@code null} if it isn't registered. Alpha items have no names of their own.
      */
     @Nullable
     public static String itemKey(@Nullable Item item) {
@@ -538,13 +534,7 @@ public final class Mc {
             return null;
         }
 
-        String key = item.getTranslationKey();
-
-        if (key == null) {
-            return null;
-        }
-
-        int dot = key.indexOf('.');
-        return dot >= 0 && (key.startsWith("item.") || key.startsWith("tile.")) ? key.substring(dot + 1) : key;
+        NamespacedIdentifier id = ItemRegistry.getIdentifier(item);
+        return id == null ? null : id.namespace() + ":" + id.identifier();
     }
 }

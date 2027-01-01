@@ -3,7 +3,7 @@ package mod.azure.azurelib.render.vertex;
 /**
  * Packed lightmap coordinate helpers, mirroring the 1.18 {@code net.minecraft.client.renderer.LightTexture}. The
  * packing (block light in the low 16 bits, sky light in the high 16 bits, each shifted left by 4) is identical to the
- * value 1.18 uses. Beta has no lightmap, so {@link #fromBrightness(float)} packs Beta's 0..1 brightness into the same
+ * value 1.18 uses. Alpha has no lightmap, so {@link #fromBrightness(float)} packs Alpha's 0..1 brightness into the same
  * format and {@link AzBufferSource} folds it back into the vertex colour.
  */
 public final class LightTexture {
@@ -31,8 +31,8 @@ public final class LightTexture {
     }
 
     /**
-     * Packs a Beta brightness value (0..1, e.g. {@code Entity#getBrightnessAtEyes} or {@code World#getBrightness}) into
-     * a packed light value with equal block and sky levels.
+     * Packs an Alpha brightness value (0..1, e.g. {@code Entity#getBrightnessAtEyes} or {@code World#getBrightness})
+     * into a packed light value with equal block and sky levels.
      */
     public static int fromBrightness(float brightness) {
         int level = Math.round(Math.max(0.0F, Math.min(1.0F, brightness)) * 15.0F);

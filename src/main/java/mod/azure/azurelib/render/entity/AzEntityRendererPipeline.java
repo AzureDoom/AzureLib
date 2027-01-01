@@ -76,7 +76,7 @@ public class AzEntityRendererPipeline<T extends Entity> extends AzRendererPipeli
         float scaleHeight = config.scaleHeight(context.animatable());
 
         scaleModelForRender(context, scaleWidth, scaleHeight, isReRender);
-        // Beta has no invisibility, so only the configured alpha applies.
+        // Alpha has no invisibility, so only the configured alpha applies.
         if (config.alpha(context.animatable()) < 1) {
             context.setAlpha(config.alpha(context.animatable()));
         }
@@ -112,7 +112,7 @@ public class AzEntityRendererPipeline<T extends Entity> extends AzRendererPipeli
             ((AzBufferSource) bufferSource).endBatch();
         }
 
-        // Beta has no leads, so there is no leash to draw.
+        // Alpha has no leads, so there is no leash to draw.
     }
 
     @Override

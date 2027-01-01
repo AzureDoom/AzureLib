@@ -21,7 +21,7 @@ public final class AzHitboxMath {
         return Mc.vec(x, y, z);
     }
 
-    /** Box overlap test done here rather than through Beta's {@code AxisAlignedBB#intersectsWith}. */
+    /** Box overlap test done here rather than through Alpha's {@code AxisAlignedBB#intersectsWith}. */
     public static boolean intersects(Box a, Box b) {
         return a.maxX > b.minX && a.minX < b.maxX && a.maxY > b.minY && a.minY < b.maxY && a.maxZ > b.minZ
             && a.minZ < b.maxZ;
@@ -95,7 +95,7 @@ public final class AzHitboxMath {
     }
 
     /**
-     * Beta's local player stores {@code y} at eye level (yOffset 1.62) even in single player, where the world is not
+     * Alpha's local player stores {@code y} at eye level (yOffset 1.62) even in single player, where the world is not
      * remote, while the server's player stores it at the feet. The bounding box bottom is the feet on both, so the eye
      * is derived from it instead of from {@code y}.
      */

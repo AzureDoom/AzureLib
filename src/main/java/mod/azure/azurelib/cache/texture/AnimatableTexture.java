@@ -23,10 +23,10 @@ import mod.azure.azurelib.util.client.RenderUtils;
 /**
  * Wrapper for {@link SimpleTexture SimpleTexture} implementation allowing for animated textures for AzureLib models.
  * <p>
- * On modern versions AzureLib swaps plain textures for this class through a {@code TextureManager} mixin. On Beta 1.7.3
- * the swap happens lazily in {@link #ensureLoaded(ResourceLocation)}, which every AzureLib render pipeline calls (via
- * {@link #setAndUpdate(ResourceLocation)}) before drawing: textures with an {@code animation} section in their
- * {@code .mcmeta} are loaded as an {@link AnimatableTexture}, everything else is left to vanilla.
+ * On modern versions AzureLib swaps plain textures for this class through a {@code TextureManager} mixin. On Alpha
+ * 1.1.2_01 the swap happens lazily in {@link #ensureLoaded(ResourceLocation)}, which every AzureLib render pipeline
+ * calls (via {@link #setAndUpdate(ResourceLocation)}) before drawing: textures with an {@code animation} section in
+ * their {@code .mcmeta} are loaded as an {@link AnimatableTexture}, everything else is left to vanilla.
  */
 public class AnimatableTexture extends SimpleTexture {
 
@@ -354,7 +354,8 @@ public class AnimatableTexture extends SimpleTexture {
 
             return frames.isEmpty()
                 ? null
-                : new Texture(image, frames.toArray(new Frame[0]), columns, false); // Beta animation playback currently
+                : new Texture(image, frames.toArray(new Frame[0]), columns, false); // Alpha animation playback
+                                                                                    // currently
                                                                                     // has no
             // "interpolate" flag
         }

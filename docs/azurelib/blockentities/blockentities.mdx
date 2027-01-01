@@ -6,7 +6,7 @@ hide_meta: true
 <Callout variant="info">
     This page assumes you have exported the assets properly as per [How to Export Your Project](../blockbench/exporting_assets)
 
-    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/b1.7.3-ornithe/src/main/java/mod/azure/azexamples/blocks/blockentity)
+    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/a1.1.2_01/src/main/java/mod/azure/azexamples/blocks/blockentity)
 </Callout>
 
 # How to animate Block Entities
@@ -22,6 +22,10 @@ public class ExampleBEAnimator extends AzBlockAnimator<ExampleBE> {
         YOUR_MOD_ID,
         "animations/item/examplebe.animation.json"
     );
+
+    public ExampleBEAnimator() {
+        super(AzAnimatorConfig.defaultConfig());
+    }
 
     @Override
     public void registerControllers(AzAnimationControllerContainer<ExampleBE> animationControllerContainer) {
@@ -94,11 +98,9 @@ public class ExampleBE extends BlockEntity {
 Now you simply call the dispatcher wherever you want to play the animations. A block entity ticks through `tick()`:
 
 ```java
-    private static final boolean CLIENT = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
-
     @Override
     public void tick() {
-        if (CLIENT && this.world != null) {
+        if (this.world != null) {
             // This is where you now trigger an animation to play
             this.dispatcher.spin();
         }
@@ -106,12 +108,12 @@ Now you simply call the dispatcher wherever you want to play the animations. A b
 ```
 
 <Callout variant="info">
-    The check is the Fabric environment, not `world.isMultiplayer` (`isRemote` in other mappings): Beta 1.7.3 single player has no integrated server, so the client's world is not a "remote" world there and that check would never pass. On a multiplayer client the dispatch plays locally; in single player AzureLib applies it straight away.
+    Don't put this behind a `world.isMultiplayer` check (`isRemote` in other mappings). Alpha single player has no separate server: the client runs the world itself, so that check is never true there.
 </Callout>
 
 ### The block
 
-Register the block entity class with `AzBlockEntityRegistry` from your OSL `init` entrypoint, which runs on both the client and the server:
+Register the block entity class with `AzBlockEntityRegistry` from your OSL `init` entrypoint:
 
 ```java
 public final class YourMod implements ModInitializer {
@@ -123,9 +125,9 @@ public final class YourMod implements ModInitializer {
 }
 ```
 
-The id is saved with the block entity, so don't change it once worlds exist. Like entity names, it's a plain legacy Beta name rather than a namespaced id, so use `_` instead of `:`. Without this registration Beta throws when it saves the chunk.
+The id is saved with the block entity, so don't change it once worlds exist. Like entity names, it's a plain legacy Alpha name rather than a namespaced id, so use `_` instead of `:`. Without this registration Alpha throws when it saves the chunk.
 
-If the model replaces the block's look entirely, return `-1` from your block's `getRenderType()` (and `false` from `isSolidRender()`/`isCube()`) so only the block entity renderer draws it. Extending `BlockWithBlockEntity` gives you `createBlockEntity()`:
+If the model replaces the block's look entirely, return `-1` from your block's `getRenderType()` (and `false` from `isSolid()`/`isCube()`) so only the block entity renderer draws it. Extending `BlockWithBlockEntity` gives you `createBlockEntity()`:
 
 ```java
 public class ExampleBlock extends BlockWithBlockEntity {
@@ -144,7 +146,7 @@ public class ExampleBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolid() {
         return false;
     }
 
@@ -155,24 +157,27 @@ public class ExampleBlock extends BlockWithBlockEntity {
 }
 ```
 
-Create the block in your OSL `BlockEvents.REGISTER_BLOCKS` listener. Beta block ids can't be assigned automatically (the save and packet formats only hold 0-255), so pick a free id (vanilla uses up to 96) and register the block under it:
+Create the block in your OSL `BlockEvents.REGISTER_BLOCKS` listener. Alpha block ids can't be assigned automatically, so pick a free id from 100 to 127 and register the block under it:
 
 ```java
 public static void register() {
-    EXAMPLE_BLOCK = new ExampleBlock(200);
-    BlockRegistry.register(200, NamespacedIdentifiers.from(YOUR_MOD_ID, "example_block"), EXAMPLE_BLOCK);
-    EXAMPLE_BLOCK.setKey("yourmodid.example_block"); // name: tile.yourmodid.example_block.name
+    EXAMPLE_BLOCK = new ExampleBlock(120);
+    BlockRegistry.register(120, NamespacedIdentifiers.from(YOUR_MOD_ID, "example_block"), EXAMPLE_BLOCK);
 }
 ```
 
-The renderer rotates the model by the block's facing. Beta 1.7.3 has no block states, so by default the facing is read from the block metadata (2 north, 3 south, 4 west, 5 east); override `getFacing` in your renderer for other layouts.
+<Callout variant="warning">
+    Don't go above 127. Alpha's chunks read block ids as signed bytes, so a higher id turns negative and placing the block crashes the game.
+</Callout>
+
+The renderer rotates the model by the block's facing. Alpha 1.1.2_01 has no block states, so by default the facing is read from the block metadata (2 north, 3 south, 4 west, 5 east); override `getFacing` in your renderer for other layouts.
 
 ### The block's item
 
 To show your animated model in the inventory and in hand, give the block its own plain item that places it, and register an [AzureLib item renderer](../items/items#registering-your-renderer) for that item.
 
 <Callout variant="info">
-    Beta only creates block items for the vanilla blocks that exist when its block class first loads, so a mod block has no item of its own anyway. A plain item that places the block also takes the same AzureLib rendering path as any other AzureLib item.
+    Alpha only creates block items for the vanilla blocks that exist when its block class first loads, so a mod block has no item of its own anyway. A plain item that places the block also takes the same AzureLib rendering path as any other AzureLib item.
 </Callout>
 
 ```java
@@ -201,7 +206,7 @@ It connects the block entity with the following:
 2. **Texture file (`.png`)**: The visual appearance of the entity (applies over the geometry).
 3. **Animator**: Animations for the entity, provided by `ExampleBEAnimator`.
 
-The renderer class must extend `AzBlockEntityRenderer<ExampleBE>` (a Beta 1.7.3 `BlockEntityRenderer`) and provide the required configuration.
+The renderer class must extend `AzBlockEntityRenderer<ExampleBE>` (an Alpha `BlockEntityRenderer`) and provide the required configuration.
 
 <Callout variant="info">
     See [AzRendererConfigs 101](../misc/rendering/azrenderer_config#azblockentityrendererconfig) for all AzBlockEntityRendererConfig#builder options.
@@ -243,4 +248,4 @@ public final class YourModClient implements ClientModInitializer {
 }
 ```
 
-The renderer is created when Beta's block entity render dispatcher is set up (or right away, if it already exists), and it gets the dispatcher assigned the same way vanilla renderers do.
+The renderer is created when Alpha's block entity render dispatcher is set up (or right away, if it already exists), and it gets the dispatcher assigned the same way vanilla renderers do.

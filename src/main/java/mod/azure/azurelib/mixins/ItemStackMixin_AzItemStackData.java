@@ -16,7 +16,7 @@ import mod.azure.azurelib.util.AzItemIds;
 import mod.azure.azurelib.util.AzItemStackDataHolder;
 
 /**
- * Gives Beta item stacks a small AzureLib-owned NBT compound (this replaces StationAPI's per-stack NBT).
+ * Gives Alpha item stacks a small AzureLib-owned NBT compound (this replaces StationAPI's per-stack NBT).
  * <p>
  * Persisted alongside the vanilla stack data under {@link #KEY} and copied by {@code copy()}. Stacks that never had
  * AzureLib data write nothing, so other mods' items and old saves are untouched.

@@ -6,7 +6,7 @@ hide_meta: true
 <Callout variant="info">
     This page assumes you have exported the assets properly as per [How to Export Your Project](../blockbench/exporting_assets)
 
-    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/b1.7.3-ornithe/src/main/java/mod/azure/azexamples/items)
+    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/a1.1.2_01/src/main/java/mod/azure/azexamples/items)
 </Callout>
 
 # How to animate Items
@@ -76,7 +76,7 @@ public class ExampleItem extends Item {
 
     public ExampleItem(int id) {
         super(id);
-        this.setMaxStackSize(1);
+        this.maxStackSize = 1;
         // Create the instance of the class here to use later.
         this.dispatcher = new ExampleItemDispatcher();
     }
@@ -98,7 +98,7 @@ Now to use the dispatcher, you would simply call it in any method where you want
 ```
 
 <Callout variant="info">
-    Beta 1.7.3 has no "hold to use" items: `startUsing` runs once per right click, and holding the button repeats it every few ticks. Add your own cooldown if an action shouldn't repeat that fast. `!Mc.isClientSide(world)` is true on the server and in single player, which is where dispatches should come from.
+    Alpha 1.1.2_01 has no "hold to use" items: `startUsing` runs once per right click, and holding the button repeats it every few ticks. Add your own cooldown if an action shouldn't repeat that fast. `!Mc.isClientSide(world)` is true in single player, which is where dispatches should come from.
 </Callout>
 
 ## Creating your Renderer
@@ -141,7 +141,7 @@ public class ExampleItemRenderer extends AzItemRenderer {
 
 ## Different animations in first person and third person
 
-By default an item stack has one animator, so whatever plays in first person also plays in third person. If you want the two views to play different animations at the same time (for example an aimed fire in first person while other players see a hip fire), opt in with `useSeparateFirstPersonAnimator()`. The first-person hand contexts then get their own animator with their own controllers, bone state and timer; third person, GUI, ground, item frames and every other context keep using the default animator.
+By default an item stack has one animator, so whatever plays in first person also plays in third person. If you want the two views to play different animations at the same time (for example an aimed fire in first person and a hip fire in third person), opt in with `useSeparateFirstPersonAnimator()`. The first-person hand contexts then get their own animator with their own controllers, bone state and timer; third person, GUI, ground and every other context keep using the default animator.
 
 ```java
 public ExampleItemRenderer() {
@@ -174,7 +174,7 @@ public class ExampleItemDispatcher {
 
 Call `AzItemRendererRegistry#register()` on the client, once your items exist: from an OSL `ItemEvents.REGISTER_ITEMS` listener you add in your `client-init` entrypoint (see [Where to register things](../_homepage#where-to-register-things)). AzureLib then draws the item everywhere: in the GUI, in first and third person, and on the ground.
 
-AzureLib can't look up a Beta 1.7.3 item's Blockbench-exported item model (with its `display` transforms) by registry name the way it does on other versions. Pass its location when you register:
+AzureLib can't look up an Alpha item's Blockbench-exported item model (with its `display` transforms) by registry name the way it does on other versions. Pass its location when you register:
 
 ```java
 private static void registerItemRenderers() {
@@ -199,18 +199,18 @@ Only the `display` block of that file is used; the parent is ignored. `AzItemRen
 ```
 
 <Callout variant="info">
-    Beta 1.7.3 only distinguishes four contexts, which AzureLib maps to `GUI`, `GROUND`, `FIRST_PERSON_RIGHT_HAND` and `THIRD_PERSON_RIGHT_HAND`. If an item sits wrong in one of them, override `AzItemRenderer#applyBaseTransform`.
+    Alpha 1.1.2_01 only distinguishes four contexts, which AzureLib maps to `GUI`, `GROUND`, `FIRST_PERSON_RIGHT_HAND` and `THIRD_PERSON_RIGHT_HAND`. If an item sits wrong in one of them, override `AzItemRenderer#applyBaseTransform`.
 </Callout>
 
 <Callout variant="info">
-    Mod blocks don't get a block item of their own on Beta, so place an AzureLib-rendered block with a plain item of your own and register the renderer for that item (see [Block Entities](../blockentities/blockentities)).
+    Mod blocks don't get a block item of their own on Alpha, so place an AzureLib-rendered block with a plain item of your own and register the renderer for that item (see [Block Entities](../blockentities/blockentities)).
 </Callout>
 
 To keep a flat sprite in one context while AzureLib draws the model everywhere else, use `useVanillaRenderingIn` on the config builder, for example `.useVanillaRenderingIn(AzItemDisplayContext.GUI)` together with an item icon from [`AzItemIcons`](../misc/icons_and_lang#item-icons).
 
 ## Registering your Item for proper animation triggering
 
-To ensure trigger animations work properly, you will need to also call `AzIdentityRegistry#register()` on both the client and the server, after your items are created. The end of your OSL `ItemEvents.REGISTER_ITEMS` listener (subscribed from your common `init` entrypoint) is the natural place:
+To ensure trigger animations work properly, you will need to also call `AzIdentityRegistry#register()` after your items are created. The end of your OSL `ItemEvents.REGISTER_ITEMS` listener is the natural place:
 
 ```java
 public static void register() {
@@ -220,4 +220,4 @@ public static void register() {
 }
 ```
 
-Stacks of registered items get a UUID in AzureLib's own per-stack data when they are created. It is saved with the stack and kept by `copy()`, but Beta doesn't sync it to clients; instead, AzureLib's item dispatch packet carries the UUID along with the holder and item id, and the client adopts it for the matching stack in the holder's hand or armor. So dispatch item animations from the server for an item that an entity is holding or wearing. Vanilla items can be registered too.
+Stacks of registered items get a UUID in AzureLib's own per-stack data while they're in a player's inventory. It is saved with the stack and kept by `copy()`. Dispatch item animations for an item that an entity is holding or wearing. Vanilla items can be registered too.

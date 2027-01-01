@@ -130,7 +130,7 @@ public interface AzAttachment<T> {
         }
     }
 
-    /** Flushes AzureLib geometry, applies Beta's packed lighting and positions GL at the socket. */
+    /** Flushes AzureLib geometry, applies Alpha's packed lighting and positions GL at the socket. */
     static void beginVanillaRender(AzRendererPipelineContext<?, ?> context) {
         if (context.multiBufferSource() instanceof AzBufferSource) {
             ((AzBufferSource) context.multiBufferSource()).endBatch();

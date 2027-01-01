@@ -91,7 +91,7 @@ public final class GlStateManager {
         SourceFactor srcAlpha,
         DestFactor dstAlpha
     ) {
-        // Beta targets GL 1.1 era hardware; only use separate alpha blending where the driver has it.
+        // Alpha targets GL 1.1 era hardware; only use separate alpha blending where the driver has it.
         if (blendFuncSeparate()) {
             GL14.glBlendFuncSeparate(srcColor.factor, dstColor.factor, srcAlpha.factor, dstAlpha.factor);
         } else {

@@ -7,8 +7,8 @@ import java.util.Map;
 import mod.azure.azurelib.mixins.accessor.BlockEntityAccessor;
 
 /**
- * Registers block entity classes with Beta's block entity registry (MCP {@code TileEntity.addMapping}), replacing
- * StationAPI's {@code BlockEntityRegisterEvent}. Without a mapping, Beta throws when it saves a chunk containing the
+ * Registers block entity classes with Alpha's block entity registry (MCP {@code TileEntity.addMapping}), replacing
+ * StationAPI's {@code BlockEntityRegisterEvent}. Without a mapping, Alpha throws when it saves a chunk containing the
  * block entity.
  * <p>
  * Call it on <em>both</em> sides, from your OSL {@code init} entrypoint, before any world loads:

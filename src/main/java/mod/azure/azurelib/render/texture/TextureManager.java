@@ -12,9 +12,9 @@ import mod.azure.azurelib.resource.AzResourceManager;
 import mod.azure.azurelib.util.ResourceLocation;
 
 /**
- * AzureLib's own texture registry. Beta's {@code TextureManager} only knows string paths and cannot host custom texture
- * objects (animated or generated glowmask textures), so AzureLib manages the GL textures it draws with itself. Mirrors
- * the parts of 1.7.10's {@code TextureManager} that AzureLib uses.
+ * AzureLib's own texture registry. Alpha's {@code TextureManager} only knows string paths and cannot host custom
+ * texture objects (animated or generated glowmask textures), so AzureLib manages the GL textures it draws with itself.
+ * Mirrors the parts of 1.7.10's {@code TextureManager} that AzureLib uses.
  * <p>
  * Only touch this on the client (render) thread.
  */

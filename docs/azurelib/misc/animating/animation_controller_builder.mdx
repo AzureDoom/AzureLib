@@ -33,7 +33,7 @@ Specifies the speed at which the animation should play:
   ```
 
 ### 2. **`setKeyframeCallbacks(AzKeyframeCallbacks<T> keyframeCallbacks)`**
-Please see [Adding Effect Keyframes](../effectkeyframes/adding_keyframes) for this.
+Please see [Adding Effect Keyframes](../../effectkeyframes/adding_keyframes) for this.
 
 ### 3. **`setEasingType(AzEasingType easingType)`**
 Defines the easing function for the animation, influencing how values interpolate over time.
@@ -134,7 +134,7 @@ aim.fadeWeight(1, 5);      // Over 5 ticks.
 aim.fadeWeight(0, 10);     // Fade back out over 10 ticks.
 ```
 
-These methods change the weight only on the side that calls them. To set a weight from the server, send it as a command with `setWeight` or `fadeWeight`; see the AzCommands 101 page.
+To set a weight from your game logic, send it as a command with `setWeight` or `fadeWeight`; see the AzCommands 101 page.
 
 Fades run smoothly between game ticks, pause while the game is paused, and are not affected by animation speed. Starting a new fade, or calling `setWeight`, replaces the current one.
 

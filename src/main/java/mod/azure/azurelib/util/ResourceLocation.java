@@ -4,14 +4,14 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Beta 1.7.3 has no namespaced resource identifier, so AzureLib carries its own. It keeps the 1.7.10 method names
+ * Alpha 1.1.2_01 has no namespaced resource identifier, so AzureLib carries its own. It keeps the 1.7.10 method names
  * ({@link #getResourceDomain()}, {@link #getResourcePath()}) as well as the modern ones so that code written against
  * either branch reads naturally.
  * <p>
  * A location {@code namespace:path} resolves to the classpath resource {@code /assets/namespace/path}. The
- * {@code minecraft} namespace is special-cased by {@link #toClasspathPath()}: Beta's own assets live at the root of the
- * client jar (e.g. {@code /mob/zombie.png}, {@code /misc/glint.png}), so {@code minecraft:mob/zombie.png} resolves to
- * {@code /mob/zombie.png}.
+ * {@code minecraft} namespace is special-cased by {@link #toClasspathPath()}: Alpha's own assets live at the root of
+ * the client jar (e.g. {@code /mob/zombie.png}, {@code /misc/glint.png}), so {@code minecraft:mob/zombie.png} resolves
+ * to {@code /mob/zombie.png}.
  */
 public final class ResourceLocation implements Comparable<ResourceLocation> {
 
@@ -75,7 +75,7 @@ public final class ResourceLocation implements Comparable<ResourceLocation> {
     public String toClasspathPath() {
         String p = this.path.startsWith("/") ? this.path.substring(1) : this.path;
         if (DEFAULT_NAMESPACE.equals(this.namespace)) {
-            // Vanilla Beta assets live at the jar root; also accept modern-style "textures/..." prefixes.
+            // Vanilla Alpha assets live at the jar root; also accept modern-style "textures/..." prefixes.
             return "/" + (p.startsWith("textures/") ? p.substring("textures/".length()) : p);
         }
         return "/assets/" + this.namespace + "/" + p;

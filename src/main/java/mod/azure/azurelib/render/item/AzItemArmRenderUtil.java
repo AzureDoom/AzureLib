@@ -19,7 +19,7 @@ import mod.azure.azurelib.util.client.RenderUtils;
 
 /**
  * Utility for rendering the local player's arms in place of an item model's {@code leftArm}/{@code rightArm} bones in
- * first person. On Beta the player's model parts render through the GL matrix stack, so pending AzureLib vertices are
+ * first person. On Alpha the player's model parts render through the GL matrix stack, so pending AzureLib vertices are
  * flushed first and the bone's pose is pushed onto the GL matrix.
  */
 public class AzItemArmRenderUtil {
@@ -81,7 +81,7 @@ public class AzItemArmRenderUtil {
             return;
         }
 
-        // A private biped with vanilla player proportions; Beta's renderer keeps its own model in a field AzureLib
+        // A private biped with vanilla player proportions; Alpha's renderer keeps its own model in a field AzureLib
         // would need an accessor for, and the arm geometry is identical.
         HumanoidModel playerEntityModel = ARM_MODEL;
         PoseStack poseStack = context.poseStack();
@@ -156,7 +156,7 @@ public class AzItemArmRenderUtil {
 
         renderPart(arm, bone);
 
-        // Beta skins have no sleeve layer; the parameter is kept for parity with later versions.
+        // Alpha skins have no sleeve layer; the parameter is kept for parity with later versions.
         if (sleeve != null) {
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(

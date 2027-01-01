@@ -17,8 +17,7 @@ public abstract class MobEntityMixin_AzHitboxDamage {
     @ModifyVariable(
         method = "takeDamage(Lnet/minecraft/entity/Entity;I)Z",
         at = @At("HEAD"),
-        argsOnly = true,
-        name = "amount"
+        argsOnly = true
     )
     private int azurelib$applyHitboxes(int amount) {
         if (!(this instanceof AzHitboxHolder)) {

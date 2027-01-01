@@ -379,7 +379,7 @@ public final class AzMolangQueryContext implements MolangQueryContext {
         return Mth.lerp(partialTicks, Mc.prevZ(entity), Mc.z(entity));
     }
 
-    /** Eye height the way Beta's own look code computes it: {@code y + getEyeHeight()}. */
+    /** Eye height the way Alpha's own look code computes it: {@code y + getEyeHeight()}. */
     private double eyeY(Entity entity) {
         return lerpY(entity) + Mc.eyeHeight(entity);
     }
@@ -389,11 +389,11 @@ public final class AzMolangQueryContext implements MolangQueryContext {
     /**
      * Entities within {@code radius} blocks of the current entity, nearest first, as a Molang array.
      * <p>
-     * Walks the world's entity list rather than a bounding-box query: Beta worlds hold few entities, and it keeps this
+     * Walks the world's entity list rather than a bounding-box query: Alpha worlds hold few entities, and it keeps this
      * on {@link Mc}'s existing accessors.
      * </p>
      *
-     * @param filter      an entity id such as {@code minecraft:pig}, or {@code null} for all. Beta names entities
+     * @param filter      an entity id such as {@code minecraft:pig}, or {@code null} for all. Alpha names entities
      *                    differently ({@code Pig}), so see {@link #matchesEntityId}
      * @param includeSelf whether the current entity itself may be included
      */
@@ -452,10 +452,10 @@ public final class AzMolangQueryContext implements MolangQueryContext {
     }
 
     /**
-     * Whether {@code entity} has the given id. Beta registers entities by name rather than namespaced id, so both sides
-     * are compared case-insensitively with the {@code minecraft:} namespace dropped and any other namespace written as
-     * {@code modid.}: {@code 'minecraft:pig'} matches {@code Pig}. Names that differ from Bedrock's ({@code PigZombie})
-     * must be written the Beta way. Players match {@code 'minecraft:player'}.
+     * Whether {@code entity} has the given id. Alpha registers entities by name rather than namespaced id, so both
+     * sides are compared case-insensitively with the {@code minecraft:} namespace dropped and any other namespace
+     * written as {@code modid.}: {@code 'minecraft:pig'} matches {@code Pig}. Names that differ from Bedrock's
+     * ({@code PigZombie}) must be written the Alpha way. Players match {@code 'minecraft:player'}.
      *
      * @param normalizedId an id passed through {@link #normalizeEntityId}
      */
@@ -524,7 +524,7 @@ public final class AzMolangQueryContext implements MolangQueryContext {
     }
 
     /**
-     * Beta has no offhand, so hand 1 is always empty.
+     * Alpha has no offhand, so hand 1 is always empty.
      */
     @Override
     public double isItemEquipped(int hand) {
@@ -535,7 +535,7 @@ public final class AzMolangQueryContext implements MolangQueryContext {
     }
 
     /**
-     * Beta has no height maps worth distinguishing, so both height queries give the block above the highest non-air
+     * Alpha has no height maps worth distinguishing, so both height queries give the block above the highest non-air
      * block.
      */
     @Override

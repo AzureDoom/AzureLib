@@ -35,7 +35,7 @@ public class AzItemRendererRegistry {
 
     /**
      * Registers the item, and also tells AzureLib where its {@code models/item/<name>.json} (for {@code display}
-     * transforms) lives. Beta items have no registry name to derive it from.
+     * transforms) lives. Alpha items have no registry name to derive it from.
      */
     public static void register(
         Item item,

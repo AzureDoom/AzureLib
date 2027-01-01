@@ -7,7 +7,7 @@ import mod.azure.azurelib.core.math.IValue;
 import mod.azure.azurelib.platform.mc.Mc;
 
 /**
- * {@code query.is_name_any(name, ...)}: 1 if the entity's name is any of the given strings. Beta has no name tags, so
+ * {@code query.is_name_any(name, ...)}: 1 if the entity's name is any of the given strings. Alpha has no name tags, so
  * the name is the player name for players and the entity's registry name ({@code Pig}) otherwise. Case-sensitive.
  */
 public class IsNameAny extends AzQueryFunction {

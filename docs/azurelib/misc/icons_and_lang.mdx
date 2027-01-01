@@ -1,25 +1,30 @@
 ---
-title: Item Icons, Names and Sounds
+title: Item Icons and Sounds
 ---
 
-# Item Icons, Names and Sounds
+# Item Icons and Sounds
 
-Beta 1.7.3 has no way for mods to add item textures, translations or sounds by itself. AzureLib fills these gaps on Ornithe.
+Alpha has no way for mods to add item textures or sounds by itself. AzureLib fills these gaps on Ornithe.
 
-## Item names
+## Item names and lang files
 
-Put a lang file at `assets/<yourmodid>/lang/en_US.lang` in your mod. AzureLib loads every mod's lang file into Beta's translation table after vanilla's own, so you don't need any code for this:
+Alpha items have no names and no tooltips, so there is nothing to translate for them.
+
+For your own text, such as chat messages, put a lang file at `assets/<yourmodid>/lang/en_US.lang`. OSL's localization module loads it, not AzureLib:
 
 ```properties
-item.yourmodid.example_item.name=Example Item
-tile.yourmodid.example_block.name=Example Block
+message.yourmodid.gate_opened=The gate is open
 ```
 
-The keys come from the translation key you give the item or block with `setKey(...)` (`item.` / `tile.` + key + `.name`), so `item.setKey("yourmodid.example_item")` reads `item.yourmodid.example_item.name`. Beta only has English, so only `en_US.lang` (or `en_us.lang`) is read. Mods can also override vanilla strings this way.
+```java
+McClient.mc().gui.addChatMessage(L10n.get("message.yourmodid.gate_opened"));
+```
+
+`L10n` is `net.ornithemc.osl.localization.api.L10n`; add `"osl-localization": "*"` to the `depends` block of your `fabric.mod.json`.
 
 ## Item icons
 
-Beta draws every item icon (in the inventory, in the hand and when dropped) from a 16x16 slot of `/gui/items.png`. `AzItemIcons` puts your PNG into an unused slot and points the item at it, so all three places show it. Register on the client once your items exist, from the same `ItemEvents.REGISTER_ITEMS` listener you use for item renderers (see [Where to register things](../_homepage#where-to-register-things)):
+Alpha draws every item icon (in the inventory, in the hand and when dropped) from a 16x16 slot of `/gui/items.png`. `AzItemIcons` puts your PNG into an unused slot and points the item at it, so all three places show it. Register on the client once your items exist, from the same `ItemEvents.REGISTER_ITEMS` listener you use for item renderers (see [Where to register things](../_homepage#where-to-register-things)):
 
 ```java
 AzItemIcons.register(EXAMPLE_HELMET, new ResourceLocation("yourmodid", "textures/item/example_helmet.png"));
@@ -29,10 +34,10 @@ AzItemIcons.register(Item.DIAMOND_HELMET, new ResourceLocation("yourmodid", "tex
 ```
 
 <Callout variant="info">
-    - Icons are 16x16; larger PNGs are scaled down (nearest neighbour). Beta's dynamic textures are always 16x16, so high resolution texture packs show these icons at 16x16.
+    - Icons are 16x16; larger PNGs are scaled down (nearest neighbour). Alpha's dynamic textures are always 16x16, so high resolution texture packs show these icons at 16x16.
     - Free slots are picked when the game's texture manager is created, after every mod's items are registered, so they never clash with another item. Registering earlier just queues the icon.
     - `/gui/items.png` has a limited number of free slots, shared by every mod. Items using the same PNG share one slot. If none are left, AzureLib logs an error and the item keeps its old icon.
-    - `AzItemIcons` sets the item's sprite index. If your item picks its sprite itself (for example per damage value), call `AzItemIcons.reserve(texture)` from `client-init` and return `AzItemIcons.getSlot(texture)` from your override.
+    - `AzItemIcons` sets the item's sprite index. If your item picks its sprite itself (by overriding `getSprite(ItemStack)`), call `AzItemIcons.reserve(texture)` from `client-init` and return `AzItemIcons.getSlot(texture)` from your override.
 </Callout>
 
 ## Sounds
@@ -48,5 +53,4 @@ world.playSound(entity, "yourmodid.gun.fire", 1.0F, 1.0F); // assets/yourmodid/s
     - Like vanilla, trailing digits are dropped and files with the same name are picked at random: `hit1.ogg`, `hit2.ogg` and `hit3.ogg` all play as `yourmodid.hit`.
     - `assets/<yourmodid>/music/` adds background music and `assets/<yourmodid>/records/` adds record (streaming) sounds the same way.
     - Formats: `.ogg`, `.wav` and `.mus`. Folder and file names can't contain `.` before the extension.
-    - Beta has no packet for custom sounds, so a sound only plays on clients that play it themselves. Sound keyframes run on every client, so they're the easiest way to make sounds heard in multiplayer.
 </Callout>

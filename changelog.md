@@ -1,14 +1,14 @@
-v1.1.14
+v1.0.0
 
 ### Additions
-- N/A
+- First release for Minecraft Alpha 1.1.2_01 on Ornithe. Requires OSL 0.29.0 or newer.
 
 ### Fixes
-- Fixed a `Duplicate packet id:250` startup crash in development environments for mods that depend on AzureLib and use a newer OSL version.
+- N/A
 
 ### Changes
-- Updated OSL to 0.29.0.
+- Molang item names now come from OSL's item registry, such as `minecraft:diamond_sword`.
+- Lang files are loaded by OSL instead of AzureLib.
 
 ### Developer Notes
-- AzureLib's published POM no longer includes OSL dependencies. Mods depending on AzureLib must declare OSL themselves with `ploceus.dependOsl(project.osl_version)`.
-- OSL 0.29.0 or newer is recommended. If you still depend on an older AzureLib version, exclude the `net.ornithemc.osl-gen2` group from it to avoid the crash.
+- Register items through OSL's `ItemRegistry` if you want Molang queries to match them by name.

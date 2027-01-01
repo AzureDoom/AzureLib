@@ -302,14 +302,14 @@ public class AzArmorLayer<T extends MobEntity> implements AzRenderLayer<UUID, T>
         context.poseStack().scale(scaleX, scaleY, scaleZ);
     }
 
-    /** Beta's armor texture prefixes, indexed by {@link Mc#armorTextureIndex}. */
+    /** Alpha's armor texture prefixes, indexed by {@link Mc#armorTextureIndex}. */
     protected static final String[] ARMOR_PREFIXES = { "cloth", "chain", "iron", "diamond", "gold" };
 
     /**
-     * Gets the texture for a vanilla (non-AzureLib) armor piece, following Beta's {@code PlayerRenderer}:
+     * Gets the texture for a vanilla (non-AzureLib) armor piece, following Alpha's {@code PlayerRenderer}:
      * {@code /armor/<material>_1.png} for everything but leggings, which use {@code _2}.
      *
-     * @param type unused on Beta (there are no dyed overlays); kept for API parity
+     * @param type unused on Alpha (there are no dyed overlays); kept for API parity
      */
     public ResourceLocation getVanillaArmorResource(
         Entity entity,
@@ -395,7 +395,7 @@ public class AzArmorLayer<T extends MobEntity> implements AzRenderLayer<UUID, T>
 
     /**
      * The size of a biped armor part's cube, as 1.7.10's {@code ModelBox#posX1..posZ2} report it: the box's declared
-     * size <em>before</em> dilation (head 8x8x8, body 8x12x4, limbs 4x12x4). Beta keeps a part's cubes in a private
+     * size <em>before</em> dilation (head 8x8x8, body 8x12x4, limbs 4x12x4). Alpha keeps a part's cubes in a private
      * list, but biped parts always have these vanilla sizes. The dilation is deliberately left out, as in 1.7.10: the
      * bone-fitting maths divides the bone size by this, and including the dilation shrinks every piece.
      */

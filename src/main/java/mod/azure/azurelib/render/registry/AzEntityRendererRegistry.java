@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
 import mod.azure.azurelib.platform.mc.McClient;
 
 /**
- * Registers entity renderers with Beta's entity render dispatcher, replacing StationAPI's
+ * Registers entity renderers with Alpha's entity render dispatcher, replacing StationAPI's
  * {@code EntityRendererRegisterEvent}. Works for any renderer, AzureLib's
  * {@link mod.azure.azurelib.render.entity.AzEntityRenderer} or a vanilla one.
  * <p>
@@ -20,8 +20,8 @@ import mod.azure.azurelib.platform.mc.McClient;
  * AzEntityRendererRegistry.register(ExampleEntity.class, ExampleEntityRenderer::new);
  * }</pre>
  *
- * Calling it before or after the dispatcher exists both work. The renderer is created once, and Beta looks renderers up
- * by exact class first and then by superclass, so registering a base class also covers its subclasses that have no
+ * Calling it before or after the dispatcher exists both work. The renderer is created once, and Alpha looks renderers
+ * up by exact class first and then by superclass, so registering a base class also covers its subclasses that have no
  * renderer of their own.
  */
 public final class AzEntityRendererRegistry {

@@ -6,7 +6,7 @@ hide_meta: true
 <Callout variant="info">
     This page assumes you have exported the assets properly as per [How to Export Your Project](../blockbench/exporting_assets)
 
-    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/b1.7.3-ornithe/src/main/java/mod/azure/azexamples/items)
+    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/a1.1.2_01/src/main/java/mod/azure/azexamples/items)
 </Callout>
 
 ## Creating your Renderer
@@ -48,7 +48,7 @@ public class ExampleItemRenderer extends AzItemRenderer {
 
 Call `AzItemRendererRegistry#register()` on the client, once your items exist: from an OSL `ItemEvents.REGISTER_ITEMS` listener you add in your `client-init` entrypoint (see [Where to register things](../_homepage#where-to-register-things)). AzureLib then draws the item everywhere: in the GUI, in first and third person, and on the ground.
 
-AzureLib can't look up a Beta 1.7.3 item's Blockbench-exported item model (with its `display` transforms) by registry name the way it does on other versions. Pass its location when you register:
+AzureLib can't look up an Alpha item's Blockbench-exported item model (with its `display` transforms) by registry name the way it does on other versions. Pass its location when you register:
 
 ```java
 private static void registerItemRenderers() {
@@ -73,11 +73,11 @@ Only the `display` block of that file is used; the parent is ignored. `AzItemRen
 ```
 
 <Callout variant="info">
-    Beta 1.7.3 only distinguishes four contexts, which AzureLib maps to `GUI`, `GROUND`, `FIRST_PERSON_RIGHT_HAND` and `THIRD_PERSON_RIGHT_HAND`. If an item sits wrong in one of them, override `AzItemRenderer#applyBaseTransform`.
+    Alpha 1.1.2_01 only distinguishes four contexts, which AzureLib maps to `GUI`, `GROUND`, `FIRST_PERSON_RIGHT_HAND` and `THIRD_PERSON_RIGHT_HAND`. If an item sits wrong in one of them, override `AzItemRenderer#applyBaseTransform`.
 </Callout>
 
 <Callout variant="info">
-    Mod blocks don't get a block item of their own on Beta, so place an AzureLib-rendered block with a plain item of your own and register the renderer for that item (see [Block Entities](../blockentities/blockentities)).
+    Mod blocks don't get a block item of their own on Alpha, so place an AzureLib-rendered block with a plain item of your own and register the renderer for that item (see [Block Entities](../blockentities/blockentities)).
 </Callout>
 
 To keep a flat sprite in one context while AzureLib draws the model everywhere else, use `useVanillaRenderingIn` on the config builder, for example `.useVanillaRenderingIn(AzItemDisplayContext.GUI)` together with an item icon from [`AzItemIcons`](../misc/icons_and_lang#item-icons).

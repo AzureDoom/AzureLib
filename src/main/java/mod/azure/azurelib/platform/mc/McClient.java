@@ -26,10 +26,11 @@ import javax.annotation.Nullable;
 
 import mod.azure.azurelib.mixins.client.accessor.BlockEntityRenderDispatcherAccessor;
 import mod.azure.azurelib.mixins.client.accessor.EntityRenderDispatcherAccessor;
+import mod.azure.azurelib.util.client.AzRenderedEntity;
 
 /**
  * Client-side counterpart of {@link Mc}: the single place AzureLib touches the game instance, the render dispatcher and
- * vanilla model parts. Member accesses are annotated with their MCP (b1.7.3) names for checking against Feather.
+ * vanilla model parts. Member accesses are annotated with their MCP (a1.1.2_01) names for checking against Feather.
  */
 public final class McClient {
 
@@ -65,7 +66,7 @@ public final class McClient {
         Minecraft mc = mc();
         if (mc == null)
             return null;
-        return mc.camera != null ? mc.camera : mc.player;
+        return mc.player;
     }
 
     public static boolean isLocalWorld() {
@@ -86,8 +87,7 @@ public final class McClient {
     }
 
     public static int moonPhase() {
-        World world = world();
-        return world == null ? 0 : (int) (Mc.time(world) / 24000L % 8L + 8L) % 8;
+        return 0;
     }
 
     public static TextRenderer textRenderer() {
@@ -290,17 +290,23 @@ public final class McClient {
         MobEntity entity = holder != null ? holder : player();
         if (entity == null || stack == null)
             return;
-        EntityRenderDispatcher.INSTANCE.itemInHandRenderer.render(entity, stack);
+        MobEntity previous = AzRenderedEntity.holder();
+        AzRenderedEntity.set(entity);
+        try {
+            EntityRenderDispatcher.INSTANCE.itemInHandRenderer.render(stack);
+        } finally {
+            AzRenderedEntity.set(previous);
+        }
     }
 
     public static void bindPlayerSkin(PlayerEntity player) {
         Minecraft mc = mc();
-        int id = mc.textureManager.loadHttpTexture(player.httpTexture1, "/mob/char.png");
+        int id = mc.textureManager.loadHttpTexture(player.httpTexture1, player.getTexture());
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
     }
 
     /**
-     * Mirrors Beta's own held-item check: item ids below 256 are blocks, and only blocks whose render type the block
+     * Mirrors Alpha's own held-item check: item ids below 256 are blocks, and only blocks whose render type the block
      * renderer can draw as a cube are rendered in 3D.
      */
     // ---- Item icons (see AzItemIcons) ----
@@ -312,7 +318,7 @@ public final class McClient {
 
     /** The item's icon index in /gui/items.png for a damage value. MCP: Item.getIconFromDamage */
     public static int itemSprite(Item item, int damage) {
-        return item.getSprite(damage);
+        return item.getSprite(new ItemStack(item.id, 1, damage));
     }
 
     /** Points the item at an icon index in /gui/items.png. MCP: Item.setIconIndex */

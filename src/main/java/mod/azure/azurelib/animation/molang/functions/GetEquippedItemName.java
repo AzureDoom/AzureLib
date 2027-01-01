@@ -8,9 +8,8 @@ import mod.azure.azurelib.util.AzEquipmentSlot;
 
 /**
  * {@code query.get_equipped_item_name([hand])}: the name of the item in the hand ({@code 'main_hand'} or 0, the
- * default; {@code 'off_hand'} or 1), as a string: Beta's item key, so {@code q.get_equipped_item_name == 'bow'} works
- * as in Bedrock, but other items use Beta's names ({@code 'swordDiamond'}, not {@code 'diamond_sword'}). An empty hand
- * gives {@code ''}, and in Beta the offhand is always empty.
+ * default; {@code 'off_hand'} or 1), as a string without its namespace, as in Bedrock: {@code 'bow'},
+ * {@code 'diamond_sword'}. An empty hand gives {@code ''}, and in Alpha the offhand is always empty.
  */
 public class GetEquippedItemName extends AzQueryFunction implements MolangObjectValue {
 

@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 /**
  * Shared bookkeeping for AzureLib's renderer registries.
  * <p>
- * Beta's render dispatchers are singletons created during client startup, and mods may register renderers before or
+ * Alpha's render dispatchers are singletons created during client startup, and mods may register renderers before or
  * after that happens. Registrations made before the dispatcher exists are queued and installed when it is constructed;
  * registrations made afterwards are installed immediately. Renderers are created from their suppliers at install time,
  * on the client thread.

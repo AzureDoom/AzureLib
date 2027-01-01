@@ -6,7 +6,7 @@ hide_meta: true
 <Callout variant="info">
     This page assumes you have exported the assets properly as per [How to Export Your Project](../blockbench/exporting_assets)
 
-    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/b1.7.3-ornithe/src/main/java/mod/azure/azexamples/items/armors)
+    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/a1.1.2_01/src/main/java/mod/azure/azexamples/items/armors)
 </Callout>
 # How to create static Armor
 
@@ -54,7 +54,7 @@ private static void registerItemRenderers() {
 ```
 
 <Callout variant="info">
-    Beta 1.7.3 has no armor model hook, so AzureLib draws registered armor from a mixin into the player renderer's armor passes, in place of the vanilla armor model. Armor items must extend Beta 1.7.3's `ArmorItem`, because Beta 1.7.3 only renders armor passes for armor items. You can also register vanilla armor (for example `Item.DIAMOND_HELMET`) to replace its look.
+    Alpha 1.1.2_01 has no armor model hook, so AzureLib draws registered armor from a mixin into the player renderer's armor passes, in place of the vanilla armor model. Armor items must extend Alpha 1.1.2_01's `ArmorItem`, because Alpha 1.1.2_01 only renders armor passes for armor items. You can also register vanilla armor (for example `Item.DIAMOND_HELMET`) to replace its look.
 
-    For the inventory icon, register a 16x16 PNG with `AzItemIcons.register(item, new ResourceLocation("yourmodid", "textures/item/example_helmet.png"))` in the same client listener; see [Item Icons, Names and Sounds](../misc/icons_and_lang#item-icons). This also works for vanilla armor you replace.
+    For the inventory icon, register a 16x16 PNG with `AzItemIcons.register(item, new ResourceLocation("yourmodid", "textures/item/example_helmet.png"))` in the same client listener; see [Item Icons and Sounds](../misc/icons_and_lang#item-icons). This also works for vanilla armor you replace.
 </Callout>

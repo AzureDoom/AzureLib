@@ -166,7 +166,7 @@ public class AzBlockAndItemLayer<K, T> implements AzRenderLayer<K, T> {
     }
 
     /**
-     * Positions a vanilla (non-AzureLib) item at the bone the way Beta's biped renderer positions a held item at the
+     * Positions a vanilla (non-AzureLib) item at the bone the way Alpha's biped renderer positions a held item at the
      * hand: blocks as small tilted cubes, tools and swords diagonally at 0.625 scale, everything else as a 0.375 scale
      * sprite. Override to adjust for models whose hand bones are oriented differently.
      */
@@ -190,10 +190,10 @@ public class AzBlockAndItemLayer<K, T> implements AzRenderLayer<K, T> {
     }
 
     /**
-     * Positions a held block the way Beta's biped renderer does ({@code RenderBiped#renderEquippedItems}): a 0.375
+     * Positions a held block the way Alpha's biped renderer does ({@code RenderBiped#renderEquippedItems}): a 0.375
      * scale cube tilted 20 degrees forward and turned 45 degrees. The leading 180-degree turn about Z converts
-     * AzureLib's Bedrock-style bone space (where +X and +Y point the opposite way to Beta's model space) into the space
-     * vanilla's held-item renderer expects; it is a rotation rather than a mirror, so faces keep their winding.
+     * AzureLib's Bedrock-style bone space (where +X and +Y point the opposite way to Alpha's model space) into the
+     * space vanilla's held-item renderer expects; it is a rotation rather than a mirror, so faces keep their winding.
      * <p>
      * Without StationAPI there is no Arsenic renderer applying a JSON {@code thirdperson_righthand} transform, so the
      * full vanilla placement is applied here. Override to adjust for models whose hand bones are oriented differently.
@@ -218,7 +218,7 @@ public class AzBlockAndItemLayer<K, T> implements AzRenderLayer<K, T> {
         context.poseStack().scale(0.5f, 0.5f, 0.5f);
 
         beginVanillaRender(context);
-        // Beta's held-item renderer draws block items as 3D blocks (binding terrain.png itself).
+        // Alpha's held-item renderer draws block items as 3D blocks (binding terrain.png itself).
         McClient.renderVanillaItem(
             animatable instanceof MobEntity ? (MobEntity) animatable : null,
             new ItemStack(Mc.blockId(blockState.getBlock()), 1, blockState.getMeta())

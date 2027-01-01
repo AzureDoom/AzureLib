@@ -229,7 +229,7 @@ public abstract class AzItemRenderer {
             config.getRenderType(itemContext.currentEntity(), stack),
             config.alpha(stack)
         );
-        boolean withGlint = false; // Beta has no enchantments
+        boolean withGlint = false; // Alpha has no enchantments
         VertexConsumer buffer = AzBufferSource.getFoilBuffer(source, renderType, withGlint);
 
         itemContext.setTransformType(transformType);

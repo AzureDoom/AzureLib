@@ -13,8 +13,8 @@ The `AzBlockAndItemLayer` handles the rendering logic for these elements by:
 - Applying transformations specific to the bones associated with items/blocks.
 - Rendering the correct visuals for **items** and **blocks**:
     - Items with an AzureLib item renderer are drawn by AzureLib, using the display context from `getTransformTypeForStack` and the item's Blockbench `display` transforms.
-    - Other items go through Beta 1.7.3's held-item renderer, positioned the way Beta 1.7.3's biped renderer holds them: tools and swords diagonally, flat items as small sprites, and block items as a small tilted cube. Override `applyVanillaHandTransforms` (items) or `applyVanillaBlockInHandTransforms` (block items) if your hand bones are oriented differently.
-    - Vanilla rendering draws through the OpenGL matrix stack, so the layer flushes AzureLib's pending vertices and pushes the bone's pose onto the GL matrix before handing over. Beta 1.7.3's held-item renderer needs a living holder, so items only render on `MobEntity` animatables, and blocks are an `AzBlockState` (block plus metadata) because Beta 1.7.3 has no block states.
+    - Other items go through Alpha 1.1.2_01's held-item renderer, positioned the way Alpha 1.1.2_01's biped renderer holds them: tools and swords diagonally, flat items as small sprites, and block items as a small tilted cube. Override `applyVanillaHandTransforms` (items) or `applyVanillaBlockInHandTransforms` (block items) if your hand bones are oriented differently.
+    - Vanilla rendering draws through the OpenGL matrix stack, so the layer flushes AzureLib's pending vertices and pushes the bone's pose onto the GL matrix before handing over. The renderer needs a living holder, so items only render on `MobEntity` animatables, and blocks are an `AzBlockState` (block plus metadata) because Alpha 1.1.2_01 has no block states.
 
 <Callout variant="info">
     To place an item or block at an exact point on a bone (an offset, a rotation, or a Blockbench locator) rather than on the whole bone, use the [Attachment Layer](../../bone_sockets#rendering-attachments) instead.
@@ -118,7 +118,11 @@ The `AzBlockAndItemLayer` provides several methods to define relationships betwe
 
 ### Example Use Case
 
-**Scenario**: Say you have an entity model where the right hand holds a sword, and the left hand holds a shield.
+**Scenario**: Say you have an entity model where the right hand holds a sword, and the left hand can show a second item.
+
+<Callout variant="info">
+    Alpha has no off hand, so `AzEquipmentSlot.OFFHAND.getStack(...)` always returns `null` and nothing renders on that bone. Return an `ItemStack` your entity stores itself to show something there.
+</Callout>
 
 1. Define bones in your model called `rightHandBone` and `leftHandBone`.
 2. Associate the bones with your entity's inventory slots using `itemStackForBone`.

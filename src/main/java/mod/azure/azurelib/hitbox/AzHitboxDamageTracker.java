@@ -16,7 +16,7 @@ import mod.azure.azurelib.platform.mc.Mc;
 /**
  * Matches incoming damage to the hitbox that caused it.
  * <p>
- * Beta has no {@code DamageSource}: {@code MobEntity#damage(Entity, int)} only receives an attacker, and projectiles
+ * Alpha has no {@code DamageSource}: {@code MobEntity#damage(Entity, int)} only receives an attacker, and projectiles
  * pass their shooter rather than themselves. So instead of reading the source, AzureLib tracks what is happening on
  * this thread when the damage lands:
  * <ul>
@@ -25,7 +25,7 @@ import mod.azure.azurelib.platform.mc.Mc;
  * <li>a projectile hit runs inside the projectile's tick, which {@link AzHitboxCollision} brackets.</li>
  * </ul>
  * Claims are keyed by {@link PlayerEntity} rather than the server player class, which does not exist on the client,
- * because Beta single player runs the "server" logic on the client.
+ * because Alpha single player runs the "server" logic on the client.
  */
 public final class AzHitboxDamageTracker {
 

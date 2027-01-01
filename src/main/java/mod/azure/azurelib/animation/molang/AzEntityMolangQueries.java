@@ -25,9 +25,9 @@ import mod.azure.azurelib.util.math.Mth;
  * whenever its entity changes, which also means items and blocks never see a value memoized for the last entity.
  * </p>
  * <p>
- * Minecraft is reached through {@link Mc} and {@link McClient}. Queries for things Beta 1.7.3 (Ornithe) doesn't have
- * (sprinting, invisibility, silent entities, spectators, gravity toggles, gliding, leashes, babies, item use, blocking,
- * experience) still bind, to a constant: 0, or 1 for {@code has_gravity}.
+ * Minecraft is reached through {@link Mc} and {@link McClient}. Queries for things Alpha 1.1.2_01 (Ornithe) doesn't
+ * have (sprinting, invisibility, silent entities, spectators, gravity toggles, gliding, leashes, babies, item use,
+ * blocking, experience) still bind, to a constant: 0, or 1 for {@code has_gravity}.
  * </p>
  */
 public final class AzEntityMolangQueries {
@@ -40,7 +40,7 @@ public final class AzEntityMolangQueries {
     private static final double TICKS_PER_SECOND = 20;
 
     /**
-     * Beta's horizontal facing index (0 south, 1 west, 2 north, 3 east) to the 3D direction index Bedrock and later
+     * Alpha's horizontal facing index (0 south, 1 west, 2 north, 3 east) to the 3D direction index Bedrock and later
      * versions use (2 north, 3 south, 4 west, 5 east).
      */
     private static final int[] FACING_TO_3D = { 3, 4, 2, 5 };
@@ -51,7 +51,7 @@ public final class AzEntityMolangQueries {
         flag(MolangQueries.IS_INVISIBLE, entity -> false),
         flag(MolangQueries.IS_SNEAKING, Mc::isSneaking),
         flag(MolangQueries.IS_SPRINTING, entity -> false),
-        // No swimming pose in Beta, so any entity afloat in water counts as swimming.
+        // No swimming pose in Alpha, so any entity afloat in water counts as swimming.
         flag(MolangQueries.IS_SWIMMING, AzEntityMolangQueries::isSwimming),
         flag(MolangQueries.IS_RIDING, Mc::isRiding),
         flag(MolangQueries.HAS_RIDER, Mc::hasPassenger),
@@ -128,7 +128,7 @@ public final class AzEntityMolangQueries {
         livingValue(MolangQueries.MAX_HEALTH, Mc::maxHealth),
         livingValue(MolangQueries.YAW_SPEED, living -> Mc.yaw(living) - Mc.prevYaw(living)),
         livingValue(MolangQueries.MODEL_SCALE, living -> 1),
-        // No swim animation progress in Beta, so this is fully in or fully out.
+        // No swim animation progress in Alpha, so this is fully in or fully out.
         livingValue(MolangQueries.SWIM_AMOUNT, living -> isSwimming(living) ? 1 : 0),
         livingValue(MolangQueries.DEATH_TICKS, living -> {
             int deathTime = Mc.deathTime(living);
@@ -149,7 +149,7 @@ public final class AzEntityMolangQueries {
         livingValue(MolangQueries.ITEM_MAX_USE_DURATION, living -> 0),
 
         // These change within a tick, so they are evaluated on every read rather than memoized.
-        // A Beta living entity's yaw is its head yaw; the body turns separately.
+        // An Alpha living entity's yaw is its head yaw; the body turns separately.
         live(livingValue(MolangQueries.HEAD_YAW, living -> {
             float partialTicks = CONTEXT.partialTicks();
             return Mth.lerp(partialTicks, Mc.prevHeadYaw(living), Mc.headYaw(living))

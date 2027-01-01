@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import mod.azure.azurelib.hitbox.client.AzHitboxClientTicker;
 
-/** Beta's stand-in for 1.7.10's {@code ClientTickEvent} registration. MCP: {@code Minecraft#runTick}. */
+/** Alpha's stand-in for 1.7.10's {@code ClientTickEvent} registration. MCP: {@code Minecraft#runTick}. */
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin_AzHitboxClientTick {
 

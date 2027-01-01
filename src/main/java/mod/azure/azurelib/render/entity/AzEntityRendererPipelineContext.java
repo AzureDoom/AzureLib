@@ -37,9 +37,9 @@ public class AzEntityRendererPipelineContext<T extends Entity> extends AzRendere
         RenderType defaultRenderType,
         float alpha
     ) {
-        boolean translucent = false; // Beta has no invisibility
+        boolean translucent = false; // Alpha has no invisibility
         boolean visibleBody = true;
-        boolean glowing = false; // Beta has no glowing effect
+        boolean glowing = false; // Alpha has no glowing effect
         boolean hurtOrDead = animatable instanceof MobEntity && (Mc.hurtTime((MobEntity) animatable) > 1
             || Mc.health((MobEntity) animatable) <= 0);
 

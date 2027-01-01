@@ -1,7 +1,7 @@
 package mod.azure.azurelib.util.client;
 
 /**
- * Tracks the current frame's partial tick. Beta keeps it in a private timer and has no render-tick event.
+ * Tracks the current frame's partial tick. Alpha keeps it in a private timer and has no render-tick event.
  */
 public final class AzRenderTick {
 

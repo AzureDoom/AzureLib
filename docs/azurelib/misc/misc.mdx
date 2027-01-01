@@ -164,13 +164,13 @@ AzEntityRendererConfig.builder(MODEL, TEXTURE)
     .build();
 ```
 
-`RenderType` here is AzureLib's own `mod.azure.azurelib.render.vertex.RenderType`; Beta 1.7.3 has no vanilla render types, so AzureLib provides the same factory methods (`entityCutout`, `entityTranslucent`, `eyes`, ...).
+`RenderType` here is AzureLib's own `mod.azure.azurelib.render.vertex.RenderType`; Alpha 1.1.2_01 has no vanilla render types, so AzureLib provides the same factory methods (`entityCutout`, `entityTranslucent`, `eyes`, ...).
 
 If you only set `setBoneTextureOverrideProvider`, AzureLib will pick a default render type for the overridden texture. Use `setBoneRenderTypeOverrideProvider` only when the bone needs special rendering behavior, such as emissive-style rendering.
 
 ## Render 3D Item in GUI instead of 2D texture for Armor
 
-Also register an item renderer for your armor item by calling `AzItemRendererRegistry#register()` on the client, from the same `ItemEvents.REGISTER_ITEMS` listener you use for your other item renderers (see [Where to register things](../_homepage#where-to-register-things)). That replaces the item's icon with the model in every context; pass the item model JSON that holds its display transforms, since AzureLib can't look it up by registry name on Beta 1.7.3.
+Also register an item renderer for your armor item by calling `AzItemRendererRegistry#register()` on the client, from the same `ItemEvents.REGISTER_ITEMS` listener you use for your other item renderers (see [Where to register things](../_homepage#where-to-register-things)). That replaces the item's icon with the model in every context; pass the item model JSON that holds its display transforms, since AzureLib can't look it up by registry name on Alpha 1.1.2_01.
 
 ```java
 private static void registerItemRenderers() {

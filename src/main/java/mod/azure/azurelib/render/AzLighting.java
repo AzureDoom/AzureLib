@@ -8,7 +8,7 @@ import java.nio.FloatBuffer;
 import mod.azure.azurelib.render.vertex.GlStateManager;
 
 /**
- * Fixed-function item lighting, equivalent to vanilla's {@code RenderHelper} (Beta and 1.7.10 share the same two light
+ * Fixed-function item lighting, equivalent to vanilla's {@code RenderHelper} (Alpha and 1.7.10 share the same two light
  * setup). Re-implemented with raw GL calls so AzureLib does not depend on that class's mapped names.
  */
 public final class AzLighting {

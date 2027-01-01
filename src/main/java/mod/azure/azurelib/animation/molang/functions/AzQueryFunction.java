@@ -17,13 +17,12 @@ import mod.azure.azurelib.util.AzEquipmentSlot;
  * Base for AzureLib's query functions that need Minecraft types: string arguments naming slots, items and tags, and
  * entity results. They read the entity bound in {@link AzMolangQueryContext}, so they follow the arrow operator.
  * <p>
- * In Beta an empty slot is a {@code null} stack, so the helpers here return {@code null} for empty and callers check
+ * In Alpha an empty slot is a {@code null} stack, so the helpers here return {@code null} for empty and callers check
  * with {@link #isEmpty(ItemStack)}.
  * </p>
  * <p>
- * Vanilla Beta has no namespaced item ids and no item tags. Item names are Beta's own item keys, taken from the
- * translation key through {@link Mc#itemKey}: {@code bow}, {@code swordDiamond}, {@code pickaxeIron}. Tag queries match
- * nothing.
+ * Item ids come from OSL's item registry ({@code minecraft:bow}, {@code minecraft:diamond_sword}). Alpha has no item
+ * tags, so tag queries match nothing.
  * </p>
  */
 public abstract class AzQueryFunction extends ContextQueryFunction {
@@ -53,7 +52,7 @@ public abstract class AzQueryFunction extends ContextQueryFunction {
      * An equipment slot argument: a Bedrock slot name ({@code 'slot.weapon.mainhand'}, {@code 'slot.weapon.offhand'},
      * {@code 'slot.armor.head'}, {@code 'slot.armor.chest'}, {@code 'slot.armor.legs'}, {@code 'slot.armor.feet'}), a
      * hand name ({@code 'main_hand'} / {@code 'off_hand'}), or 0 / 1 for the hands. The offhand is accepted but always
-     * empty in Beta.
+     * empty in Alpha.
      *
      * @return the slot, {@code fallback} if the argument is missing, or {@code null} for an unknown name
      */
@@ -119,8 +118,8 @@ public abstract class AzQueryFunction extends ContextQueryFunction {
     }
 
     /**
-     * @return the stack's item name as {@code minecraft:<key>} ({@code minecraft:bow}, {@code minecraft:swordDiamond}),
-     *         or {@code null} for an empty stack or an item without a key
+     * @return the stack's item name as its namespaced id ({@code minecraft:bow}, {@code minecraft:diamond_sword}), or
+     *         {@code null} for an empty stack or an item without a key
      */
     protected static String itemId(ItemStack stack) {
         if (isEmpty(stack)) {
@@ -128,13 +127,13 @@ public abstract class AzQueryFunction extends ContextQueryFunction {
         }
 
         String key = Mc.itemKey(Mc.item(stack));
-        return key == null ? null : "minecraft:" + key;
+        return key;
     }
 
     /**
-     * Whether {@code stack}'s item is {@code name}. Beta items have no namespace, so any namespace on {@code name} is
-     * ignored and the key is compared case-insensitively: {@code 'minecraft:bow'}, {@code 'bow'} and
-     * {@code 'swordDiamond'} all work.
+     * Whether {@code stack}'s item is {@code name}. Ids come from OSL's item registry and are compared
+     * case-insensitively. Without a namespace only the path is compared, so {@code 'minecraft:bow'} and {@code 'bow'}
+     * both work.
      */
     protected static boolean isItemNamed(ItemStack stack, String name) {
         if (isEmpty(stack) || name == null || name.isEmpty()) {
@@ -142,11 +141,17 @@ public abstract class AzQueryFunction extends ContextQueryFunction {
         }
 
         String key = Mc.itemKey(Mc.item(stack));
-        return key != null && key.equalsIgnoreCase(name.substring(name.indexOf(':') + 1));
+        if (key == null) {
+            return false;
+        }
+
+        return name.indexOf(':') >= 0
+            ? key.equalsIgnoreCase(name)
+            : key.substring(key.indexOf(':') + 1).equalsIgnoreCase(name);
     }
 
     /**
-     * Item tags don't exist in vanilla Beta, so no item is in any tag.
+     * Item tags don't exist in vanilla Alpha, so no item is in any tag.
      */
     protected boolean hasItemTag(ItemStack stack, String name) {
         return false;

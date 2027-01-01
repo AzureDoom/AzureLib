@@ -17,7 +17,7 @@ import mod.azure.azurelib.util.ResourceLocation;
  * Every factory is memoized per texture, so - exactly as on modern versions - two calls with the same texture return
  * the same instance and render types can be compared with {@code ==}.
  * <p>
- * On Beta a render type translates into fixed-function GL state, applied by {@link #setupRenderState()} and undone by
+ * On Alpha a render type translates into fixed-function GL state, applied by {@link #setupRenderState()} and undone by
  * {@link #clearRenderState()} around each draw issued by {@link AzBufferSource}.
  */
 public final class RenderType {

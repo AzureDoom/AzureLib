@@ -16,7 +16,7 @@ import mod.azure.azurelib.render.vertex.PoseStack;
 import mod.azure.azurelib.util.math.BlockPos;
 
 /**
- * Base block entity renderer for AzureLib-animated block entities on Beta 1.7.3. Register it from your
+ * Base block entity renderer for AzureLib-animated block entities on Alpha 1.1.2_01. Register it from your
  * {@code client-init} entrypoint with
  * {@code AzBlockEntityRendererRegistry.register(MyBlockEntity.class, MyBlockEntityRenderer::new)}.
  *
@@ -45,7 +45,7 @@ public abstract class AzBlockEntityRenderer<T extends BlockEntity> extends Block
     }
 
     /**
-     * Beta's block entity render entry point. MAPPING: BlockEntityRenderer#render(BlockEntity, double, double, double,
+     * Alpha's block entity render entry point. MAPPING: BlockEntityRenderer#render(BlockEntity, double, double, double,
      * float). MCP: TileEntitySpecialRenderer.renderTileEntityAt.
      */
     @Override

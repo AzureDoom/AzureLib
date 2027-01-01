@@ -147,7 +147,7 @@ public class AzBlockEntityModelRenderer<T extends BlockEntity> extends AzModelRe
         if (Mc.world(block) == null)
             return Direction.NORTH;
 
-        // Beta has no block state properties. Most rotatable blocks store their facing in the metadata using the side
+        // Alpha has no block state properties. Most rotatable blocks store their facing in the metadata using the side
         // indices 2-5 (north, south, west, east); override this method for other layouts.
         int meta = Mc.blockMeta(Mc.world(block), Mc.x(block), Mc.y(block), Mc.z(block));
 

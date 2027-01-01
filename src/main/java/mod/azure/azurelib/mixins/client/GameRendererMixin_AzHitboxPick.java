@@ -19,7 +19,7 @@ import mod.azure.azurelib.platform.mc.Mc;
 /**
  * Crosshair picking against bone hitboxes.
  * <p>
- * MCP: {@code EntityRenderer#getMouseOver(float)}; Beta's client world is a plain {@code World}.
+ * MCP: {@code EntityRenderer#getMouseOver(float)}; Alpha's client world is a plain {@code World}.
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin_AzHitboxPick {
@@ -58,16 +58,6 @@ public abstract class GameRendererMixin_AzHitboxPick {
     )
     private HitResult azurelib$clipHitboxes(Box box, Vec3d from, Vec3d _to) {
         return AzHitboxCollision.clip(box, from, _to, () -> Mc.clipBox(box, from, _to));
-    }
-
-    @Redirect(
-        method = "pick", at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/util/math/Box;contains(Lnet/minecraft/util/math/Vec3d;)Z"
-        )
-    )
-    private boolean azurelib$containsHitboxes(Box box, Vec3d vec) {
-        return AzHitboxCollision.contains(box, vec, () -> Mc.boxContains(box, vec));
     }
 
     @Inject(method = "pick", at = @At("RETURN"))

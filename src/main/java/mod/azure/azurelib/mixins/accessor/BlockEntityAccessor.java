@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 import java.util.Map;
 
-/** Access to Beta's block entity class registry (MCP: TileEntity's static maps). */
+/** Access to Alpha's block entity class registry (MCP: TileEntity's static maps). */
 @Mixin(BlockEntity.class)
 public interface BlockEntityAccessor {
 

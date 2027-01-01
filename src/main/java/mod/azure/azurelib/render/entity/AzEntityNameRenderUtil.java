@@ -10,7 +10,7 @@ import mod.azure.azurelib.platform.mc.McClient;
 import mod.azure.azurelib.render.vertex.GlStateManager;
 
 /**
- * Name tags. Beta only ever draws names above other players (there are no custom name tags), so that is what
+ * Name tags. Alpha only ever draws names above other players (there are no custom name tags), so that is what
  * {@link #shouldShowName(Entity)} reports; renderers can draw any text with
  * {@link #renderNameTag(Entity, String, double, double, double)}.
  */
@@ -25,7 +25,7 @@ public final class AzEntityNameRenderUtil {
     }
 
     /**
-     * The text Beta would draw for this entity: the player name, or {@code null}. MAPPING: PlayerEntity#name. MCP:
+     * The text Alpha would draw for this entity: the player name, or {@code null}. MAPPING: PlayerEntity#name. MCP:
      * EntityPlayer.username.
      */
     public static String nameOf(Entity entity) {
@@ -40,7 +40,7 @@ public final class AzEntityNameRenderUtil {
     }
 
     /**
-     * Draws text above the entity, the way Beta's {@code LivingEntityRenderer} draws player names.
+     * Draws text above the entity, the way Alpha's {@code LivingEntityRenderer} draws player names.
      */
     public static void renderNameTag(Entity entity, String text, double x, double y, double z) {
         double maxDistance = Mc.isSneaking(entity) ? 32.0D : 64.0D;

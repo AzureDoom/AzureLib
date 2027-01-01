@@ -33,7 +33,7 @@ public final class AzureLibUtil {
     /**
      * Returns the stack's AzureLib data compound, creating it if needed.
      * <p>
-     * Beta stacks have no NBT of their own; this is the compound added by
+     * Alpha stacks have no NBT of their own; this is the compound added by
      * {@link mod.azure.azurelib.mixins.ItemStackMixin_AzItemStackData}.
      */
     public static NbtCompound getOrCreateTag(ItemStack stack) {
@@ -41,7 +41,7 @@ public final class AzureLibUtil {
     }
 
     /**
-     * Minecraft Beta represents an empty slot as a {@code null} stack. This also treats stacks with no item or a
+     * Minecraft Alpha represents an empty slot as a {@code null} stack. This also treats stacks with no item or a
      * non-positive size as empty, like later versions' {@code ItemStack#isEmpty()}.
      */
     public static boolean isEmpty(@Nullable ItemStack stack) {

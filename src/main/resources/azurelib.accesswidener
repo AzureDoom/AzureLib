@@ -1,5 +1,8 @@
 accessWidener	v2	named
 accessible field net/minecraft/entity/Entity fallDistance F
-# Hitboxes: Beta's Box and Vec3d constructors are private; AzureLib builds unpooled instances (see Mc#box, Mc#vec).
+accessible field net/minecraft/entity/Entity inWater Z
+accessible field net/minecraft/entity/Entity world Lnet/minecraft/world/World;
+accessible method net/minecraft/entity/Entity getEyeHeight ()F
+# Hitboxes: Alpha's Box and Vec3d constructors are private; AzureLib builds unpooled instances (see Mc#box, Mc#vec).
 accessible method net/minecraft/util/math/Box <init> (DDDDDD)V
 accessible method net/minecraft/util/math/Vec3d <init> (DDD)V

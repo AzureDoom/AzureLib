@@ -87,7 +87,7 @@ private static final AzSequence SLAM = AzSequence.builder()
     .build();
 ```
 
-Events are not sent to the client. They are delivered by an `AzSequencePlayer`, which counts ticks on whichever side ticks it, so they can drive server-side logic such as damage:
+Events are delivered by an `AzSequencePlayer`, which counts the game ticks you give it, so they can drive game logic such as damage:
 
 ```java
 private final AzSequencePlayer attackPlayer = AzSequencePlayer.forEntity(this, "base", (sequence, event) -> {
@@ -103,7 +103,7 @@ public void startSlam() {
 @Override
 public void tick() {
     super.tick();
-    if (!Mc.isClientSide(this.world)) { // the server, or the single player world
+    if (!Mc.isClientSide(this.world)) { // the single player world
         attackPlayer.tick();
     }
 }

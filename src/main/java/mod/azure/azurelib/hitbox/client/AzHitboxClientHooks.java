@@ -40,7 +40,7 @@ public final class AzHitboxClientHooks {
     private static final Set<String> WARNED_MISSING = new HashSet<>();
 
     /**
-     * Beta single player has no integrated server: the client world is the authoritative world and holds the same
+     * Alpha single player has no integrated server: the client world is the authoritative world and holds the same
      * entity objects the renderer captures into. Poses never need reporting there and claims are handled in place.
      */
     private static boolean isMultiplayer(World world) {
@@ -420,7 +420,7 @@ public final class AzHitboxClientHooks {
 
     /**
      * Draws the hitboxes as lines. The GL matrix is translated to the entity, so world corners are offset by its
-     * position. Uses immediate-mode GL rather than Beta's {@code Tessellator}, like {@code AzBufferSource}.
+     * position. Uses immediate-mode GL rather than Alpha's {@code Tessellator}, like {@code AzBufferSource}.
      */
     private static void renderDebug(Entity entity, AzHitboxState state) {
         AzOrientedBox[] boxes = state.worldBoxes(entity);

@@ -24,7 +24,7 @@ import mod.azure.azurelib.util.client.ClientUtils;
 /**
  * Plays an {@link AzCommand} on the animators of one item stack.
  * <p>
- * Stacks are identified by the UUID AzureLib keeps in its own per-stack data. Beta's item sync only carries id, count
+ * Stacks are identified by the UUID AzureLib keeps in its own per-stack data. Alpha's item sync only carries id, count
  * and damage, so the client usually doesn't know the server's UUID for a stack when this packet arrives. The packet
  * therefore also carries the holder's entity id and the item id: if no animator is known under the UUID, the client
  * finds the matching stack in the holder's hand or armor, adopts the server's UUID for it (moving any animator it

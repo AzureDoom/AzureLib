@@ -47,7 +47,7 @@ public abstract class AzItemAnimator extends AzAnimator<UUID, ItemStack> {
         return maxDamage <= 0 ? 0 : Mc.damage(currentStack) / (float) maxDamage;
     };
 
-    private final DoubleSupplier isEnchantedSupplier = () -> 0 /* Beta has no enchantments */;
+    private final DoubleSupplier isEnchantedSupplier = () -> 0 /* Alpha has no enchantments */;
 
     private final DoubleSupplier maxDurabilitySupplier = () -> Mc.maxDamage(currentStack);
 

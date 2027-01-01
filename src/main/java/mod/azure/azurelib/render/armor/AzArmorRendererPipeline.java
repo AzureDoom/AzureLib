@@ -171,7 +171,7 @@ public class AzArmorRendererPipeline extends AzRendererPipeline<UUID, ItemStack>
     public void scaleModelForBaby(AzArmorRendererPipelineContext context, boolean isReRender) {
         Entity currentEntity = context.currentEntity();
         if (
-            true /* Beta has no baby mobs */ || isReRender
+            true /* Alpha has no baby mobs */ || isReRender
         ) {
             return;
         }

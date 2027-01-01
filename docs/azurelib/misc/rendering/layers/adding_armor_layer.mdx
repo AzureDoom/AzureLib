@@ -41,7 +41,7 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
     public ExampleEntityRenderer() {
         super(
                 AzEntityRendererConfig.<ExampleEntity>builder(MODEL_LOCATION, TEXTURE_LOCATION)
-                        .addRenderLayer(new AzArmorLayer<>() {
+                        .addRenderLayer(new AzArmorLayer<ExampleEntity>() {
                             // Override methods here
                         }) // Add the armor layer
                         .build()
@@ -57,11 +57,11 @@ This configuration adds the `AzArmorLayer` to your entity's renderer pipeline, a
 The `AzArmorLayer` provides methods to allow customization of how armor is rendered for specific bones. Below are a few key methods to override and customize.
 
 <Callout variant="info">
-    Vanilla armor pieces are drawn by Beta 1.7.3's own model code through the OpenGL matrix stack. `AzArmorLayer` handles that for you: it flushes AzureLib's pending vertices and pushes the bone's pose onto the GL matrix before handing over. Vanilla armor textures are Beta 1.7.3's `/armor/<material>_1.png` and `_2.png` (override `getVanillaArmorResource` for others). Beta 1.7.3 has no off hand, so `AzEquipmentSlot.OFFHAND` always resolves to `null`.
+    Vanilla armor pieces are drawn by Alpha 1.1.2_01's own model code through the OpenGL matrix stack. `AzArmorLayer` handles that for you: it flushes AzureLib's pending vertices and pushes the bone's pose onto the GL matrix before handing over. Vanilla armor textures are Alpha 1.1.2_01's `/armor/<material>_1.png` and `_2.png` (override `getVanillaArmorResource` for others). Alpha 1.1.2_01 has no off hand, so `AzEquipmentSlot.OFFHAND` always resolves to `null`.
 </Callout>
 
 <Callout variant="warning">
-    Beta 1.7.3 mobs have no equipment slots: only players wear armor, and a mob's "held item" is whatever its class decides. For `AzEquipmentSlot#getStack` (and so this layer) to find armor on your own mob, implement `mod.azure.azurelib.util.AzEquipmentHolder` on the entity and return your stacks from `getAzEquipment(slot)` (0 held item, 1 boots, 2 leggings, 3 chestplate, 4 helmet). Keep the stacks in your entity and save them in its NBT; see `MarineEntity` in the examples.
+    Alpha 1.1.2_01 mobs have no equipment slots: only players wear armor or hold items. For `AzEquipmentSlot#getStack` (and so this layer) to find armor on your own mob, implement `mod.azure.azurelib.util.AzEquipmentHolder` on the entity and return your stacks from `getAzEquipment(slot)` (0 held item, 1 boots, 2 leggings, 3 chestplate, 4 helmet). Keep the stacks in your entity and save them in its NBT; see `MarineEntity` in the examples.
 </Callout>
 
 #### 1. **Determine Armor Items for Bones**

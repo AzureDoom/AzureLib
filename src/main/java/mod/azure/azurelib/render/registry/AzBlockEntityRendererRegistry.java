@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
 import mod.azure.azurelib.platform.mc.McClient;
 
 /**
- * Registers block entity renderers with Beta's block entity render dispatcher, replacing StationAPI's
+ * Registers block entity renderers with Alpha's block entity render dispatcher, replacing StationAPI's
  * {@code BlockEntityRendererRegisterEvent}. Works for any renderer, AzureLib's
  * {@link mod.azure.azurelib.render.block.AzBlockEntityRenderer} or a vanilla one.
  * <p>
@@ -20,7 +20,7 @@ import mod.azure.azurelib.platform.mc.McClient;
  * AzBlockEntityRendererRegistry.register(ExampleBlockEntity.class, ExampleBlockEntityRenderer::new);
  * }</pre>
  *
- * This only handles rendering. Beta also needs the block entity class itself mapped to a save id (MCP
+ * This only handles rendering. Alpha also needs the block entity class itself mapped to a save id (MCP
  * {@code TileEntity.addMapping}), or saving the chunk fails; that is done on both sides, separately.
  */
 public final class AzBlockEntityRendererRegistry {

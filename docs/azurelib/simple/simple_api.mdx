@@ -28,10 +28,10 @@ Items use the `item` folder and block entities the `block` folder instead of `en
 ## 2. Make a renderer
 
 ```java
-public class MonsterRenderer extends AzSimpleEntityRenderer<Monster> {
+public class MonsterRenderer extends AzSimpleEntityRenderer<ExampleEntity> {
 
-    public MonsterRenderer(EntityRendererProvider.Context context) {
-        super(context, AzSimple.entity("mymod", "monster")
+    public MonsterRenderer() {
+        super(AzSimple.entity("mymod", "monster")
             .idle("idle")
             .walk("walk")
         );
@@ -41,29 +41,15 @@ public class MonsterRenderer extends AzSimpleEntityRenderer<Monster> {
 
 The monster now loops `idle` while standing still and `walk` while moving.
 
-Register it like any other entity renderer:
+Register it from your `client-init` entrypoint like any other entity renderer:
 
-<CodeTabs>
-
-```java !!tabs Fabric
-@Override
-public void onInitializeClient() {
-    EntityRendererRegistry.register(YourEntities.MONSTER, MonsterRenderer::new);
-}
+```java
+AzEntityRendererRegistry.register(ExampleEntity.class, MonsterRenderer::new);
 ```
-
-```java !!tabs NeoForge
-@SubscribeEvent
-public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
-    event.registerEntityRenderer(YourEntities.MONSTER.get(), MonsterRenderer::new);
-}
-```
-
-</CodeTabs>
 
 ## 3. Play animations
 
-Call these from your entity's server-side code, for example where it attacks:
+Call these from your entity's game logic, for example where it attacks:
 
 ```java
 AzSimple.play(this, "attack"); // plays once, then goes back to idle/walk
@@ -71,7 +57,7 @@ AzSimple.loop(this, "dance");  // loops until stopped or replaced
 AzSimple.stop(this);           // back to idle/walk
 ```
 
-Any animation in your animation file can be played by name. Everyone near the entity sees it, and idle and walk wait until it is done. Animations are only visual: deal damage in your own code as usual.
+Any animation in your animation file can be played by name. Idle and walk wait until it is done. Animations are only visual: deal damage in your own code as usual.
 
 That's all you need for an animated entity.
 
@@ -88,38 +74,28 @@ public class BlasterRenderer extends AzSimpleItemRenderer {
 }
 ```
 
-Play animations with the stack and the player holding it, from server-side code such as `use`:
+Play animations with the stack and the player holding it, from your item's code, such as `startUsing`:
 
 ```java
 AzSimple.play(stack, player, "fire");
 ```
 
-Items need two registrations: the renderer on the client, and the item itself during common setup so each stack can remember its own animation.
+Items need two registrations: the renderer on the client, and the item itself so each stack can remember its own animation.
 
-<CodeTabs>
+Both need your items to exist, so call them from `ItemEvents.REGISTER_ITEMS` listeners (see [Where to register things](../_homepage#where-to-register-things)):
 
-```java !!tabs Fabric
-// In onInitialize()
+```java
+// At the end of your item registration, subscribed from init
 AzIdentityRegistry.register(YourItems.BLASTER);
 
-// In onInitializeClient()
+// In a listener subscribed from client-init
 AzItemRendererRegistry.register(BlasterRenderer::new, YourItems.BLASTER);
 ```
-
-```java !!tabs NeoForge
-// In your FMLCommonSetupEvent handler
-event.enqueueWork(() -> AzIdentityRegistry.register(YourItems.BLASTER.get()));
-
-// In your FMLClientSetupEvent handler
-event.enqueueWork(() -> AzItemRendererRegistry.register(BlasterRenderer::new, YourItems.BLASTER.get()));
-```
-
-</CodeTabs>
 
 ## Block entities
 
 ```java
-public class MachineRenderer extends AzSimpleBlockRenderer<MachineBlockEntity> {
+public class MachineRenderer extends AzSimpleBlockRenderer<ExampleBE> {
 
     public MachineRenderer() {
         super(AzSimple.block("mymod", "machine")
@@ -133,7 +109,11 @@ public class MachineRenderer extends AzSimpleBlockRenderer<MachineBlockEntity> {
 AzSimple.play(blockEntity, "activate");
 ```
 
-Register it with `context -> new MachineRenderer()` wherever you register block entity renderers.
+Register it from your `client-init` entrypoint:
+
+```java
+AzBlockEntityRendererRegistry.register(ExampleBE.class, MachineRenderer::new);
+```
 
 ## Next steps
 

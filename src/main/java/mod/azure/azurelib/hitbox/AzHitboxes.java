@@ -232,7 +232,7 @@ public final class AzHitboxes {
         return entity instanceof MobEntity ? Mc.bodyYaw((MobEntity) entity) : Mc.yaw(entity);
     }
 
-    /** Beta clamps the crosshair's entity reach to 3 blocks (there is no creative mode to widen it). */
+    /** Alpha clamps the crosshair's entity reach to 3 blocks (there is no creative mode to widen it). */
     public static double attackReach(PlayerEntity player) {
         return 3.0;
     }

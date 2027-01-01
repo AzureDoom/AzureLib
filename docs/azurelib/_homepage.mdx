@@ -7,13 +7,17 @@
 ## Developers
 
 <Callout variant="info">
-    These docs are for the **Beta 1.7.3** version of AzureLib, which runs on **Ornithe** (gen2) with the **Ornithe Standard Libraries (OSL)**. It targets Java 8 and uses the Feather mappings through Ploceus, so the code on these pages uses Feather class names.
+    These docs are for the **Alpha 1.1.2_01** version of AzureLib, which runs on **Ornithe** (gen2) with the **Ornithe Standard Libraries (OSL)**. It targets Java 8 and uses the Feather mappings through Ploceus, so the code on these pages uses Feather class names.
 
-    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/b1.7.3-ornithe).
+    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/a1.1.2_01).
 </Callout>
 
 <Callout variant="warning">
-    **OSL is required.** AzureLib uses OSL's entrypoints and its Networking API. Install OSL alongside AzureLib on both the client and the server, and depend on it in your mod.
+    **OSL 0.29.0 or newer is required.** AzureLib uses OSL's entrypoints, Networking API and item registry. Install OSL alongside AzureLib, and depend on it in your mod.
+</Callout>
+
+<Callout variant="warning">
+    **This version is client only.** Alpha's client and server are separate game versions, and AzureLib is only available for the client. Single player is fully supported, but animations aren't synced in multiplayer.
 </Callout>
 
 To add AzureLib to your project as a dependency you need to add the following to your `build.gradle`:
@@ -31,30 +35,52 @@ repositories {
 
 </CodeTabs>
 
-The Gradle property `MODVERSION` should be the AzureLib version, for example `1.0.0`. Versions can be found on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/azurelib) and [Modrinth](https://modrinth.com/mod/azurelib).
+The Gradle property `MODVERSION` should be the AzureLib version, for example `1.0.0-alpha.1`. Versions can be found on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/azurelib) and [Modrinth](https://modrinth.com/mod/azurelib).
 
 <CodeTabs>
 
-```markdown !!tabs Beta 1.7.3 (Ornithe + OSL)
+```markdown !!tabs Alpha 1.1.2_01 (Ornithe + OSL)
+loom {
+	clientOnlyMinecraftJar()
+}
+
+ploceus {
+	setIntermediaryGeneration(2)
+}
+
 dependencies {
-	minecraft "com.mojang:minecraft:b1.7.3"
+	minecraft "com.mojang:minecraft:a1.1.2_01"
+	exceptions ploceus.raven(project.raven_build)
+	signatures ploceus.sparrow(project.sparrow_build)
+	nests ploceus.nests(project.nests_build)
 	mappings ploceus.featherMappings(project.feather_build)
 	modImplementation "net.fabricmc:fabric-loader:${loader_version}"
 
 	// Required by AzureLib, and gives you OSL's block, item and entrypoint APIs
 	ploceus.dependOsl(project.osl_version)
 
-	modImplementation "mod.azure.azurelib:azurelib-ornithe-b1.7.3:MODVERSION"
+	modImplementation "mod.azure.azurelib:azurelib-ornithe-a1.1.2_01:MODVERSION"
 }
 ```
 
 </CodeTabs>
 
+The matching `gradle.properties` values are:
+
+```properties
+loader_version=0.19.5
+raven_build=2
+sparrow_build=2
+nests_build=5
+feather_build=2
+osl_version=0.29.0
+```
+
 Then declare the dependencies in your `fabric.mod.json`, so the loader refuses to start without them. `osl-blocks` and `osl-items` are only needed if your mod adds blocks or items:
 
 ```json
 "depends": {
-	"minecraft": "1.0.0-beta.7.3",
+	"minecraft": "1.0.0-alpha.1.2.1",
 	"osl-entrypoints": "*",
 	"osl-blocks": "*",
 	"osl-items": "*",
@@ -64,13 +90,9 @@ Then declare the dependencies in your `fabric.mod.json`, so the loader refuses t
 
 AzureLib registers its own mixins and initializes itself through OSL entrypoints, so there's nothing else to set up.
 
-<Callout variant="info">
-    Keep your mod's `icon` in `fabric.mod.json` at 512x512 or smaller (128x128 or 256x256 is plenty). Beta uploads textures through a fixed 1 MB buffer, so a larger icon crashes Mod Menu's mod list.
-</Callout>
-
 ### Where to register things
 
-Use OSL's entrypoints in your `fabric.mod.json`: `init` runs on both sides, `client-init` runs on the client only.
+Use OSL's entrypoints in your `fabric.mod.json`: `init` runs first and `client-init` runs after it.
 
 ```json
 "entrypoints": {
@@ -110,7 +132,6 @@ public final class YourItems {
     public static void register() {
         YOUR_ITEM = new YourItem(Item.AUTO_ASSIGN_ID);
         ItemRegistry.register(NamespacedIdentifiers.from("yourmodid", "your_item"), YOUR_ITEM);
-        YOUR_ITEM.setKey("yourmodid.your_item"); // name: item.yourmodid.your_item.name in your lang file
 
         // AzureLib item identities need the items to exist (see the Items pages).
         AzIdentityRegistry.register(YOUR_ITEM);
@@ -118,9 +139,9 @@ public final class YourItems {
 }
 ```
 
-- **Items**: OSL assigns and syncs item ids for you (`Item.AUTO_ASSIGN_ID`).
-- **Blocks**: block ids can't be auto-assigned on Beta, because the save and packet formats only hold 0-255. Give each block a fixed free id (vanilla uses up to 96) in its constructor and register it with `BlockRegistry.register(id, NamespacedIdentifiers.from("yourmodid", "your_block"), block)`.
-- **Entities and block entities**: their names are legacy Beta names, which OSL converts to namespaced ids itself, so use `_` (or `.`), never `:`. See [Entities](entities/entities#registering-your-entity).
+- **Items**: OSL assigns item ids for you (`Item.AUTO_ASSIGN_ID`).
+- **Blocks**: block ids can't be auto-assigned on Alpha. Give each block a fixed free id **from 100 to 127** in its constructor and register it with `BlockRegistry.register(id, NamespacedIdentifiers.from("yourmodid", "your_block"), block)`.
+- **Entities and block entities**: their names are legacy Alpha names, which OSL converts to namespaced ids itself, so use `_` (or `.`), never `:`. See [Entities](entities/entities#registering-your-entity).
 - **Client registrations**: OSL's item event fires after `client-init`, so register AzureLib item renderers, armor renderers and item icons from an `ItemEvents.REGISTER_ITEMS` listener you add in `client-init`. Because your `init` entrypoint subscribed first, your items exist when it runs (the examples instead use a small `whenRegistered(Runnable)` helper on their item class, which works in either order):
 
 ```java
@@ -141,9 +162,11 @@ public final class YourModClient implements ClientModInitializer {
 ### Things that differ from other versions
 
 <Callout variant="info">
-    - **`ResourceLocation`**: Beta has none, so AzureLib provides `mod.azure.azurelib.util.ResourceLocation`. `new ResourceLocation("yourmodid", "geo/entity/example.geo.json")` resolves to `assets/yourmodid/geo/entity/example.geo.json` in your jar, exactly like on other versions. The `minecraft` namespace points at Beta's own assets at the jar root (`minecraft:mob/zombie.png` is `/mob/zombie.png`).
+    - **`ResourceLocation`**: Alpha has none, so AzureLib provides `mod.azure.azurelib.util.ResourceLocation`. `new ResourceLocation("yourmodid", "geo/entity/example.geo.json")` resolves to `assets/yourmodid/geo/entity/example.geo.json` in your jar, exactly like on other versions. The `minecraft` namespace points at Alpha's own assets at the jar root (`minecraft:mob/zombie.png` is `/mob/zombie.png`).
     - **Assets**: AzureLib reads `geo/`, `animations/` and textures straight from every loaded mod, so the asset layout is the same as on other versions. Models and animations load the first time they are used; call `AzureLibCache.reload()` to reload them while testing.
-    - **Vanilla fields**: Beta's mapped field and method names can change between Feather builds. AzureLib reads vanilla state through two small bridge classes, `mod.azure.azurelib.platform.mc.Mc` (common) and `McClient` (client), which you can use too, for example `Mc.isClientSide(world)`, `Mc.heldItem(entity)` or `Mc.armor(entity, slot)`.
-    - **Item names, icons and sounds**: Beta has no way for mods to add these, so AzureLib loads every mod's lang file and sounds itself, and `AzItemIcons` gives items custom icons. See [Item Icons, Names and Sounds](misc/icons_and_lang).
-    - **Single player**: Beta has no integrated server; the client runs the world itself. AzureLib handles that for you, so server-side dispatches (`AzCommand#sendForEntity` and friends) behave the same in single player and multiplayer.
+    - **Vanilla fields**: Alpha's mapped field and method names can change between Feather builds. AzureLib reads vanilla state through two small bridge classes, `mod.azure.azurelib.platform.mc.Mc` (common) and `McClient` (client), which you can use too, for example `Mc.isClientSide(world)`, `Mc.heldItem(entity)` or `Mc.armor(entity, slot)`.
+    - **Item icons and sounds**: Alpha has no way for mods to add these, so AzureLib loads every mod's sounds itself, and `AzItemIcons` gives items custom icons. Alpha items have no names at all. See [Item Icons and Sounds](misc/icons_and_lang).
+    - **Single player**: Alpha has no integrated server; the client runs the world itself. Dispatch animations from your game logic with `AzCommand#sendForEntity` and friends, and AzureLib plays them straight away.
+    - **Synced data**: Alpha entities have no synced data (`DataWatcher` in other mappings). Use plain fields; in single player your renderer and your game logic see the same entity.
+    - **No creative mode**: nothing in the game gives you a mod's items. The [examples](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/a1.1.2_01) put theirs in your inventory when a new world is created, and again when you press F7; copy `ExampleStarterItems` to do the same while testing.
 </Callout>

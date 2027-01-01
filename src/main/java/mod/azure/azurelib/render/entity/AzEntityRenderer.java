@@ -30,7 +30,7 @@ import mod.azure.azurelib.util.client.AzRenderTick;
 import mod.azure.azurelib.util.math.Vec3;
 
 /**
- * Base entity renderer for AzureLib-animated entities on Beta 1.7.3.
+ * Base entity renderer for AzureLib-animated entities on Alpha 1.1.2_01.
  * <p>
  * Register it from your {@code client-init} entrypoint with
  * {@code AzEntityRendererRegistry.register(MyEntity.class, MyEntityRenderer::new)}. Renderers are created without a
@@ -87,7 +87,7 @@ public abstract class AzEntityRenderer<T extends Entity> extends EntityRenderer 
         return new AzEntityRendererPipeline<>(config, this);
     }
 
-    /** The entity's texture. Beta's renderers bind textures by path themselves, so this is not a vanilla override. */
+    /** The entity's texture. Alpha's renderers bind textures by path themselves, so this is not a vanilla override. */
     @SuppressWarnings("unchecked")
     protected ResourceLocation getEntityTexture(Entity animatable) {
         return config.textureLocation((T) animatable, (T) animatable);
@@ -111,7 +111,7 @@ public abstract class AzEntityRenderer<T extends Entity> extends EntityRenderer 
     }
 
     /**
-     * Beta's entity render entry point. MAPPING: EntityRenderer#render(Entity, double, double, double, float, float).
+     * Alpha's entity render entry point. MAPPING: EntityRenderer#render(Entity, double, double, double, float, float).
      * MCP: Render.doRender.
      */
     @Override

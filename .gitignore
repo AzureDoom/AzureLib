@@ -28,6 +28,7 @@ selector.ts
 selector.ts
 /logs/
 /SECRET.txt
+/key.properties
 /mods/
 
 # gradle

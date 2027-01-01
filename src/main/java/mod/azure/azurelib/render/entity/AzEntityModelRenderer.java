@@ -375,14 +375,14 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
     }
 
     /**
-     * The direction of the bed a sleeping player lies in. Beta does not expose it through a stable mapped accessor, so
+     * The direction of the bed a sleeping player lies in. Alpha does not expose it through a stable mapped accessor, so
      * this returns {@code null} and the body keeps its yaw; override if you need exact bed alignment.
      */
     protected Direction getBedOrientation(Entity entity) {
         return null;
     }
 
-    /** Beta predates the "Dinnerbone" easter egg, so nothing is ever rendered upside down. */
+    /** Alpha predates the "Dinnerbone" easter egg, so nothing is ever rendered upside down. */
     private static boolean isEntityUpsideDown(MobEntity entity) {
         return false;
     }

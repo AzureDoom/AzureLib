@@ -10,9 +10,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import mod.azure.azurelib.platform.mc.Mc;
+import mod.azure.azurelib.platform.mc.McClient;
 import mod.azure.azurelib.render.item.AzItemRendererAdapter;
 import mod.azure.azurelib.render.item.AzItemRendererRegistry;
 import mod.azure.azurelib.util.client.AzRenderTick;
+import mod.azure.azurelib.util.client.AzRenderedEntity;
 
 @Mixin(ItemInHandRenderer.class)
 public abstract class HeldItemRendererMixin_AzItems {
@@ -32,11 +34,11 @@ public abstract class HeldItemRendererMixin_AzItems {
     }
 
     @Inject(
-        method = "render(Lnet/minecraft/entity/mob/MobEntity;Lnet/minecraft/item/ItemStack;)V",
+        method = "render(Lnet/minecraft/item/ItemStack;)V",
         at = @At("HEAD"),
         cancellable = true
     )
-    private void azurelib$renderAzItem(MobEntity mob, ItemStack itemInHand, CallbackInfo ci) {
+    private void azurelib$renderAzItem(ItemStack itemInHand, CallbackInfo ci) {
         AzItemRendererAdapter adapter = AzItemRendererRegistry.adapterOrNull(Mc.item(itemInHand));
         AzItemRendererAdapter.ItemRenderType type = azurelib$firstPerson
             ? AzItemRendererAdapter.ItemRenderType.EQUIPPED_FIRST_PERSON
@@ -44,7 +46,8 @@ public abstract class HeldItemRendererMixin_AzItems {
         if (adapter == null || !adapter.handles(type)) {
             return;
         }
-        adapter.renderItem(type, itemInHand, mob);
+        MobEntity holder = azurelib$firstPerson ? McClient.player() : AzRenderedEntity.holder();
+        adapter.renderItem(type, itemInHand, holder);
         ci.cancel();
     }
 }

@@ -1,7 +1,6 @@
 package mod.azure.azurelib.mixins;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -18,8 +17,7 @@ import mod.azure.azurelib.hitbox.AzHitboxCollision;
 import mod.azure.azurelib.platform.mc.Mc;
 
 /**
- * Snowballs and eggs hit bone hitboxes. MCP: {@code EntitySnowball}, {@code EntityEgg}. Beta has no shared throwable
- * base class (the {@code EntityThrowable} 1.7.10 targets); each copies the same tick, so one mixin targets both.
+ * Snowballs hit bone hitboxes. MCP: {@code EntitySnowball}.
  * <p>
  * Widen the entity search by the largest hitbox overhang, remember which candidate's box is being read, and swap the
  * candidate's box clip for a hitbox raycast. The hurt itself happens inside this tick, which is how
@@ -28,8 +26,8 @@ import mod.azure.azurelib.platform.mc.Mc;
  * MCP names: {@code onUpdate}, {@code World#getEntitiesWithinAABBExcludingEntity}, {@code Entity#boundingBox},
  * {@code AxisAlignedBB#func_1169_a} (calculateIntercept).
  */
-@Mixin({ SnowballEntity.class, EggEntity.class })
-public abstract class ThrownEntityMixin_AzHitboxes {
+@Mixin(SnowballEntity.class)
+public abstract class SnowballEntityMixin_AzHitboxes {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void azurelib$beginHitboxQuery(CallbackInfo ci) {

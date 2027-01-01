@@ -12,7 +12,7 @@ import mod.azure.azurelib.platform.mc.Mc;
 /**
  * Reads and writes the AzureLib identity UUID stored on item stacks.
  * <p>
- * Beta stacks have no NBT, so the UUID lives in the AzureLib data compound that
+ * Alpha stacks have no NBT, so the UUID lives in the AzureLib data compound that
  * {@link mod.azure.azurelib.mixins.ItemStackMixin_AzItemStackData} adds to every stack. It is saved with the stack and
  * carried over by {@code copy()}, but vanilla doesn't sync it: multiplayer clients adopt the server's id from
  * AzureLib's item dispatch packet.
@@ -68,7 +68,7 @@ public final class AzItemIds {
     }
 
     /**
-     * Copies an AzureLib data compound for {@code ItemStack#copy()}. Beta's NBT has no generic deep copy, and the
+     * Copies an AzureLib data compound for {@code ItemStack#copy()}. Alpha's NBT has no generic deep copy, and the
      * compound currently holds only the identity UUID, so that is what gets copied.
      */
     public static NbtCompound copyData(NbtCompound from) {

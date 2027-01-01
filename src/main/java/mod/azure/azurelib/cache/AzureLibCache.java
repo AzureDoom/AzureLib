@@ -21,8 +21,8 @@ import mod.azure.azurelib.util.ResourceLocation;
 /**
  * Loads AzureLib's model and animation caches.
  * <p>
- * Beta 1.7.3 has no resource reload system. The caches are loaded once, the first time anything asks for a model or an
- * animation (see {@link #ensureLoaded()}), and can be reloaded manually with {@link #reload()} (for instance from a
+ * Alpha 1.1.2_01 has no resource reload system. The caches are loaded once, the first time anything asks for a model or
+ * an animation (see {@link #ensureLoaded()}), and can be reloaded manually with {@link #reload()} (for instance from a
  * debug key binding, or after the texture pack changes).
  */
 public final class AzureLibCache {

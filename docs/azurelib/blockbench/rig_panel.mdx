@@ -127,7 +127,7 @@ Each socket shows in the viewport as a pink arrow pointing the way the socket fa
 | Server anchor hitbox | A name for an anchor hitbox, so the server can find the socket too (for example to spawn projectiles server-side) |
 
 <Callout variant="info">
-    Bone positions only exist on the client. If your mod spawns things at a socket on the server, give the socket a **Server anchor hitbox** name; the generated code adds the matching anchor hitbox for you. For locator sockets, the generated code leaves a note showing how to add it by hand.
+    On versions with a server, bone positions only exist on the client. If your mod spawns things at a socket on the server, give the socket a **Server anchor hitbox** name; the generated code adds the matching anchor hitbox for you. For locator sockets, the generated code leaves a note showing how to add it by hand.
 </Callout>
 
 # IK Chains
@@ -297,7 +297,7 @@ Fix these before generating code, or the code won't match your model.
 # Generating the Code
 
 - Press **Code** (or `File` -> `Export` -> `Generate AzureLib Rig Code`).
-- Pick your **AzureLib branch**: 26.3, 1.21.1, 1.20.1, 1.18.2, 1.12.2 / 1.7.10, or Beta 1.7.3.
+- Pick your **AzureLib branch**: 26.3, 1.21.1, 1.20.1, 1.18.2, 1.12.2 / 1.7.10, or Beta 1.7.3. For Alpha 1.1.2_01, pick **Beta 1.7.3**; the AzureLib API is the same on both.
 - Enter your **Animatable class**: the name of your entity class, for example `GraboidEntity`.
 - Leave **Package root** blank unless your AzureLib build uses a different package than the branch default.
 - Press `Confirm`. The code appears with `Copy` and `Save .java` buttons.

@@ -7,22 +7,18 @@
     "ArrowEntityMixin_AzHitboxes",
     "BlockEntityMixin_AzBlockEntityAnimatorCache",
     "EntityMixin_AzEntityAnimatorCache",
-    "EntityMixin_AzHitboxState",
     "EntityMixin_AzHitboxPlatforms",
-    "FireballEntityMixin_AzHitboxes",
-    "ItemStackMixin_AzAssignIdInInventory",
+    "EntityMixin_AzHitboxState",
     "ItemStackMixin_AzItemAnimatorCache",
     "ItemStackMixin_AzItemStackData",
     "MobEntityMixin_AzHitboxDamage",
     "PlayerEntityMixin_AzHitboxes",
-    "ThrownEntityMixin_AzHitboxes",
+    "PlayerInventoryMixin_AzAssignId",
+    "SnowballEntityMixin_AzHitboxes",
     "accessor.BlockEntityAccessor",
     "accessor.EntityRegistryAccessor"
   ],
   "client": [],
-  "server": [
-    "ServerPlayNetworkHandlerMixin_AzHitboxReach"
-  ],
   "injectors": {
     "defaultRequire": 1
   }

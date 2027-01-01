@@ -35,7 +35,7 @@ public enum AzEquipmentSlot {
         return this.type;
     }
 
-    /** 1.7.10 equipment index (0 held item, 1 boots .. 4 helmet), or -1 for {@link #OFFHAND} (Beta has none). */
+    /** 1.7.10 equipment index (0 held item, 1 boots .. 4 helmet), or -1 for {@link #OFFHAND} (Alpha has none). */
     public int getEquipmentIndex() {
         return this.equipmentIndex;
     }
@@ -50,7 +50,7 @@ public enum AzEquipmentSlot {
         if (this.equipmentIndex < 0) {
             return null;
         }
-        // Beta's PlayerInventory#armor is indexed boots (0) .. helmet (3).
+        // Alpha's PlayerInventory#armor is indexed boots (0) .. helmet (3).
         return this.equipmentIndex == 0
             ? Mc.heldItem(entity)
             : Mc.armor(entity, this.equipmentIndex - 1);

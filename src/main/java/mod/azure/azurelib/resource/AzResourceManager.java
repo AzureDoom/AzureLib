@@ -21,9 +21,9 @@ import mod.azure.azurelib.AzureLib;
 import mod.azure.azurelib.util.ResourceLocation;
 
 /**
- * Beta 1.7.3 has no resource manager (only the texture pack, which is limited to vanilla texture paths), so AzureLib
- * reads its JSON and texture assets straight from the root paths of every loaded Fabric mod, falling back to the game
- * class loader. This is the Beta stand-in for 1.7.10's {@code IResourceManager}.
+ * Alpha 1.1.2_01 has no resource manager (only the texture pack, which is limited to vanilla texture paths), so
+ * AzureLib reads its JSON and texture assets straight from the root paths of every loaded Fabric mod, falling back to
+ * the game class loader. This is the Alpha stand-in for 1.7.10's {@code IResourceManager}.
  */
 public final class AzResourceManager {
 

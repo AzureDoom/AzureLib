@@ -23,7 +23,7 @@ import mod.azure.azurelib.util.ResourceLocation;
  */
 public final class AzItemDisplayTransforms {
 
-    /** Beta items have no registry names, so their item model JSON locations are registered explicitly. */
+    /** Alpha items have no registry names, so their item model JSON locations are registered explicitly. */
     private static final java.util.Map<Item, ResourceLocation> MODEL_LOCATIONS =
         new java.util.concurrent.ConcurrentHashMap<>();
 

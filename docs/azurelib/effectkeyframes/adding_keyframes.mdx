@@ -32,9 +32,9 @@ In your `registerControllers` method found in your class that extends the variou
 
 ### Automatic sound playback
 
-On Minecraft Beta 1.7.3 (Ornithe), `AzAnimationSounds` provides opt-in client-side playback of sound keyframes. Existing manual handlers remain unchanged. The sound helpers are Java 8 compatible.
+On Minecraft Alpha 1.1.2_01 (Ornithe), `AzAnimationSounds` provides opt-in client-side playback of sound keyframes. Existing manual handlers remain unchanged. The sound helpers are Java 8 compatible.
 
-Beta 1.7.3 does not use `sounds.json`. Vanilla sounds use legacy string IDs such as `step.stone` and `random.bow`. Custom sounds are registered automatically by AzureLib's `AzModSounds` when the client sound engine loads.
+Alpha 1.1.2_01 does not use `sounds.json`. Vanilla sounds use legacy string IDs such as `step.stone` and `random.bow`. Custom sounds are registered automatically by AzureLib's `AzModSounds` when the client sound engine loads.
 
 Place your OGG files in the following directory structure:
 
@@ -64,7 +64,7 @@ In Blockbench, use `examplemod.entity.footstep` or `examplemod.entity.roar` as t
 
 Vanilla sound IDs can also be used directly, for example `step.stone`. Use dot-separated IDs for native Ornithe sounds. The automatic helper additionally accepts `examplemod:entity/footstep` or `examplemod:entity.footstep` as compatibility aliases, normalizing them to `examplemod.entity.footstep`. It strips the optional `minecraft:` prefix for vanilla sounds. Manual calls to the vanilla sound engine must use native dot-separated IDs. Contextual resolvers receive the original, unnormalized keyframe string.
 
-Beta 1.7.3 does not expose modern sound categories or a `sounds.json` registry. AzureLib discovers and registers the sound files themselves; no extra registration code is needed. See [Item Icons, Names and Sounds](../misc/icons_and_lang).
+Alpha 1.1.2_01 does not expose modern sound categories or a `sounds.json` registry. AzureLib discovers and registers the sound files themselves; no extra registration code is needed. See [Item Icons and Sounds](../misc/icons_and_lang).
 
 For example, the example mod ships `assets/azexamples/sounds/vigilance_fire.ogg`, registered as `azexamples.vigilance_fire`. Enter this identifier in the Blockbench sound keyframe Effect field to play that sound automatically instead of using a manual `firing` callback.
 
@@ -88,7 +88,7 @@ public void registerControllers(AzAnimationControllerContainer<Entity> animation
 }
 ```
 
-The entity handler uses the entity's world position and skips dead entities or entities outside the active client's world. This works in singleplayer and multiplayer without relying on the world's remote flag.
+The entity handler uses the entity's world position and skips dead entities or entities outside the active client's world.
 
 #### Block entities
 
@@ -191,7 +191,7 @@ Store any additional custom sounds in the mod's `assets/<modid>/sounds/` directo
 
 `AzSoundContext` is immutable and uses AzureLib's immutable `Vec3`. The `withVolume`, `withPitch`, and `withAttenuation` methods return new contexts. Volume must be finite and non-negative; pitch must be finite and positive. A zero volume or null context suppresses playback. Both spatial and local contexts default to a volume and pitch of `1.0F`.
 
-Beta 1.7.3 does not provide `ISound.AttenuationType`. Instead, use AzureLib's `AzSoundContext.AttenuationType`:
+Alpha 1.1.2_01 does not provide `ISound.AttenuationType`. Instead, use AzureLib's `AzSoundContext.AttenuationType`:
 
 - `LINEAR`: positional playback through the world, with the legacy engine's distance attenuation.
 - `NONE`: non-positional playback through the client sound manager.
@@ -203,7 +203,7 @@ AzSoundContext.spatial(position)
     .withAttenuation(AzSoundContext.AttenuationType.NONE);
 ```
 
-Automatic playback follows client animation evaluation, not server-authoritative sound broadcasting. Playback is skipped when there is no active client world or player or the game is paused. Avoid duplicate playback across first-person, third-person and GUI controllers. Invalid sound identifier formats are logged once. Unlike newer versions, there is no `sounds.json` lookup to warn about missing sound files. Use a contextual resolver for custom suppression rules.
+Automatic playback follows the animation as it plays on the client. Playback is skipped when there is no active client world or player or the game is paused. Avoid duplicate playback across first-person, third-person and GUI controllers. Invalid sound identifier formats are logged once. Unlike newer versions, there is no `sounds.json` lookup to warn about missing sound files. Use a contextual resolver for custom suppression rules.
 
 ### Manual sound playback
 
@@ -221,7 +221,7 @@ Example:
                                     Entity entity = event.getAnimatable();
                                     Mc.world(entity).playSound(
                                         entity,
-                                        "step.stone", // a Beta 1.7.3 sound name, or "yourmodid.sound" for your own
+                                        "step.stone", // an Alpha sound name, or "yourmodid.sound" for your own
                                         1.0F, // volume
                                         1.0F // pitch
                                     );
@@ -235,7 +235,7 @@ Example:
     }
 ```
 <Callout variant="info">
-    Keyframe callbacks run on the client while the model renders. Beta 1.7.3 sound and particle names are the old string IDs (`step.stone`, `random.bow`, `bubble`, `flame`, ...). Your own sounds go in `assets/<modid>/sounds/`, which AzureLib registers at startup, and are played as `"yourmodid.name"` (see [Item Icons, Names and Sounds](../misc/icons_and_lang)).
+    Keyframe callbacks run on the client while the model renders. Alpha 1.1.2_01 sound and particle names are the old string IDs (`step.stone`, `random.bow`, `bubble`, `flame`, ...). Your own sounds go in `assets/<modid>/sounds/`, which AzureLib registers at startup, and are played as `"yourmodid.name"` (see [Item Icons and Sounds](../misc/icons_and_lang)).
 </Callout>
 
 ## Particle Keyframes

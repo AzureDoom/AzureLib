@@ -13,7 +13,7 @@ public interface AzHitboxHolder {
      * Called on the logical server (the client world in single player) at the start of
      * {@code MobEntity#damage(Entity, int)}, before vanilla's invulnerability checks. Returns the damage to apply.
      * <p>
-     * Beta has no damage sources and health is an integer, so {@code source} is the player for a melee hit or the
+     * Alpha has no damage sources and health is an integer, so {@code source} is the player for a melee hit or the
      * projectile entity itself (arrow, snowball, egg, fireball) for a projectile hit, and the result is rounded.
      */
     default int onHitboxHit(AzHitboxHit hit, @Nullable Entity source, int amount) {

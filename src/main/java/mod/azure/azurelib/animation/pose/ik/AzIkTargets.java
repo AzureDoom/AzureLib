@@ -156,7 +156,7 @@ public final class AzIkTargets {
                 false
             );
 
-            if (hit == null || hit.type != HitResult.Type.BLOCK) {
+            if (hit == null || hit.type != 0) {
                 return false;
             }
 

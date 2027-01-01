@@ -87,9 +87,9 @@ Every query can be written with the full `query.` prefix or the short `q.` prefi
 - `query.time_stamp`
   - Returns the world's game time in ticks.
 - `query.moon_phase`
-  - Returns the current phase of the moon as an integer (0 = full moon to 7).
+  - Always 0 on Alpha, which has no moon phases.
 - `query.moon_brightness`
-  - Returns how bright the moon is, from 1.0 (full moon) to 0.0 (new moon).
+  - Always 1 on Alpha, which has no moon phases.
 - `query.frame_alpha`
   - Returns how far between two game ticks the current frame is (0.0 to 1.0).
 - `query.client_max_render_distance`
@@ -108,47 +108,47 @@ Every query can be written with the full `query.` prefix or the short `q.` prefi
 - `query.is_in_water`
   - Returns whether the entity is currently in water.
 - `query.is_in_water_or_rain`
-  - Returns whether the entity is in water or exposed to rain.
+  - Returns whether the entity is in water. Alpha has no rain.
 - `query.head_is_in_water`
-  - Returns whether the entity's head is underwater.
+  - Same as `query.is_in_water` on Alpha.
 - `query.is_in_lava`
   - Returns whether the entity is in lava.
 - `query.is_on_fire` (or `query.is_onfire`)
   - Returns whether the entity is on fire.
 - `query.is_fire_immune`
-  - Returns whether the entity is immune to fire.
+  - Always 0 on Alpha.
 - `query.is_invisible`
-  - Returns whether the entity is invisible.
+  - Always 0 on Alpha, which has no invisibility.
 - `query.is_silent`
-  - Returns whether the entity is silent.
+  - Always 0 on Alpha.
 - `query.is_sneaking`
   - Returns whether the entity is sneaking (crouching).
 - `query.is_sprinting`
-  - Returns whether the entity is sprinting.
+  - Always 0 on Alpha, which has no sprinting.
 - `query.is_swimming`
-  - Returns whether the entity is swimming: the swimming pose for players, floating in water for other entities.
+  - Returns whether the entity is swimming: in water and off the ground.
 - `query.is_gliding`
-  - Returns whether the entity is gliding with an elytra.
+  - Always 0 on Alpha, which has no elytra.
 - `query.is_sleeping`
-  - Returns whether the entity is sleeping.
+  - Always 0 on Alpha, which has no beds.
 - `query.is_riding`
   - Returns whether the entity is riding another entity.
 - `query.has_rider`
   - Returns whether another entity is riding this entity.
 - `query.is_leashed`
-  - Returns whether the entity is leashed.
+  - Always 0 on Alpha, which has no leads.
 - `query.is_tamed`
-  - Returns whether the entity is tamed.
+  - Always 0 on Alpha, which has no tameable mobs.
 - `query.is_sitting`
-  - Returns whether a tamed entity is sitting.
+  - Always 0 on Alpha.
 - `query.is_baby`
   - Returns whether a living entity is a baby.
 - `query.has_gravity`
-  - Returns whether the entity is affected by gravity.
+  - Always 1 for entities on Alpha.
 - `query.has_collision`
   - Returns whether the entity collides with blocks.
 - `query.is_spectator`
-  - Returns whether the entity (a player) is in spectator mode.
+  - Always 0 on Alpha.
 - `query.is_local_player`
   - Returns whether the entity is the player playing on this client.
 - `query.is_first_person`
@@ -217,7 +217,7 @@ Every query can be written with the full `query.` prefix or the short `q.` prefi
 - `query.equipment_count`
   - Returns the number of armor pieces the entity is wearing (0 to 4).
 - `query.player_level`
-  - Returns the player's experience level, or 0 for non-players.
+  - Always 0 on Alpha, which has no experience.
 - `query.item_current_durability`
   - Represents an item's durability as a fraction of its maximum durability.
 - `query.max_durability`
@@ -225,7 +225,7 @@ Every query can be written with the full `query.` prefix or the short `q.` prefi
 - `query.remaining_durability`
   - Returns how much durability the item being animated has left.
 - `query.item_is_enchanted`
-  - Returns whether the item is enchanted.
+  - Always 0 on Alpha, which has no enchantments.
 
 ### Query Functions
 
@@ -242,13 +242,13 @@ These queries take arguments, so they are always written with parentheses, e.g. 
 - `query.get_nearby_entities(radius[, 'entity_id'])` / `query.get_nearby_entities_except_self(...)`
   - Returns an array of living entities within `radius` blocks (at most 64), nearest first, for use with `for_each`.
 - `query.get_equipped_item_name([hand])`
-  - Returns the held item's id without its namespace, e.g. `'bow'`. Hand is `'main_hand'` (default) or `'off_hand'`.
+  - Returns the held item's id without its namespace, e.g. `'bow'`. Hand is `'main_hand'` (default); `'off_hand'` is always empty on Alpha.
 - `query.is_item_name_any(slot, index, 'id', ...)`
   - Returns whether the item in a slot such as `'slot.weapon.mainhand'` or `'slot.armor.head'` is any of the given ids.
 - `query.equipped_item_any_tag(slot, 'tag', ...)` / `query.equipped_item_all_tags(slot, 'tag', ...)`
-  - Returns whether the item in the slot has any / all of the given item tags.
+  - Returns whether the item in the slot has any / all of the given item tags. Always 0 on Alpha, which has no tags.
 - `query.is_name_any('name', ...)`
-  - Returns whether the entity's name (name tag, player name or type name) is any of the given strings.
+  - Returns whether the entity's name (player name or type name) is any of the given strings.
 - `query.is_item_equipped(hand)`
   - Returns whether a hand holds an item (0 or `'main_hand'`, 1 or `'off_hand'`). The hand can be left out to check the main hand: `query.is_item_equipped()`.
 - `query.has_armor_slot(slot)`

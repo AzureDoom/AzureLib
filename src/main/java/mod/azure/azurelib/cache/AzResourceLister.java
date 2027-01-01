@@ -15,7 +15,7 @@ import mod.azure.azurelib.util.ResourceLocation;
 /**
  * Lists AzureLib assets ({@code assets/<namespace>/<folder>/**<suffix>}) across every loaded Fabric mod.
  * <p>
- * Beta 1.7.3 has no resource manager that can enumerate files, so this walks each mod's root paths directly. Fabric
+ * Alpha 1.1.2_01 has no resource manager that can enumerate files, so this walks each mod's root paths directly. Fabric
  * exposes jar mods as zip file systems, so the same {@link Files#walk} code handles both jars and development
  * directories.
  */

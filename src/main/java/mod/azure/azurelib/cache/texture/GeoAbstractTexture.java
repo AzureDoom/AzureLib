@@ -16,7 +16,7 @@ import mod.azure.azurelib.resource.AzResourceManager;
 import mod.azure.azurelib.util.ResourceLocation;
 
 /**
- * Abstract texture wrapper for AzureLib textures. On Beta all texture loading already happens on the client thread, so
+ * Abstract texture wrapper for AzureLib textures. On Alpha all texture loading already happens on the client thread, so
  * the upload task returned by {@link #prepareTexture(AzResourceManager)} is executed immediately.
  */
 public abstract class GeoAbstractTexture extends AbstractTexture {

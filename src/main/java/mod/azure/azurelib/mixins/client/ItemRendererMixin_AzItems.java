@@ -40,7 +40,7 @@ public abstract class ItemRendererMixin_AzItems {
         }
         AzRenderTick.set(tickDelta);
 
-        // Beta's (and 1.7.10's) bob and spin, followed by the 0.5 scale Forge applied to flat custom items.
+        // Alpha's (and 1.7.10's) bob and spin, followed by the 0.5 scale Forge applied to flat custom items.
         float time = Mc.age(entity) + tickDelta;
         float hover = Mc.itemEntityHoverStart(entity);
         float bob = (float) Math.sin(time / 10.0F + hover) * 0.1F + 0.1F;
@@ -59,7 +59,7 @@ public abstract class ItemRendererMixin_AzItems {
     }
 
     @Inject(
-        method = "renderGuiItemWithEnchantmentGlint(Lnet/minecraft/client/render/TextRenderer;Lnet/minecraft/client/render/texture/TextureManager;Lnet/minecraft/item/ItemStack;II)V",
+        method = "renderGuiItem(Lnet/minecraft/client/render/TextRenderer;Lnet/minecraft/client/render/texture/TextureManager;Lnet/minecraft/item/ItemStack;II)V",
         at = @At("HEAD"),
         cancellable = true
     )

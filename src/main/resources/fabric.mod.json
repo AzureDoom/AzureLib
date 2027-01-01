@@ -14,7 +14,7 @@
   },
   "license": "${mod_license}",
   "icon": "logo.png",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
     "init": [
       "mod.azure.azurelib.OrnitheAzureLibMod"
@@ -32,9 +32,10 @@
   ],
   "accessWidener": "azurelib.accesswidener",
   "depends": {
-    "minecraft": "1.0.0-beta.7.3",
+    "minecraft": "1.0.0-alpha.1.2.1",
     "fabricloader": ">=0.19.5",
     "osl-entrypoints": "*",
+    "osl-items": "*",
     "osl-networking": "*"
   }
 }

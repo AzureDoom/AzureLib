@@ -18,7 +18,7 @@ public class AzItemGuiRenderUtil {
 
     /**
      * Renders an item in the GUI. Items configured with {@code useEntityGuiLighting()} get world-style entity lighting;
-     * everything else keeps Beta's standard GUI item lighting.
+     * everything else keeps Alpha's standard GUI item lighting.
      */
     public static void renderInGui(
         AzItemRendererConfig config,
@@ -45,7 +45,7 @@ public class AzItemGuiRenderUtil {
             config.getRenderType(context.currentEntity(), stack),
             config.alpha(stack)
         );
-        boolean withGlint = false; // Beta has no enchantments
+        boolean withGlint = false; // Alpha has no enchantments
         VertexConsumer buffer = AzBufferSource.getFoilBuffer(source, renderType, withGlint);
 
         poseStack.pushPose();

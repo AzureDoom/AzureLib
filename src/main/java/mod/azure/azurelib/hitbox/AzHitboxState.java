@@ -52,7 +52,7 @@ public final class AzHitboxState {
 
     boolean renderCaptured;
 
-    /** Entity id of the player whose pose reports are accepted. Beta entities have no UUIDs. */
+    /** Entity id of the player whose pose reports are accepted. Alpha entities have no UUIDs. */
     int reporterId = -1;
 
     double reporterDistanceSqr;

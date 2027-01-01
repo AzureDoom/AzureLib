@@ -11,7 +11,7 @@ import mod.azure.azurelib.render.texture.TextureMetadataSection;
 import mod.azure.azurelib.util.ResourceLocation;
 
 /**
- * A single readable resource, the Beta stand-in for 1.7.10's {@code IResource}.
+ * A single readable resource, the Alpha stand-in for 1.7.10's {@code IResource}.
  */
 public interface AzResource {
 

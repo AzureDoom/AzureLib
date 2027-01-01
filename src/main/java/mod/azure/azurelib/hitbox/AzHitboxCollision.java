@@ -60,7 +60,7 @@ public final class AzHitboxCollision {
     }
 
     /**
-     * The projectile whose tick is running on this thread, or {@code null}. Beta projectiles deal damage from inside
+     * The projectile whose tick is running on this thread, or {@code null}. Alpha projectiles deal damage from inside
      * their own tick and pass their shooter (not themselves) as the attacker, so this is how a hurt is matched to the
      * projectile that caused it.
      */

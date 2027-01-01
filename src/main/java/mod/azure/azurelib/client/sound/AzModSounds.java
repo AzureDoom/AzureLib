@@ -79,11 +79,11 @@ public final class AzModSounds {
         int count = 0;
         for (Path file : files) {
             String relative = folder.relativize(file).toString().replace('\\', '/');
-            // Beta derives the key from this name: cut at the first '.', '/' -> '.'.
+            // Alpha derives the key from this name: cut at the first '.', '/' -> '.'.
             String name = namespace + "/" + relative;
             if (relative.indexOf('.') != relative.lastIndexOf('.') || namespace.indexOf('.') >= 0) {
                 AzureLib.LOGGER.warn(
-                    "Skipping sound {} of mod {}: Beta sound names can't contain '.' before the extension",
+                    "Skipping sound {} of mod {}: Alpha sound names can't contain '.' before the extension",
                     name,
                     mod.getMetadata().getId()
                 );

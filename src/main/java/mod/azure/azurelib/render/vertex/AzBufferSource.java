@@ -12,13 +12,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Beta 1.7.3 implementation of {@link MultiBufferSource}.
+ * The Alpha 1.1.2_01 implementation of {@link MultiBufferSource}.
  * <p>
  * Vertices handed to the consumers returned by {@link #getBuffer(RenderType)} are recorded per render type, in the
  * order the render types were first used, and are drawn with client-side GL vertex arrays when {@link #endBatch()} is
- * called. (Beta's {@code Tessellator} is avoided entirely, which keeps this class independent of mappings.) This keeps
+ * called. (Alpha's {@code Tessellator} is avoided entirely, which keeps this class independent of mappings.) This keeps
  * 1.18's batching semantics: AzureLib's renderers may freely switch between render types mid-model (bone texture
- * overrides, glow layers, glint, leashes) without fighting over Beta's single {@code Tessellator}.
+ * overrides, glow layers, glint, leashes) without fighting over Alpha's single {@code Tessellator}.
  * <p>
  * Each vertex is written once, already in the final interleaved GL layout (position, UV, normalised normal, and a
  * colour with lighting, hurt tint and glint colour folded in). Drawing a batch is then a single bulk copy into the
@@ -55,7 +55,7 @@ public final class AzBufferSource implements MultiBufferSource {
 
     /**
      * The shared buffer source. All AzureLib rendering happens on the client thread, which is also the only thread that
-     * may touch the GL context on Beta.
+     * may touch the GL context on Alpha.
      */
     public static AzBufferSource getInstance() {
         return INSTANCE;
@@ -171,7 +171,7 @@ public final class AzBufferSource implements MultiBufferSource {
         }
     }
 
-    /** Item glint, kept for API parity: Beta has no enchantments, but mods may still request a glint pass. */
+    /** Item glint, kept for API parity: Alpha has no enchantments, but mods may still request a glint pass. */
     private static void drawItemGlint(Batch batch) {
         GlStateManager.matrixMode(GL11.GL_TEXTURE);
         for (int pass = 0; pass < 2; pass++) {
@@ -284,7 +284,7 @@ public final class AzBufferSource implements MultiBufferSource {
     }
 
     /**
-     * Beta has no lightmap texture: lighting is a per-vertex brightness multiplied into the colour, exactly like
+     * Alpha has no lightmap texture: lighting is a per-vertex brightness multiplied into the colour, exactly like
      * vanilla's {@code glColor(brightness)} before drawing a model. AzureLib keeps 1.18-style packed light values
      * (block and sky level, 0..15) and folds the brighter of the two into the vertex colour.
      */

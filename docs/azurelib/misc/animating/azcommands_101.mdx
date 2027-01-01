@@ -181,7 +181,7 @@ static final AzSequence DIAL = AzSequence.builder()
 - Unlike the controller builder's setters, they never stick: the next stage, or the next command, plays with the controller's settings again. Prefer them whenever only one animation needs different settings.
 
 #### **Sequence Events**
-Sequence events are named points in time that run on the side that ticks an `AzSequencePlayer`, usually the server, which makes them suitable for gameplay such as dealing damage on the right frame. There are two kinds:
+Sequence events are named points in time that run from the `AzSequencePlayer` you tick, which makes them suitable for gameplay such as dealing damage on the right frame. There are two kinds:
 
 | Method                    | Fires                                                                                                   |
 |---------------------------|---------------------------------------------------------------------------------------------------------|
@@ -211,25 +211,25 @@ private final AzSequencePlayer attackPlayer = AzSequencePlayer.forEntity(this, "
     .length("STRIKE_ANIMATION", 12)
     .build());
 
-public void startSlam() { // server side, e.g. from your mob's attack code
+public void startSlam() { // e.g. from your mob's attack code
     attackPlayer.play(SLAM);
 }
 
 @Override
 public void tick() {
     super.tick();
-    if (!Mc.isClientSide(this.world)) { // the server, or the single player world
+    if (!Mc.isClientSide(this.world)) { // the single player world
         attackPlayer.tick();
     }
 }
 ```
 - **Give the player the controller's settings.** `AzSequenceTiming` should match how the controller was built (speed, transition length, start offset). Settings a stage sets for itself are read from the sequence, so you don't repeat those.
-- **Give it the animation lengths anchored events depend on.** Animation files only exist on the client, so the server can't look them up. An event needs the lengths of every stage before it, plus its own stage's length for `eventOnEnd` or a reversed stage. An event whose time can't be worked out is skipped with a warning instead of firing at the wrong moment.
-- **On the client**, `controller.sequenceTiming()` builds the timing from a live controller and reads every length from the animation file.
-- Stages played with `authored(...)` are timed as play-once stages, since the server can't read the file's Loop Mode. Give a stage an explicit behavior if later events depend on it repeating or freezing.
+- **Give it the animation lengths anchored events depend on.** The player doesn't read animation files itself. An event needs the lengths of every stage before it, plus its own stage's length for `eventOnEnd` or a reversed stage. An event whose time can't be worked out is skipped with a warning instead of firing at the wrong moment.
+- **Or read them from a live controller:** `controller.sequenceTiming()` builds the timing from a live controller and reads every length from the animation file.
+- Stages played with `authored(...)` are timed as play-once stages, since the player doesn't read the file's Loop Mode. Give a stage an explicit behavior if later events depend on it repeating or freezing.
 - `event(name, tick)` counts game ticks from the start of the whole sequence and isn't affected by speed or transitions.
 - Anchored events on looping, ping-pong and repeating stages fire on the first pass only.
-- Changes made to the controller while the sequence runs (another command changing its speed, say) aren't seen by the player, and the client starts the sequence when the command arrives, so allow about a tick of slack.
+- Changes made to the controller while the sequence runs (another command changing its speed, say) aren't seen by the player, so allow about a tick of slack.
 - If another animation takes over the controller (hurt, death), call `attackPlayer.cancel()` so pending events don't fire.
 - To inspect when everything happens, `SLAM.timeline(timing)` returns each stage's start and end and each event's tick.
 
@@ -241,7 +241,7 @@ AzCommand combinedCommand = AzCommand.compose(walkCommand, idleCommand);
 All actions from the two commands are merged into a single unified command.
 
 ### 4. **Changing a Controller's Weight**
-When several controllers are layered on the same bones (see the Layering Controllers section of the Animation Controller Builder page), you can change how strongly a controller is applied from the server. Build the command with `AzCommand.controllerBuilder()`:
+When several controllers are layered on the same bones (see the Layering Controllers section of the Animation Controller Builder page), you can change how strongly a controller is applied. Build the command with `AzCommand.controllerBuilder()`:
 
 ``` java
 // Fade the "aim" layer in over 5 ticks.
@@ -289,7 +289,7 @@ In this example:
 - `addNoRepeat`: This animation is never picked twice in a row. See [Preventing Repeats](#preventing-repeats).
 
 <Callout variant="info">
-    Pools must be created during **common** mod initialization so they exist on both the server and the client. Only the pool's name is sent over the network, and the client looks it up by that name. If the client doesn't know the pool, the animation plays once and then stops, with no error. The simplest approach is to keep pools as `static final` fields and make sure their class is loaded from your common init.
+    Pools are looked up by name, so they must exist before they're played. If a name isn't known, the animation plays once and then stops, with no error. The simplest approach is to keep pools as `static final` fields and make sure their class is loaded from your `init` entrypoint.
 </Callout>
 
 #### **Playing a Pool**
@@ -349,14 +349,13 @@ AzWeightedPoolBehavior.builder("mymod:example_walk")
 - Blocking repeats slightly lowers how often that animation appears overall, because it's sometimes excluded. For example, with `IDLE` at weight 3 and a no-repeat `SNIFF` at weight 1, the sniff appears 20% of the time instead of 25%. Raise its weight a little (1.5 here) if you need the original share.
 
 #### **Things to Know**
-- **Picks happen on each client.** Two players watching the same entity may see different variants. That's usually fine for idles and walks. If every player must see the same animation, choose it on the server and send a normal command instead.
 - **Missing animations are skipped.** If a resource pack removes an entry, the pool tries the other entries. If none of them can be found, the current animation loops. A warning is logged for each missing animation.
-- **Blending uses the controller's transition length,** exactly like switching between any two animations. See the [Animation Controller Builder](../misc/animating/animation_controller_builder) page.
+- **Blending uses the controller's transition length,** exactly like switching between any two animations. See the [Animation Controller Builder](./animation_controller_builder) page.
 - **Switching between pools restarts them.** If you switch between an idle pool and a walk pool based on movement, make sure the movement check is stable. A check that flickers for a single tick (for example, between path nodes) will keep restarting the pools and you'll only ever see the first animation. Requiring the new state to hold for a few ticks before switching fixes this.
 
 #### **Full Example**
 <Callout variant="warning">
-    Beta 1.7.3 single player has no integrated server: the client runs the world itself, so a `world.isMultiplayer` check (`isRemote` in other mappings) is never true there. Pick looping state animations from the renderer instead (it only exists on the client), by calling a method like `updateAnimations()` below from your renderer's `setPrerenderEntry`, as shown on the [Entities](../../entities/entities#creating-your-renderer) page.
+    Don't pick animations behind a `world.isMultiplayer` check (`isRemote` in other mappings). Alpha single player has no separate server: the client runs the world itself, so that check is never true there. You can also pick looping state animations from the renderer, by calling a method like `updateAnimations()` from your renderer's `setPrerenderEntry`, as shown on the [Entities](../../entities/entities#creating-your-renderer) page.
 </Callout>
 
 ```java
@@ -400,10 +399,6 @@ public class ExampleEntity extends MobEntity {
             currentCommand = null; // pick a new start for the new state
         }
 
-        if (!Mc.isClientSide(this.world)) {
-            return; // Only dispatch on the client, so the server doesn't send a packet every tick
-        }
-
         if (currentCommand == null) {
             AzWeightedPoolBehavior pool = walking ? WALK_POOL : IDLE_POOL;
             currentCommand = pool.randomSequence().toCommand("base");
@@ -422,14 +417,13 @@ To trigger an animation on an entity, use the `sendForEntity` method:
 ``` java
 walkCommand.sendForEntity(myEntity);
 ```
-- The command will determine the proper dispatch based on the client or server side.
 
 ### Send to a Block Entity
 To send a command to a `BlockEntity`:
 ``` java
 idleCommand.sendForBlockEntity(myBlockEntity);
 ```
-This sends the command to all clients tracking the relevant chunk.
+The animation plays on that block entity straight away.
 
 ### Send to an Item/Armor
 To animate an item, use the `sendForItem` method:
@@ -454,11 +448,10 @@ public void fire(PlayerEntity player, ItemStack stack) {
 |--------------------------------------------|-------------------------------------------------------------------------------------------|
 | `sendForItem(entity, stack)`               | Every animator the stack has.                                                             |
 | `sendForItemFirstPerson(entity, stack)`    | The first-person animator only.                                                           |
-| `sendForItemThirdPerson(entity, stack)`    | The default animator only (third person, GUI, ground, item frames and other contexts).    |
+| `sendForItemThirdPerson(entity, stack)`    | The default animator only (third person, GUI, ground and other contexts).    |
 | `sendForItem(entity, stack, view)`         | The given `AzItemAnimatorView`, or every animator when `view` is `null`.                  |
 
 - A view's animator is created the first time the item renders in that view, the same as the default animator. Commands sent before then are dropped.
-- Players spectating someone in first person render that player's first-person animator, so they see the first-person animation.
 - If a command for every view and a command for one view target the same controller, the one sent last wins on that view.
 
 ## Best Practices
@@ -504,7 +497,7 @@ With `AzCommand`, you can dynamically dispatch animation commands based on the e
 To enhance the new `AzCommand` approach and replace the `isMoving` logic from the old `AnimationController` example, you can use the `MoveAnalysis` utility class. This class provides advanced functionalities, such as detecting horizontal movement and checking whether the entity is on the ground. Here's how you can implement this:
 
 <Callout variant="warning">
-    Beta 1.7.3 single player has no integrated server: the client runs the world itself, so a `world.isMultiplayer` check (`isRemote` in other mappings) is never true there. Pick looping state animations from the renderer instead (it only exists on the client), by calling a method like `updateAnimations()` below from your renderer's `setPrerenderEntry`, as shown on the [Entities](../../entities/entities#creating-your-renderer) page.
+    Don't pick animations behind a `world.isMultiplayer` check (`isRemote` in other mappings). Alpha single player has no separate server: the client runs the world itself, so that check is never true there. You can also pick looping state animations from the renderer, by calling a method like `updateAnimations()` from your renderer's `setPrerenderEntry`, as shown on the [Entities](../../entities/entities#creating-your-renderer) page.
 </Callout>
 
 ```java
@@ -523,7 +516,7 @@ public class ExampleEntity extends MobEntity {
         super.tick(); // Update base entity behavior
         moveAnalysis.update(); // Analyze the entity's movement state
 
-        if (Mc.isClientSide(this.world)) { // Only execute animation logic on the client
+        if (!Mc.isClientSide(this.world)) { // True in single player
             boolean isMovingOnGround = moveAnalysis.isMovingHorizontally() && Mc.onGround(this);
 
             if (isMovingOnGround) {

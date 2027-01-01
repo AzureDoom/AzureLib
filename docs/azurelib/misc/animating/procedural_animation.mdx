@@ -44,7 +44,7 @@ AzureLib does the following every frame, for each animatable, on the client:
 Because step 1 removes last frame's changes, a pose modifier always starts from this frame's animated pose. That is what makes it safe to *add* to a bone's rotation every frame.
 
 <Callout variant="warning">
-    Both run on the client, every frame, for every animated instance on screen. Keep them cheap: avoid creating objects, avoid searching the world, and read values the entity already has. Remember that the client only knows synced data. A field that only exists on the server (such as a mob's attack target) won't have a useful value here.
+    Both run every frame, for every animated instance on screen. Keep them cheap: avoid creating objects, avoid searching the world, and read values the entity already has.
 </Callout>
 
 ## Pose Modifiers
@@ -87,7 +87,7 @@ A bone handle can read three versions of the pose:
 | `currentRotation()`, `currentPosition()`, `currentScale()` | The animated pose plus everything earlier modifiers have done to it |
 
 <Callout variant="info">
-    These return the bone's live `Vector3f` (AzureLib's `mod.azure.azurelib.util.math.Vector3f`), since there is no read-only vector type on Beta 1.7.3. Treat them as read-only: change the pose through the write methods below, never by modifying a returned vector.
+    These return the bone's live `Vector3f` (AzureLib's `mod.azure.azurelib.util.math.Vector3f`), since there is no read-only vector type on Alpha 1.1.2_01. Treat them as read-only: change the pose through the write methods below, never by modifying a returned vector.
 </Callout>
 
 And write in two ways:
@@ -104,7 +104,7 @@ modifiers.add("lean", pose -> {
 });
 ```
 
-Units are the same as on bones: rotations in radians (`rotateDegrees` takes degrees), positions in Blockbench pixels, scale as a multiplier. `Mth` on this page is AzureLib's `mod.azure.azurelib.util.math.Mth`. `Mc` in these examples is AzureLib's `mod.azure.azurelib.platform.mc.Mc`, which reads entity fields the same way on every Beta mapping. Writes can be chained: `pose.bone("tail").rotate(0, sway, 0).scale(1.1F)`.
+Units are the same as on bones: rotations in radians (`rotateDegrees` takes degrees), positions in Blockbench pixels, scale as a multiplier. `Mth` on this page is AzureLib's `mod.azure.azurelib.util.math.Mth`. `Mc` in these examples is AzureLib's `mod.azure.azurelib.platform.mc.Mc`, which reads entity fields the same way on every Alpha mapping. Writes can be chained: `pose.bone("tail").rotate(0, sway, 0).scale(1.1F)`.
 
 <Callout variant="info">
     Additive writes are safe on every bone, animated or not. Your change is removed before the next frame, so `rotate(0, angle, 0)` turns the bone by `angle` from its animated pose, not by a little more every frame. You don't need `wasRotationAnimatedThisFrame` in a pose modifier.
@@ -173,7 +173,7 @@ pose.fadeWeight("look", 1, 5);      // Over 5 ticks.
 pose.fadeWeight("look", 0, 10);     // Back out over 10 ticks.
 ```
 
-This leans the upper body forward while the mob is aggressive, fading in and out. `isAggressive()` is your own synced flag; on Beta 1.7.3 a mob's target only exists where its AI runs, so sync it through the entity's `SyncedData` as shown on the [entities page](../../entities/entities).
+This leans the upper body forward while the mob is aggressive, fading in and out. `isAggressive()` is your own method; see the [entities page](../../entities/entities) for an example.
 
 ```java
 public class ExampleEntityAnimator extends AzEntityAnimator<ExampleEntity> {
@@ -337,7 +337,7 @@ if (backpack != null) {
 
 ## Reading Bone Positions
 
-Sometimes you need to know where a bone is in the world, for example to aim at something or spawn particles from a hand. Use a [bone socket](../bone_sockets), which gives a world position and direction for any bone or Blockbench locator, and also works on the server.
+Sometimes you need to know where a bone is in the world, for example to aim at something or spawn particles from a hand. Use a [bone socket](../bone_sockets), which gives a world position and direction for any bone or Blockbench locator.
 
 For quick lookups, each bone can also report its position from the last rendered frame:
 

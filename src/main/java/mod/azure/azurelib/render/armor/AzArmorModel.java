@@ -24,14 +24,14 @@ import mod.azure.azurelib.util.client.RenderUtils;
 /**
  * A {@link HumanoidModel} whose parts are only used as the pose source for an AzureLib armor model.
  * <p>
- * Beta's player renderer draws armor in "render passes" with a vanilla biped model. AzureLib's armor hook
+ * Alpha's player renderer draws armor in "render passes" with a vanilla biped model. AzureLib's armor hook
  * ({@code PlayerEntityRendererMixin_AzArmor}) cancels the vanilla pass for AzureLib armor and calls
  * {@link #renderArmor(MobEntity, ItemStack, AzEquipmentSlot, float)} at the same point instead, so the GL matrix is
  * already in the player's model space, exactly where vanilla would draw its armor.
  */
 public class AzArmorModel extends HumanoidModel {
 
-    /** Beta renders entity models at 1/16 block per model unit. */
+    /** Alpha renders entity models at 1/16 block per model unit. */
     private static final float MODEL_SCALE = 0.0625F;
 
     private final AzArmorRendererPipeline rendererPipeline;
@@ -72,7 +72,7 @@ public class AzArmorModel extends HumanoidModel {
     }
 
     /**
-     * Poses this biped exactly like Beta's {@code LivingEntityRenderer} poses the player model, then renders the
+     * Poses this biped exactly like Alpha's {@code LivingEntityRenderer} poses the player model, then renders the
      * AzureLib armor piece for the given slot following that pose.
      */
     public void renderArmor(MobEntity entity, ItemStack stack, AzEquipmentSlot slot, float partialTick) {
@@ -106,7 +106,7 @@ public class AzArmorModel extends HumanoidModel {
             return;
         }
 
-        // Beta's biped poses the arms from these flags, which its renderer copies from the player's state.
+        // Alpha's biped poses the arms from these flags, which its renderer copies from the player's state.
         McClient.setBipedPose(
             this,
             Mc.isSneaking(entity),
@@ -163,7 +163,7 @@ public class AzArmorModel extends HumanoidModel {
             config.alpha(animatable)
         );
 
-        // Beta has no enchantments, so armor never has a glint.
+        // Alpha has no enchantments, so armor never has a glint.
         buffer = bufferSource.getBuffer(renderType);
         AzBakedModel model = rendererPipeline.renderer().provider().provideBakedModel(currentEntity, animatable);
         rendererPipeline.render(poseStack, model, animatable, bufferSource, null, buffer, 0, partialTick, packedLight);

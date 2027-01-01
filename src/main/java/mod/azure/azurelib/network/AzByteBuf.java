@@ -6,7 +6,7 @@ import java.util.UUID;
 import mod.azure.azurelib.util.math.BlockPos;
 
 /**
- * Packet buffer used by AzureLib's packets and action codecs. Beta 1.7.3 has no packet buffer type at all, so this
+ * Packet buffer used by AzureLib's packets and action codecs. Alpha 1.1.2_01 has no packet buffer type at all, so this
  * helpers AzureLib uses (UUIDs, block positions, var-int strings without checked exceptions), so this small wrapper
  * provides them with the same names as later versions.
  */

@@ -18,14 +18,13 @@ import mod.azure.azurelib.util.client.AzRenderTick;
 public abstract class PlayerEntityRendererMixin_AzArmor {
 
     @Inject(
-        method = "bindTexture(Lnet/minecraft/entity/mob/player/PlayerEntity;IF)Z",
+        method = "bindTexture(Lnet/minecraft/entity/mob/player/PlayerEntity;I)Z",
         at = @At("HEAD"),
         cancellable = true
     )
     private void azurelib$renderAzArmor(
         PlayerEntity playerEntity,
         int pass,
-        float tickDelta,
         CallbackInfoReturnable<Boolean> cir
     ) {
         ItemStack stack = Mc.armor(playerEntity, 3 - pass);
@@ -33,10 +32,9 @@ public abstract class PlayerEntityRendererMixin_AzArmor {
         if (renderer == null) {
             return;
         }
-        AzRenderTick.set(tickDelta);
         renderer.rendererPipeline()
             .armorModel()
-            .renderArmor(playerEntity, stack, AzEquipmentSlot.fromArmorType(pass), tickDelta);
+            .renderArmor(playerEntity, stack, AzEquipmentSlot.fromArmorType(pass), AzRenderTick.partialTicks());
         cir.setReturnValue(false);
     }
 }
