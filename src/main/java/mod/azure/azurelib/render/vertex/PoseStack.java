@@ -35,8 +35,11 @@ public class PoseStack {
     }
 
     public void scale(float x, float y, float z) {
+        if (x == 1.0F && y == 1.0F && z == 1.0F) {
+            return;
+        }
         Pose pose = this.poseStack.getLast();
-        pose.pose.multiply(Matrix4f.createScaleMatrix(x, y, z));
+        pose.pose.multiplyWithScale(x, y, z);
         if (x == 0.0F || y == 0.0F || z == 0.0F) {
             // Collapsed axis: geometry is flat/invisible anyway; don't poison the normal matrix with 1/0.
             return;
@@ -51,7 +54,7 @@ public class PoseStack {
         float invY = 1.0F / y;
         float invZ = 1.0F / z;
         float cubeRoot = Mth.fastInvCubeRoot(invX * invY * invZ);
-        pose.normal.mul(Matrix3f.createScaleMatrix(cubeRoot * invX, cubeRoot * invY, cubeRoot * invZ));
+        pose.normal.mulScale(cubeRoot * invX, cubeRoot * invY, cubeRoot * invZ);
     }
 
     public void mulPose(Quaternion quaternion) {

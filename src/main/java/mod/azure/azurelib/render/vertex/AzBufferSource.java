@@ -34,6 +34,8 @@ public final class AzBufferSource implements MultiBufferSource {
     /** colour (ARGB), packed overlay, packed light */
     private static final int INTS_PER_VERTEX = 3;
 
+    private static final int MAX_VERTICES_PER_DRAW = 8192;
+
     private final Map<RenderType, Batch> batches = new IdentityHashMap<>();
 
     private final List<Batch> pending = new ArrayList<>();
@@ -180,12 +182,20 @@ public final class AzBufferSource implements MultiBufferSource {
 
     private static void upload(Batch batch, int colorOverride) {
         RenderType renderType = batch.renderType;
+        int limit = renderType.glMode() == GL11.GL_QUADS ? MAX_VERTICES_PER_DRAW : batch.vertexCount;
+        for (int start = 0; start < batch.vertexCount; start += limit) {
+            uploadRange(batch, colorOverride, start, Math.min(start + limit, batch.vertexCount));
+        }
+    }
+
+    private static void uploadRange(Batch batch, int colorOverride, int start, int end) {
+        RenderType renderType = batch.renderType;
         boolean fullBright = renderType.isEmissive();
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawing(renderType.glMode());
         float[] f = batch.floats;
         int[] n = batch.ints;
-        for (int v = 0; v < batch.vertexCount; v++) {
+        for (int v = start; v < end; v++) {
             int fi = v * FLOATS_PER_VERTEX;
             int ni = v * INTS_PER_VERTEX;
             int argb = colorOverride != -1 ? colorOverride : applyOverlay(n[ni], n[ni + 1]);
