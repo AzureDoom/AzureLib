@@ -1,5 +1,7 @@
 package mod.azure.azurelib.core.molang.runtime;
 
+import mod.azure.azurelib.core.math.IValue;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
@@ -53,5 +55,10 @@ public final class MolangArrayReference implements MolangObjectValue {
     @Override
     public String toString() {
         return name;
+    }
+
+    @Override
+    public IValue simplify() {
+        return this;
     }
 }

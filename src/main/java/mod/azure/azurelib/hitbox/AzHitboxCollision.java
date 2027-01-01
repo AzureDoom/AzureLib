@@ -4,14 +4,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BooleanSupplier;
-import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 public final class AzHitboxCollision {
@@ -67,14 +65,14 @@ public final class AzHitboxCollision {
     }
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
-    public static List findCandidates(AxisAlignedBB area, Function<AxisAlignedBB, List> search) {
+    public static List findCandidates(World world, @Nullable Entity except, AxisAlignedBB area) {
         double overhang = AzHitboxes.maxOverhang();
 
         if (overhang <= 0) {
-            return search.apply(area);
+            return world.getEntitiesWithinAABBExcludingEntity(except, area);
         }
 
-        List found = search.apply(AzHitboxMath.grow(area, overhang));
+        List found = world.getEntitiesWithinAABBExcludingEntity(except, AzHitboxMath.grow(area, overhang));
         List result = new ArrayList(found.size());
 
         for (Object object : found) {
@@ -125,14 +123,13 @@ public final class AzHitboxCollision {
     public static MovingObjectPosition clip(
         AxisAlignedBB inflated,
         Vec3 from,
-        Vec3 to,
-        Supplier<MovingObjectPosition> vanilla
+        Vec3 to
     ) {
         Context ctx = CONTEXT.get();
         AzHitboxState state = collidableState(ctx);
 
         if (state == null) {
-            return vanilla.get();
+            return inflated.calculateIntercept(from, to);
         }
 
         Entity candidate = ctx.candidate;
@@ -141,13 +138,13 @@ public final class AzHitboxCollision {
         boolean keepEntityBox = state.set().keepEntityBox();
 
         if (!hit.isPresent()) {
-            return keepEntityBox ? vanilla.get() : null;
+            return keepEntityBox ? inflated.calculateIntercept(from, to) : null;
         }
 
         Vec3 location = hit.get().location();
 
         if (keepEntityBox) {
-            MovingObjectPosition boxHit = vanilla.get();
+            MovingObjectPosition boxHit = inflated.calculateIntercept(from, to);
 
             if (
                 boxHit != null && boxHit.hitVec != null
@@ -166,12 +163,12 @@ public final class AzHitboxCollision {
         return new MovingObjectPosition(0, 0, 0, 1, location);
     }
 
-    public static boolean contains(AxisAlignedBB inflated, Vec3 point, BooleanSupplier vanilla) {
+    public static boolean contains(AxisAlignedBB inflated, Vec3 point) {
         Context ctx = CONTEXT.get();
         AzHitboxState state = collidableState(ctx);
 
         if (state == null) {
-            return vanilla.getAsBoolean();
+            return inflated.isVecInside(point);
         }
 
         Entity candidate = ctx.candidate;
@@ -187,7 +184,7 @@ public final class AzHitboxCollision {
             }
         }
 
-        return state.set().keepEntityBox() && vanilla.getAsBoolean();
+        return state.set().keepEntityBox() && inflated.isVecInside(point);
     }
 
     private static double inflationOf(Entity candidate, AxisAlignedBB inflated) {

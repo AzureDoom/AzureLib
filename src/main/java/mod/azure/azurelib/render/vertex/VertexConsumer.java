@@ -11,23 +11,23 @@ import mod.azure.azurelib.util.math.Vector4f;
  * {@link #vertex(float, float, float, float, float, float, float, float, float, int, int, float, float, float)} or
  * built element-by-element and finished with {@link #endVertex()}.
  */
-public interface VertexConsumer {
+public abstract class VertexConsumer {
 
-    VertexConsumer vertex(double x, double y, double z);
+    public abstract VertexConsumer vertex(double x, double y, double z);
 
-    VertexConsumer color(int red, int green, int blue, int alpha);
+    public abstract VertexConsumer color(int red, int green, int blue, int alpha);
 
-    VertexConsumer uv(float u, float v);
+    public abstract VertexConsumer uv(float u, float v);
 
-    VertexConsumer overlayCoords(int u, int v);
+    public abstract VertexConsumer overlayCoords(int u, int v);
 
-    VertexConsumer uv2(int u, int v);
+    public abstract VertexConsumer uv2(int u, int v);
 
-    VertexConsumer normal(float x, float y, float z);
+    public abstract VertexConsumer normal(float x, float y, float z);
 
-    void endVertex();
+    public abstract void endVertex();
 
-    default void vertex(
+    public void vertex(
         float x,
         float y,
         float z,
@@ -52,25 +52,25 @@ public interface VertexConsumer {
         this.endVertex();
     }
 
-    default VertexConsumer color(float red, float green, float blue, float alpha) {
+    public VertexConsumer color(float red, float green, float blue, float alpha) {
         return this.color((int) (red * 255.0F), (int) (green * 255.0F), (int) (blue * 255.0F), (int) (alpha * 255.0F));
     }
 
-    default VertexConsumer uv2(int lightmapUV) {
+    public VertexConsumer uv2(int lightmapUV) {
         return this.uv2(lightmapUV & 0xFFFF, lightmapUV >> 16 & 0xFFFF);
     }
 
-    default VertexConsumer overlayCoords(int overlayUV) {
+    public VertexConsumer overlayCoords(int overlayUV) {
         return this.overlayCoords(overlayUV & 0xFFFF, overlayUV >> 16 & 0xFFFF);
     }
 
-    default VertexConsumer vertex(Matrix4f matrix, float x, float y, float z) {
+    public VertexConsumer vertex(Matrix4f matrix, float x, float y, float z) {
         Vector4f vector = new Vector4f(x, y, z, 1.0F);
         vector.transform(matrix);
         return this.vertex(vector.x(), vector.y(), vector.z());
     }
 
-    default VertexConsumer normal(Matrix3f matrix, float x, float y, float z) {
+    public VertexConsumer normal(Matrix3f matrix, float x, float y, float z) {
         Vector3f vector = new Vector3f(x, y, z);
         vector.transform(matrix);
         return this.normal(vector.x(), vector.y(), vector.z());

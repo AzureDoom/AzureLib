@@ -1,12 +1,12 @@
 package mod.azure.azurelib.render.armor;
 
+import mod.azure.azurelib.mixins.RendererLivingEntityAccessor;
+import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.entity.Render;
-import net.minecraft.client.renderer.entity.RenderBiped;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
@@ -27,7 +27,7 @@ import mod.azure.azurelib.util.client.RenderUtils;
 /**
  * The {@link ModelBiped} handed to vanilla's armor layer for AzureLib armor.
  * <p>
- * 1.7.10's armor render passes ({@code RenderPlayer}/{@code RenderBiped#shouldRenderPass}) obtain the model through
+ * 1.6.4's armor render passes ({@code RenderPlayer}/{@code RenderBiped#shouldRenderPass}) obtain the model through
  * {@code ForgeHooksClient#getArmorModel} (where AzureLib's mixin supplies this model and records the stack and slot via
  * {@link #prepare}), copy the body pose onto it and call {@link #render}. That call poses the vanilla parts, hands the
  * result to AzureLib's armor pipeline, and draws the AzureLib model in their place.
@@ -95,7 +95,7 @@ public class AzArmorModel extends ModelBiped {
             return;
         }
 
-        // 1.7.10's RenderPlayer/RenderBiped only set held-item and sneak poses on their own models, so copy them from
+        // 1.6.4's RenderPlayer/RenderBiped only set held-item and sneak poses on their own models, so copy them from
         // the entity's main model before posing; otherwise the arms don't raise while holding an item.
         ModelBiped mainModel = mainModelOf(entity);
 
@@ -181,12 +181,9 @@ public class AzArmorModel extends ModelBiped {
     private static ModelBiped mainModelOf(Entity entity) {
         Render renderer = RenderManager.instance.getEntityRenderObject(entity);
 
-        if (renderer instanceof RenderPlayer) {
-            return ((RenderPlayer) renderer).modelBipedMain;
-        }
-
-        if (renderer instanceof RenderBiped) {
-            return ((RenderBiped) renderer).modelBipedMain;
+        if (renderer instanceof RendererLivingEntityAccessor) {
+            ModelBase mainModel = ((RendererLivingEntityAccessor) renderer).azurelib$getMainModel();
+            return mainModel instanceof ModelBiped ? (ModelBiped) mainModel : null;
         }
 
         return null;

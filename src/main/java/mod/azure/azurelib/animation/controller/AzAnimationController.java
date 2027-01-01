@@ -1,8 +1,7 @@
 package mod.azure.azurelib.animation.controller;
 
 import com.google.common.collect.ImmutableList;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import mod.azure.azurelib.util.AzLogger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +38,7 @@ import mod.azure.azurelib.util.math.Mth;
  */
 public class AzAnimationController<T> extends AzAbstractAnimationController {
 
-    protected static final Logger LOGGER = LogManager.getLogger(AzAnimationController.class);
+    protected static final AzLogger LOGGER = AzLogger.getLogger(AzAnimationController.class);
 
     public static <T> AzAnimationControllerBuilder<T> builder(AzAnimator<?, T> animator, String name) {
         return new AzAnimationControllerBuilder<>(animator, name);

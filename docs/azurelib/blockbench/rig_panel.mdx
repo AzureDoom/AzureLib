@@ -297,7 +297,7 @@ Fix these before generating code, or the code won't match your model.
 # Generating the Code
 
 - Press **Code** (or `File` -> `Export` -> `Generate AzureLib Rig Code`).
-- Pick your **AzureLib branch**: 26.3, 1.21.1, 1.20.1, 1.18.2, 1.12.2 / 1.7.10, or Beta 1.7.3.
+- Pick your **AzureLib branch**: 26.3, 1.21.1, 1.20.1, 1.18.2, 1.12.2 / 1.7.10, or Beta 1.7.3. For 1.6.4, pick **1.12.2 / 1.7.10** and adjust the code as described below.
 - Enter your **Animatable class**: the name of your entity class, for example `GraboidEntity`.
 - Leave **Package root** blank unless your AzureLib build uses a different package than the branch default.
 - Press `Confirm`. The code appears with `Copy` and `Save .java` buttons.
@@ -316,5 +316,10 @@ The code comes in sections. Each starts with a header naming the class it belong
 <Callout variant="info">
     Look for `TODO` comments in the generated code. They mark the parts only you can fill in, such as which entity a look-at should watch or what to draw at a socket.
 </Callout>
+
+The generated 1.12.2 / 1.7.10 code needs two changes on 1.6.4:
+
+- `AzAttachment.item(...)` and `AzAttachment.block(...)` are `AzAttachments.item(...)` and `AzAttachments.block(...)`.
+- `AzHitboxHolder` only has `getHitboxSet()`. If you add any other hitbox hook, implement [`AzHitboxCallbacks`](../misc/hitboxes#reacting-to-hits) instead.
 
 The branch, class name and package root are saved with your project, so next time you only need to press `Confirm`.

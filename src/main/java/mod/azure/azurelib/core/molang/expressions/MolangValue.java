@@ -49,4 +49,9 @@ public class MolangValue implements IValue {
     public String toString() {
         return (this.returns ? MolangParser.RETURN : "") + this.value.toString();
     }
+
+    @Override
+    public IValue simplify() {
+        return this;
+    }
 }

@@ -13,9 +13,10 @@ import java.util.Map;
  */
 public final class AzPoseModifierRegistry<T> {
 
-    private static final Comparator<AzPoseModifierEntry<?>> RUN_ORDER = Comparator
-        .<AzPoseModifierEntry<?>>comparingInt(AzPoseModifierEntry::priority)
-        .thenComparingInt(AzPoseModifierEntry::order);
+    private static final Comparator<AzPoseModifierEntry<?>> RUN_ORDER = (a, b) -> {
+        int order = Integer.compare(a.priority(), b.priority());
+        return order != 0 ? order : Integer.compare(a.order(), b.order());
+    };
 
     @SuppressWarnings("rawtypes")
     private static final AzPoseModifierEntry[] NO_ENTRIES = new AzPoseModifierEntry[0];

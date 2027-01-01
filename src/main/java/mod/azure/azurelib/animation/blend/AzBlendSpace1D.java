@@ -115,7 +115,7 @@ public final class AzBlendSpace1D<T> extends AzBlendSpace<T> {
 
         public AzBlendSpace1D<T> build() {
             ArrayList<Point> sorted = new ArrayList<>(points);
-            sorted.sort(Comparator.comparingDouble(Point::position));
+            sorted.sort((a, b) -> Double.compare(a.position(), b.position()));
             return new AzBlendSpace1D<>(this, sorted);
         }
     }

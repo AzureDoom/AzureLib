@@ -42,4 +42,9 @@ public class ForgePlatformHelper implements IPlatformHelper {
     public Path modsDir() {
         return getGameDir().resolve("mods");
     }
+
+    @Override
+    public String getEnvironmentName() {
+        return isDevelopmentEnvironment() ? "development" : "production";
+    }
 }

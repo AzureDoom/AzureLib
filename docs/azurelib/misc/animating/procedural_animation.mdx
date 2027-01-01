@@ -87,7 +87,7 @@ A bone handle can read three versions of the pose:
 | `currentRotation()`, `currentPosition()`, `currentScale()` | The animated pose plus everything earlier modifiers have done to it |
 
 <Callout variant="info">
-    These return the bone's live `Vector3f` (AzureLib's `mod.azure.azurelib.util.math.Vector3f`), since there is no read-only vector type on 1.7.10. Treat them as read-only: change the pose through the write methods below, never by modifying a returned vector.
+    These return the bone's live `Vector3f` (AzureLib's `mod.azure.azurelib.util.math.Vector3f`), since there is no read-only vector type on 1.6.4. Treat them as read-only: change the pose through the write methods below, never by modifying a returned vector.
 </Callout>
 
 And write in two ways:
@@ -173,7 +173,7 @@ pose.fadeWeight("look", 1, 5);      // Over 5 ticks.
 pose.fadeWeight("look", 0, 10);     // Back out over 10 ticks.
 ```
 
-This leans the upper body forward while the mob is aggressive, fading in and out. `isAggressive()` is your own synced flag; on 1.7.10 a mob's attack target only exists on the server, so sync it with the `DataWatcher` as shown on the [entities page](../../entities/entities).
+This leans the upper body forward while the mob is aggressive, fading in and out. `isAggressive()` is your own synced flag; on 1.6.4 a mob's attack target only exists on the server, so sync it with the `DataWatcher` as shown on the [entities page](../../entities/entities).
 
 ```java
 public class ExampleEntityAnimator extends AzEntityAnimator<ExampleEntity> {

@@ -1,15 +1,14 @@
 package mod.azure.azurelib.platform;
 
+import cpw.mods.fml.common.network.IPacketHandler;
 import cpw.mods.fml.common.network.NetworkRegistry;
-import cpw.mods.fml.common.network.simpleimpl.IMessage;
-import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
-import cpw.mods.fml.common.network.simpleimpl.MessageContext;
-import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
+import cpw.mods.fml.common.network.PacketDispatcher;
+import cpw.mods.fml.common.network.Player;
 import cpw.mods.fml.relauncher.Side;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.network.INetworkManager;
+import net.minecraft.network.packet.Packet250CustomPayload;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
@@ -27,31 +26,28 @@ import mod.azure.azurelib.network.packet.AzEntityDispatchCommandPacket;
 import mod.azure.azurelib.network.packet.AzItemStackDispatchCommandPacket;
 import mod.azure.azurelib.platform.services.AzureLibNetwork;
 import mod.azure.azurelib.util.math.BlockPos;
+import mod.azure.azurelib.util.AzIdentifier;
 
-/**
- * 1.7.10 networking. All of AzureLib's server-to-client packets travel through a single {@link SimpleNetworkWrapper}
- * message, {@link AzPacketMessage}, which carries a one-byte packet id followed by the packet's own encoding.
- */
 public class ForgeAzureLibNetwork implements AzureLibNetwork {
 
-    private static final SimpleNetworkWrapper PACKET_CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(
-        AzureLib.MOD_ID
-    );
+    private static final String CHANNEL = AzureLib.MOD_ID;
 
     private static final List<Function<AzByteBuf, ? extends AbstractPacket>> DECODERS = new ArrayList<>();
 
-    private static final Map<ResourceLocation, Integer> IDS = new HashMap<>();
+    private static final Map<AzIdentifier, Integer> IDS = new HashMap<>();
 
     private static final List<Function<AzByteBuf, ? extends AzServerboundPacket>> SERVERBOUND_DECODERS =
         new ArrayList<>();
 
-    private static final Map<ResourceLocation, Integer> SERVERBOUND_IDS = new HashMap<>();
+    private static final Map<AzIdentifier, Integer> SERVERBOUND_IDS = new HashMap<>();
+
+    public static double trackingRange = 128.0D;
 
     private boolean registered;
 
     private boolean serverboundRegistered;
 
-    private static void registerPacket(ResourceLocation id, Function<AzByteBuf, ? extends AbstractPacket> decoder) {
+    private static void registerPacket(AzIdentifier id, Function<AzByteBuf, ? extends AbstractPacket> decoder) {
         IDS.put(id, DECODERS.size());
         DECODERS.add(decoder);
     }
@@ -61,6 +57,7 @@ public class ForgeAzureLibNetwork implements AzureLibNetwork {
         if (registered) {
             return;
         }
+
         registered = true;
         registerPacket(
             AzureLibNetwork.AZ_BLOCKENTITY_DISPATCH_COMMAND_SYNC_PACKET_ID,
@@ -74,46 +71,37 @@ public class ForgeAzureLibNetwork implements AzureLibNetwork {
             AzureLibNetwork.AZ_ITEM_STACK_DISPATCH_COMMAND_SYNC_PACKET_ID,
             AzItemStackDispatchCommandPacket::receive
         );
-        PACKET_CHANNEL.registerMessage(AzPacketHandler.class, AzPacketMessage.class, 0, Side.CLIENT);
-    }
 
-    /**
-     * 1.7.10's {@link SimpleNetworkWrapper} has no "send to tracking" target, so packets go to every player within this
-     * many blocks, which covers the default entity tracking ranges.
-     */
-    public static double trackingRange = 128.0D;
+        NetworkRegistry.instance().registerChannel(new ClientboundHandler(), CHANNEL, Side.CLIENT);
+    }
 
     @Override
     public void sendToTrackingEntityAndSelf(AbstractPacket packet, Entity entityToTrack) {
-        AzPacketMessage message = new AzPacketMessage(packet);
-        PACKET_CHANNEL.sendToAllAround(
-            message,
-            new NetworkRegistry.TargetPoint(
-                entityToTrack.dimension,
-                entityToTrack.posX,
-                entityToTrack.posY,
-                entityToTrack.posZ,
-                trackingRange
-            )
+        PacketDispatcher.sendPacketToAllAround(
+            entityToTrack.posX,
+            entityToTrack.posY,
+            entityToTrack.posZ,
+            trackingRange,
+            entityToTrack.dimension,
+            clientbound(packet)
         );
     }
 
     @Override
     public void sendToEntitiesTrackingChunk(AbstractPacket packet, World level, BlockPos blockPos) {
-        PACKET_CHANNEL.sendToAllAround(
-            new AzPacketMessage(packet),
-            new NetworkRegistry.TargetPoint(
-                level.provider.dimensionId,
-                blockPos.getX() + 0.5D,
-                blockPos.getY() + 0.5D,
-                blockPos.getZ() + 0.5D,
-                trackingRange
-            )
+        PacketDispatcher.sendPacketToAllAround(
+            blockPos.getX() + 0.5D,
+            blockPos.getY() + 0.5D,
+            blockPos.getZ() + 0.5D,
+            trackingRange,
+            level.provider.dimensionId,
+            clientbound(packet)
         );
     }
 
+    @Override
     public <P extends AzServerboundPacket> void registerServerbound(
-        ResourceLocation id,
+        AzIdentifier id,
         Class<P> type,
         Function<AzByteBuf, P> decoder
     ) {
@@ -126,110 +114,68 @@ public class ForgeAzureLibNetwork implements AzureLibNetwork {
 
         if (!serverboundRegistered) {
             serverboundRegistered = true;
-            PACKET_CHANNEL.registerMessage(AzServerboundHandler.class, AzServerboundMessage.class, 1, Side.SERVER);
+            NetworkRegistry.instance().registerChannel(new ServerboundHandler(), CHANNEL, Side.SERVER);
         }
     }
 
     @Override
     public void sendToServer(AzServerboundPacket packet) {
-        PACKET_CHANNEL.sendToServer(new AzServerboundMessage(packet));
-    }
+        Integer id = SERVERBOUND_IDS.get(packet.id());
 
-    public static class AzServerboundMessage implements IMessage {
-
-        private AzServerboundPacket packet;
-
-        public AzServerboundMessage() {}
-
-        public AzServerboundMessage(AzServerboundPacket packet) {
-            this.packet = packet;
+        if (id == null) {
+            throw new IllegalStateException("Unregistered AzureLib serverbound packet " + packet.id());
         }
 
+        AzByteBuf buffer = new AzByteBuf();
+        buffer.writeByte(id);
+        packet.write(buffer);
+        PacketDispatcher.sendPacketToServer(PacketDispatcher.getPacket(CHANNEL, buffer.toByteArray()));
+    }
+
+    private static Packet250CustomPayload clientbound(AbstractPacket packet) {
+        Integer id = IDS.get(packet.getPacketID());
+
+        if (id == null) {
+            throw new IllegalStateException("Unregistered AzureLib packet " + packet.getPacketID());
+        }
+
+        AzByteBuf buffer = new AzByteBuf();
+        buffer.writeByte(id);
+        packet.encode(buffer);
+        return PacketDispatcher.getPacket(CHANNEL, buffer.toByteArray());
+    }
+
+    private static final class ClientboundHandler implements IPacketHandler {
+
         @Override
-        public void fromBytes(ByteBuf buf) {
-            AzByteBuf buffer = new AzByteBuf(buf);
+        public void onPacketData(INetworkManager manager, Packet250CustomPayload packet, Player player) {
+            AzByteBuf buffer = new AzByteBuf(packet.data);
+            int id = buffer.readUnsignedByte();
+
+            if (id >= DECODERS.size()) {
+                throw new IllegalStateException("Unknown AzureLib packet id " + id);
+            }
+
+            DECODERS.get(id).apply(buffer).handle();
+        }
+    }
+
+    private static final class ServerboundHandler implements IPacketHandler {
+
+        @Override
+        public void onPacketData(INetworkManager manager, Packet250CustomPayload packet, Player player) {
+            if (!(player instanceof EntityPlayerMP)) {
+                return;
+            }
+
+            AzByteBuf buffer = new AzByteBuf(packet.data);
             int id = buffer.readUnsignedByte();
 
             if (id >= SERVERBOUND_DECODERS.size()) {
                 throw new IllegalStateException("Unknown AzureLib serverbound packet id " + id);
             }
 
-            this.packet = SERVERBOUND_DECODERS.get(id).apply(buffer);
-        }
-
-        @Override
-        public void toBytes(ByteBuf buf) {
-            AzByteBuf buffer = new AzByteBuf(buf);
-            Integer id = SERVERBOUND_IDS.get(this.packet.id());
-
-            if (id == null) {
-                throw new IllegalStateException("Unregistered AzureLib serverbound packet " + this.packet.id());
-            }
-
-            buffer.writeByte(id);
-            this.packet.write(buffer);
-        }
-    }
-
-    public static class AzServerboundHandler implements IMessageHandler<AzServerboundMessage, IMessage> {
-
-        @Override
-        public IMessage onMessage(AzServerboundMessage message, MessageContext ctx) {
-            final AzServerboundPacket packet = message.packet;
-            final EntityPlayerMP sender = ctx.getServerHandler().playerEntity;
-
-            if (packet != null && sender != null) {
-                packet.handleServer(sender);
-            }
-
-            return null;
-        }
-    }
-
-    /**
-     * Wrapper message for every AzureLib packet. Must keep a public no-arg constructor for Forge.
-     */
-    public static class AzPacketMessage implements IMessage {
-
-        private AbstractPacket packet;
-
-        public AzPacketMessage() {}
-
-        public AzPacketMessage(AbstractPacket packet) {
-            this.packet = packet;
-        }
-
-        @Override
-        public void fromBytes(ByteBuf buf) {
-            AzByteBuf buffer = new AzByteBuf(buf);
-            int id = buffer.readUnsignedByte();
-            if (id < 0 || id >= DECODERS.size()) {
-                throw new IllegalStateException("Unknown AzureLib packet id " + id);
-            }
-            this.packet = DECODERS.get(id).apply(buffer);
-        }
-
-        @Override
-        public void toBytes(ByteBuf buf) {
-            AzByteBuf buffer = new AzByteBuf(buf);
-            Integer id = IDS.get(this.packet.getPacketID());
-            if (id == null) {
-                throw new IllegalStateException("Unregistered AzureLib packet " + this.packet.getPacketID());
-            }
-            buffer.writeByte(id);
-            this.packet.encode(buffer);
-        }
-    }
-
-    public static class AzPacketHandler implements IMessageHandler<AzPacketMessage, IMessage> {
-
-        @Override
-        public IMessage onMessage(AzPacketMessage message, MessageContext ctx) {
-            // On 1.7.10 custom payloads are processed on the client thread, so the packet can be handled directly.
-            if (message.packet != null) {
-                message.packet.handle();
-            }
-            return null;
+            SERVERBOUND_DECODERS.get(id).apply(buffer).handleServer((EntityPlayerMP) player);
         }
     }
 }

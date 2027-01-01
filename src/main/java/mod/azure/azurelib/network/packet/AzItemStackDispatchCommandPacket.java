@@ -1,6 +1,5 @@
 package mod.azure.azurelib.network.packet;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -12,6 +11,7 @@ import mod.azure.azurelib.animation.impl.AzItemAnimatorView;
 import mod.azure.azurelib.network.AbstractPacket;
 import mod.azure.azurelib.network.AzByteBuf;
 import mod.azure.azurelib.platform.services.AzureLibNetwork;
+import mod.azure.azurelib.util.AzIdentifier;
 
 public class AzItemStackDispatchCommandPacket extends AbstractPacket {
 
@@ -43,7 +43,7 @@ public class AzItemStackDispatchCommandPacket extends AbstractPacket {
     }
 
     @Override
-    public ResourceLocation getPacketID() {
+    public AzIdentifier getPacketID() {
         return AzureLibNetwork.AZ_ITEM_STACK_DISPATCH_COMMAND_SYNC_PACKET_ID;
     }
 

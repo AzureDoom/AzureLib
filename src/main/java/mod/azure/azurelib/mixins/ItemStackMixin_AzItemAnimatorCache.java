@@ -7,7 +7,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import mod.azure.azurelib.animation.AzAnimator;
-import mod.azure.azurelib.animation.AzAnimatorAccessor;
+import mod.azure.azurelib.animation.AzAnimatorHolder;
 import mod.azure.azurelib.animation.cache.AzIdentifiableItemStackAnimatorCache;
 import mod.azure.azurelib.animation.cache.AzItemIdentity;
 import mod.azure.azurelib.animation.impl.AzItemAnimator;
@@ -15,7 +15,7 @@ import mod.azure.azurelib.animation.impl.AzItemAnimatorView;
 import mod.azure.azurelib.util.AzureLibUtil;
 
 @Mixin(ItemStack.class)
-public abstract class ItemStackMixin_AzItemAnimatorCache implements AzAnimatorAccessor<UUID, ItemStack> {
+public abstract class ItemStackMixin_AzItemAnimatorCache implements AzAnimatorHolder<UUID, ItemStack> {
 
     @Override
     public void setAnimator(@Nullable AzAnimator<UUID, ItemStack> animator) {

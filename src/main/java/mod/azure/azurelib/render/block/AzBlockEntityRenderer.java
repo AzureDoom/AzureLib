@@ -15,7 +15,7 @@ import mod.azure.azurelib.render.vertex.PoseStack;
 import mod.azure.azurelib.util.math.BlockPos;
 
 /**
- * Base tile entity renderer for AzureLib-animated tile entities on 1.7.10. Register it with
+ * Base tile entity renderer for AzureLib-animated tile entities on 1.6.4. Register it with
  * {@code ClientRegistry.bindTileEntitySpecialRenderer(MyTileEntity.class, new MyRenderer())}.
  */
 public abstract class AzBlockEntityRenderer<T extends TileEntity> extends TileEntitySpecialRenderer {

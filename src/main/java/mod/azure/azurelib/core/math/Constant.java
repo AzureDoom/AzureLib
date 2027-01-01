@@ -111,4 +111,9 @@ public class Constant implements IValue {
             return true;
         }
     }
+
+    @Override
+    public IValue simplify() {
+        return this;
+    }
 }

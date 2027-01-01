@@ -1,7 +1,6 @@
 package mod.azure.azurelib.animation.controller.keyframe;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import mod.azure.azurelib.util.AzLogger;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -32,7 +31,7 @@ import mod.azure.azurelib.core.keyframe.event.data.SoundKeyframeData;
 // TODO: reduce the boilerplate of the specialized handle functions in this class.
 public class AzKeyframeCallbackHandler<T> {
 
-    private static final Logger LOGGER = LogManager.getLogger(AzKeyframeCallbackHandler.class);
+    private static final AzLogger LOGGER = AzLogger.getLogger(AzKeyframeCallbackHandler.class);
 
     private final AzAnimationController<T> animationController;
 

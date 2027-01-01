@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.ResourceManager;
 import net.minecraft.util.ResourceLocation;
 import org.apache.commons.io.IOUtils;
 
@@ -23,9 +23,9 @@ import mod.azure.azurelib.util.GsonHelper;
  * Metadata class that stores the data for AzureLib's {@link mod.azure.azurelib.render.layer.AzAutoGlowingLayer emissive
  * texture feature} for a given texture.
  * <p>
- * On 1.7.10 custom {@code .mcmeta} sections can't be registered with the vanilla metadata serializer, so the
+ * On 1.6.4 custom {@code .mcmeta} sections can't be registered with the vanilla metadata serializer, so the
  * {@code glowsections} section is read straight from the texture's {@code .mcmeta} file by
- * {@link #fromMcmeta(IResourceManager, ResourceLocation)}. Images are handled as ARGB {@link BufferedImage}s.
+ * {@link #fromMcmeta(ResourceManager, ResourceLocation)}. Images are handled as ARGB {@link BufferedImage}s.
  */
 public class GeoGlowingTextureMeta {
 
@@ -41,7 +41,7 @@ public class GeoGlowingTextureMeta {
      * Reads the {@code glowsections} section from {@code <texture>.mcmeta}, if the file and section exist.
      */
     @Nullable
-    public static GeoGlowingTextureMeta fromMcmeta(IResourceManager resourceManager, ResourceLocation texture) {
+    public static GeoGlowingTextureMeta fromMcmeta(ResourceManager resourceManager, ResourceLocation texture) {
         ResourceLocation mcmeta = new ResourceLocation(
             texture.getResourceDomain(),
             texture.getResourcePath() + ".mcmeta"

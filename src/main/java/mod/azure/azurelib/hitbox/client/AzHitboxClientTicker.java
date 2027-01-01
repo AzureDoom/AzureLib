@@ -1,17 +1,30 @@
 package mod.azure.azurelib.hitbox.client;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.TickEvent;
+import cpw.mods.fml.common.ITickHandler;
+import cpw.mods.fml.common.TickType;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-@SideOnly(Side.CLIENT)
-public final class AzHitboxClientTicker {
+import java.util.EnumSet;
 
-    @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
-            AzHitboxClientHooks.tickOffscreen();
-        }
+@SideOnly(Side.CLIENT)
+public final class AzHitboxClientTicker implements ITickHandler {
+
+    @Override
+    public void tickStart(EnumSet<TickType> type, Object... tickData) {}
+
+    @Override
+    public void tickEnd(EnumSet<TickType> type, Object... tickData) {
+        AzHitboxClientHooks.tickOffscreen();
+    }
+
+    @Override
+    public EnumSet<TickType> ticks() {
+        return EnumSet.of(TickType.CLIENT);
+    }
+
+    @Override
+    public String getLabel() {
+        return "AzureLib hitboxes";
     }
 }

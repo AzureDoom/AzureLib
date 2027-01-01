@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import mod.azure.azurelib.animation.AzAnimationContext;
 import mod.azure.azurelib.animation.AzAnimator;
 import mod.azure.azurelib.animation.AzAnimatorAccessor;
+import mod.azure.azurelib.animation.AzAnimatorHolder;
 import mod.azure.azurelib.animation.cache.AzBoneCache;
 import mod.azure.azurelib.animation.dispatch.AzPendingDispatches;
 import mod.azure.azurelib.model.AzBakedModel;
@@ -79,7 +80,7 @@ public class AzProvider<K, T> {
      *         be created or retrieved
      */
     public @Nullable AzAnimator<K, T> provideAnimator(@Nullable Entity entity, T animatable) {
-        AzAnimatorAccessor<K, T> accessor = AzAnimatorAccessor.<K, T>cast(animatable);
+        AzAnimatorHolder<K, T> accessor = AzAnimatorAccessor.<K, T>cast(animatable);
         AzAnimator<K, T> cachedAnimator = accessor.getAnimatorOrNull();
 
         ResourceLocation modelLocation = modelLocationProvider.apply(entity, animatable);
@@ -122,7 +123,7 @@ public class AzProvider<K, T> {
      *
      * @return AzAnimator returns itself again
      */
-    private AzAnimator<K, T> cacheAnimator(AzAnimatorAccessor<K, T> accessor, AzBakedModel shared, T animatable) {
+    private AzAnimator<K, T> cacheAnimator(AzAnimatorHolder<K, T> accessor, AzBakedModel shared, T animatable) {
         AzAnimator<K, T> cachedAnimator = animatorSupplier.get();
         if (cachedAnimator != null) {
             AzAnimationContext<T> ctx = cachedAnimator.getOrCreateContext(

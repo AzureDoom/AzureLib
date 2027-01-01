@@ -19,7 +19,7 @@ public abstract class PlayerControllerMPMixin_AzHitboxClaims {
         AzHitboxClientHooks.onAttack(player, target);
     }
 
-    @Inject(method = "interactWithEntitySendPacket", at = @At("HEAD"))
+    @Inject(method = "func_78768_b", at = @At("HEAD"))
     private void azurelib$sendInteractClaim(EntityPlayer player, Entity target, CallbackInfoReturnable<Boolean> cir) {
         AzHitboxClientHooks.onInteract(player, target);
     }

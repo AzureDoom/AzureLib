@@ -6,7 +6,7 @@ hide_meta: true
 <Callout variant="info">
     This page assumes you have exported the assets properly as per [How to Export Your Project](../blockbench/exporting_assets)
 
-    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/1.7.10/src/main/java/mod/azure/azexamples/blocks/blockentity)
+    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/1.6.4/src/main/java/mod/azure/azexamples/blocks/blockentity)
 </Callout>
 
 # How to animate Block Entities
@@ -94,7 +94,7 @@ public class ExampleBE extends TileEntity {
 Now you simply call the dispatcher wherever you want to play the animations.
 
 <Callout variant="info">
-    On 1.7.10 a tile entity ticks through `updateEntity()`. Remember to register it with `GameRegistry.registerTileEntity(ExampleBE.class, YOUR_MOD_ID + ":example_be")`.
+    On 1.6.4 a tile entity ticks through `updateEntity()`. Remember to register it with `GameRegistry.registerTileEntity(ExampleBE.class, YOUR_MOD_ID + ":example_be")`.
 </Callout>
 
 Example:
@@ -108,9 +108,9 @@ Example:
     }
 ```
 
-If the model replaces the block's look entirely, return `-1` from your block's `getRenderType()` (and `false` from `isOpaqueCube()`/`renderAsNormalBlock()`) so only the tile entity renderer draws it. Extending `BlockContainer` gives you `createNewTileEntity(World, int)`.
+If the model replaces the block's look entirely, return `-1` from your block's `getRenderType()` (and `false` from `isOpaqueCube()`/`renderAsNormalBlock()`) so only the tile entity renderer draws it. Extending `BlockContainer` gives you `createNewTileEntity(World)`.
 
-The renderer rotates the model by the block's facing. 1.7.10 has no block states, so by default the facing is read from the block metadata (2 north, 3 south, 4 west, 5 east); override `getFacing` in your renderer for other layouts.
+The renderer rotates the model by the block's facing. 1.6.4 has no block states, so by default the facing is read from the block metadata (2 north, 3 south, 4 west, 5 east); override `getFacing` in your renderer for other layouts.
 
 ## Creating your Renderer
 

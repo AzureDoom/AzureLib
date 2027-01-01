@@ -14,7 +14,7 @@ public final class VertexMultiConsumer {
         return new Double(first, second);
     }
 
-    public static final class Double implements VertexConsumer {
+    public static final class Double extends VertexConsumer {
 
         public final VertexConsumer first;
 

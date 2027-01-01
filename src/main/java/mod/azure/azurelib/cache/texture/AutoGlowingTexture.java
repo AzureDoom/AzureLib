@@ -2,10 +2,10 @@ package mod.azure.azurelib.cache.texture;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.ITextureObject;
+import net.minecraft.client.renderer.texture.TextureObject;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.client.resources.IResource;
-import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.Resource;
+import net.minecraft.client.resources.ResourceManager;
 import net.minecraft.client.resources.data.TextureMetadataSection;
 import net.minecraft.util.ResourceLocation;
 
@@ -57,13 +57,13 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
         return path;
     }
 
-    private static ITextureObject resolveBaseTexture(
+    private static TextureObject resolveBaseTexture(
         TextureManager textureManager,
-        IResourceManager resourceManager,
+        ResourceManager resourceManager,
         ResourceLocation location
     ) {
         AnimatableTexture.ensureLoaded(location);
-        ITextureObject texture = textureManager.getTexture(location);
+        TextureObject texture = textureManager.getTexture(location);
 
         if (texture == null) {
             textureManager.bindTexture(location);
@@ -75,13 +75,13 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
 
     @Nullable
     @Override
-    protected Runnable loadTexture(IResourceManager resourceManager, Minecraft mc) throws IOException {
-        ITextureObject originalTexture = resolveBaseTexture(mc.getTextureManager(), resourceManager, this.textureBase);
+    protected Runnable loadTexture(ResourceManager resourceManager, Minecraft mc) throws IOException {
+        TextureObject originalTexture = resolveBaseTexture(mc.getTextureManager(), resourceManager, this.textureBase);
         BufferedImage baseImage;
         boolean blur = false;
         boolean clamp = false;
 
-        IResource textureBaseResource = resourceManager.getResource(this.textureBase);
+        Resource textureBaseResource = resourceManager.getResource(this.textureBase);
 
         try (InputStream stream = textureBaseResource.getInputStream()) {
             baseImage = ImageIO.read(stream);
@@ -194,7 +194,7 @@ public class AutoGlowingTexture extends GeoAbstractTexture {
         };
     }
 
-    private static boolean resourceExists(IResourceManager resourceManager, ResourceLocation location) {
+    private static boolean resourceExists(ResourceManager resourceManager, ResourceLocation location) {
         try {
             resourceManager.getResource(location).getInputStream().close();
             return true;

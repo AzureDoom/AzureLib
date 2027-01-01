@@ -1,6 +1,6 @@
 package mod.azure.azurelib.animation.cache;
 
-import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.ResourceManager;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.List;
@@ -43,7 +43,7 @@ public class AzBakedAnimationCache extends AzResourceCache {
 
     public CompletableFuture<Map<ResourceLocation, AzBakedAnimations>> loadAnimations(
         Executor backgroundExecutor,
-        IResourceManager resourceManager
+        ResourceManager resourceManager
     ) {
         AzMolangFunctions.register();
         MolangParser.clearExpressionCache();

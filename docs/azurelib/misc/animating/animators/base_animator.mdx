@@ -25,7 +25,7 @@ The `AzAnimator` is an abstract class with the following key features:
 ### Core Methods
 
 <Callout variant="info">
-    Please see [Animation Controller Builder](../misc/animating/animation_controller_builder) page for all options on the controllers.
+    Please see [Animation Controller Builder](../animation_controller_builder) page for all options on the controllers.
 </Callout>
 
 #### 1. **`registerControllers`**
@@ -35,8 +35,8 @@ The `AzAnimator` is an abstract class with the following key features:
   ```
 - **Example Usage:**
   Define specific controllers (e.g., idle, walking, interactions) for your entity or object.
-- Controllers are applied in the order they are added. When several controllers animate the same bone, each one is layered on top of the ones before it; see [Layering Controllers](../misc/animating/animation_controller_builder#layering-controllers).
-- A controller can cycle through random animation variants on its own, such as several idles, using a weighted pool; see [Random Animation Pools](../misc/animating/azcommands_101#4-random-animation-pools). The controller's transition length controls how the variants blend into each other.
+- Controllers are applied in the order they are added. When several controllers animate the same bone, each one is layered on top of the ones before it; see [Layering Controllers](../animation_controller_builder#layering-controllers).
+- A controller can cycle through random animation variants on its own, such as several idles, using a weighted pool; see [Random Animation Pools](../azcommands_101#5-random-animation-pools). The controller's transition length controls how the variants blend into each other.
 
 #### 2. **`getAnimationLocation`**
 - Abstract method for locating the animation file for the animatable object:

@@ -106,7 +106,8 @@ public final class AzHitboxPlatforms {
             double[] h = state.colliderHistory;
             if (continuous && state.colliderHistoryValid[i]) {
                 double dx = cx - h[o], dy = top - h[o + 1], dz = cz - h[o + 2];
-                double turn = Double.isNaN(heading) || Double.isNaN(h[o + 3]) || !holder.shouldRotateHitboxRiders(
+                double turn = Double.isNaN(heading) || Double.isNaN(h[o + 3]) || !AzHitboxDispatch.shouldRotateRiders(
+                    holder,
                     hitbox
                 )
                     ? 0
@@ -155,7 +156,7 @@ public final class AzHitboxPlatforms {
             Entity rider = (Entity) candidate;
             if (
                 rider == platform || noClip(rider) || !onGround(rider) || isRiding(rider)
-                    || !holder.canCollideWithHitbox(hitbox, rider) || !simulatesMovement(rider)
+                    || !AzHitboxDispatch.canCollide(holder, hitbox, rider) || !simulatesMovement(rider)
             )
                 continue;
             AxisAlignedBB rb = bounds(rider);
@@ -214,7 +215,7 @@ public final class AzHitboxPlatforms {
             AzOrientedBox[] boxes = state.worldBoxes(owner);
             for (int i = 0; i < boxes.length; i++) {
                 AzHitbox hitbox = state.set().get(i);
-                if (boxes[i] == null || !hitbox.hasCollider() || !holder.canCollideWithHitbox(hitbox, mover))
+                if (boxes[i] == null || !hitbox.hasCollider() || !AzHitboxDispatch.canCollide(holder, hitbox, mover))
                     continue;
                 AxisAlignedBB collision = boxes[i].bounds();
                 if (intersects(collision, area))
@@ -224,10 +225,7 @@ public final class AzHitboxPlatforms {
     }
 
     private static List<?> candidates(Entity mover, AxisAlignedBB area) {
-        return AzHitboxCollision.findCandidates(
-            area,
-            search -> mover.worldObj.getEntitiesWithinAABBExcludingEntity(mover, search)
-        );
+        return AzHitboxCollision.findCandidates(mover.worldObj, mover, area);
     }
 
     private static AxisAlignedBB bounds(Entity e) {

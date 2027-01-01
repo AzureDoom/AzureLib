@@ -33,7 +33,7 @@ public abstract class EntityArrowMixin_AzHitboxes {
         )
     )
     private List azurelib$widenCandidateSearch(World world, Entity except, AxisAlignedBB area) {
-        return AzHitboxCollision.findCandidates(area, box -> world.getEntitiesWithinAABBExcludingEntity(except, box));
+        return AzHitboxCollision.findCandidates(world, except, area);
     }
 
     @Redirect(
@@ -54,7 +54,7 @@ public abstract class EntityArrowMixin_AzHitboxes {
         )
     )
     private MovingObjectPosition azurelib$clipHitboxes(AxisAlignedBB box, Vec3 from, Vec3 to) {
-        return AzHitboxCollision.clip(box, from, to, () -> box.calculateIntercept(from, to));
+        return AzHitboxCollision.clip(box, from, to);
     }
 
     @Inject(method = "onUpdate", at = @At("RETURN"))

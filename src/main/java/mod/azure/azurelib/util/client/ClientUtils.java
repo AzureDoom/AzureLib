@@ -10,11 +10,16 @@ import mod.azure.azurelib.animation.AzAnimator;
 import mod.azure.azurelib.animation.AzAnimatorAccessor;
 import mod.azure.azurelib.animation.controller.AzAnimationController;
 import mod.azure.azurelib.animation.primitive.AzQueuedAnimation;
+import mod.azure.azurelib.mixins.MinecraftAccessor;
 
 /**
  * Helper class for segregating client-side code
  */
 public final class ClientUtils {
+
+    public static boolean isGamePaused() {
+        return ((MinecraftAccessor) Minecraft.getMinecraft()).azurelib$isGamePaused();
+    }
 
     /**
      * Retrieves the current client-side player instance.

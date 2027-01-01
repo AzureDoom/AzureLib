@@ -1,8 +1,10 @@
 {
   "required": true,
+  "minVersion": "0.8.7",
+  "target": "@env(DEFAULT)",
   "package": "mod.azure.azurelib.mixins",
-  "compatibilityLevel": "JAVA_8",
-  "refmap": "mixins.azurelib.refmap.json",
+  "compatibilityLevel": "JAVA_7",
+  "refmap": "azurelib.refmap.json",
   "mixins": [
     "ContainerMixin_AzItemIDFix",
     "EntityArrowMixin_AzHitboxes",
@@ -12,7 +14,12 @@
     "EntityMixin_AzHitboxPlatforms",
     "EntityThrowableMixin_AzHitboxes",
     "ItemStackMixin_AzAssignIdInInventory",
-    "NetHandlerPlayServerMixin_AzHitboxReach"
+    "ContainerMixin_AzIdentityStacking",
+    "EntityItemMixin_AzIdentityStacking",
+    "InventoryPlayerMixin_AzIdentityStacking",
+    "ItemStackMixin_AzIdentityStacking",
+    "TileEntityHopperMixin_AzIdentityStacking",
+    "NetServerHandlerMixin_AzHitboxReach"
   ],
   "client": [
     "BlockEntityMixin_AzBlockEntityAnimatorCache",
@@ -20,9 +27,10 @@
     "EntityRendererMixin_AzHitboxPick",
     "ForgeHooksClientMixin",
     "ItemStackMixin_AzItemAnimatorCache",
-    "PlayerControllerMPMixin_AzHitboxClaims"
+    "MinecraftAccessor",
+    "PlayerControllerMPMixin_AzHitboxClaims",
+    "RendererLivingEntityAccessor"
   ],
-  "minVersion": "0.8",
   "injectors": {
     "defaultRequire": 1
   }

@@ -146,11 +146,11 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
                     new AzAttachmentLayer<UUID, ExampleEntity>()
                         .attach(
                             AzBoneSocket.bone("right_hand", "right_arm").offset(-1, -10, -1).rotation(-90, 0, 0).build(),
-                            AzAttachment.item(ExampleEntity::getHeldItem, AzItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                            AzAttachments.item(ExampleEntity::getHeldItem, AzItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
                         )
                         .attach(
                             AzBoneSocket.locator("belt_torch").build(),
-                            AzAttachment.block(entity -> AzBlockState.of(Blocks.torch))
+                            AzAttachments.block(entity -> AzBlockState.of(Block.torchWood))
                         )
                 )
                 .build()
@@ -161,8 +161,8 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
 
 | Attachment | What it draws |
 |------------|---------------|
-| `AzAttachment.item(stack, displayContext)` | An item stack; empty stacks draw nothing |
-| `AzAttachment.block(state)` | A block, given as an `AzBlockState`, at half size, centered on the socket; `null` draws nothing |
+| `AzAttachments.item(stack, displayContext)` | An item stack; empty stacks draw nothing |
+| `AzAttachments.block(state)` | A block, given as an `AzBlockState`, at half size, centered on the socket; `null` draws nothing |
 | Your own lambda | Anything. The pose stack is already at the socket, one unit per block |
 
 ```java

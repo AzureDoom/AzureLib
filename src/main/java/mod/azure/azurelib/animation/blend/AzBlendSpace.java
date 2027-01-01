@@ -261,7 +261,7 @@ public abstract class AzBlendSpace<T> implements AzAnimatorUpdateHook<T> {
 
         double smoothingTicks;
 
-        UnaryOperator<AzAnimationControllerBuilder<T>> controller = UnaryOperator.identity();
+        UnaryOperator<AzAnimationControllerBuilder<T>> controller = value -> value;
     }
 
     @SuppressWarnings("unchecked")

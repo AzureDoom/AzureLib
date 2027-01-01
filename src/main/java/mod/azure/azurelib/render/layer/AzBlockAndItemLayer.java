@@ -27,7 +27,7 @@ import mod.azure.azurelib.util.client.RenderUtils;
  * specified {@link AzRendererPipeline}. This layer handles the rendering of physical elements, such as blocks and
  * items, associated with animation bones.
  */
-public class AzBlockAndItemLayer<K, T> implements AzRenderLayer<K, T> {
+public class AzBlockAndItemLayer<K, T> extends AzRenderLayer<K, T> {
 
     private static final RenderBlocks RENDER_BLOCKS = new RenderBlocks();
 

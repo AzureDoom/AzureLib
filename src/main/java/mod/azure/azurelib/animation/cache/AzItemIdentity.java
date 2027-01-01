@@ -1,5 +1,6 @@
 package mod.azure.azurelib.animation.cache;
 
+import net.minecraft.nbt.NBTTagLong;
 import com.google.common.collect.MapMaker;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -38,8 +39,6 @@ public final class AzItemIdentity {
     private static final String LEAST_KEY = AzureLib.ITEM_UUID_TAG + "Least";
 
     /** {@code NBTTagCompound#hasKey(String, int)} wildcard for any numeric tag type. */
-    private static final int ANY_NUMERIC = 99;
-
     private static final UUID EMPTY_STACK_ID = new UUID(0L, 0L);
 
     /** Weak, identity-keyed: an entry lives exactly as long as its stack instance. */
@@ -187,11 +186,13 @@ public final class AzItemIdentity {
 
         NBTTagCompound copy = (NBTTagCompound) tag.copy();
         removeId(copy);
+        copy.setName("tag");
         return copy.hasNoTags() ? null : copy;
     }
 
     private static boolean hasId(@Nullable NBTTagCompound tag) {
-        return tag != null && tag.hasKey(MOST_KEY, ANY_NUMERIC) && tag.hasKey(LEAST_KEY, ANY_NUMERIC);
+        return tag != null && tag.getTag(MOST_KEY) instanceof NBTTagLong
+            && tag.getTag(LEAST_KEY) instanceof NBTTagLong;
     }
 
     private static UUID readId(NBTTagCompound tag) {
@@ -206,6 +207,63 @@ public final class AzItemIdentity {
     private static void removeId(NBTTagCompound tag) {
         tag.removeTag(MOST_KEY);
         tag.removeTag(LEAST_KEY);
+    }
+
+    public static boolean canStackIgnoringIdentity(ItemStack a, ItemStack b) {
+        if (!(a != null && !AzureLibUtil.isEmpty(a)) || !(b != null && !AzureLibUtil.isEmpty(b))) {
+            return false;
+        }
+
+        if (
+            a.getItem() != b.getItem() || a.getItemDamage() != b.getItemDamage() || !a.isStackable() || !b.isStackable()
+                || !AzIdentityRegistry.hasIdentity(a.getItem()) || Objects.equals(peek(a), peek(b))
+        ) {
+            return false;
+        }
+
+        return Objects.equals(
+            withoutIdentity(a.getTagCompound()),
+            withoutIdentity(b.getTagCompound())
+        );
+    }
+
+    public static boolean stackingEquals(ItemStack a, ItemStack b) {
+        return ItemStack.areItemStackTagsEqual(a, b) || canStackIgnoringIdentity(a, b);
+    }
+
+    public static void preserveMergeIdentity(ItemStack previous, ItemStack destination) {
+        if (!canStackIgnoringIdentity(previous, destination)) {
+            return;
+        }
+
+        UUID id = peek(previous);
+
+        if (id == null) {
+            clear(destination);
+        } else {
+            writeId(AzureLibUtil.getOrCreateTag(destination), id);
+            RESOLVED.remove(destination);
+        }
+    }
+
+    public static boolean clearDuplicateIdentity(ItemStack retained, ItemStack duplicate) {
+        if (
+            retained == duplicate || !(retained != null && !AzureLibUtil.isEmpty(retained)) || !(duplicate != null
+                && !AzureLibUtil.isEmpty(duplicate))
+                || retained.getItem() != duplicate.getItem() || !retained.isStackable() || !duplicate.isStackable()
+                || !AzIdentityRegistry.hasIdentity(duplicate.getItem())
+        ) {
+            return false;
+        }
+
+        UUID id = peek(retained);
+
+        if (id == null || !id.equals(peek(duplicate))) {
+            return false;
+        }
+
+        clear(duplicate);
+        return true;
     }
 
     private static final class Resolved {

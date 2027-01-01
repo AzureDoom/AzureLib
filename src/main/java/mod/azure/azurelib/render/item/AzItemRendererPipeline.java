@@ -4,7 +4,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.UUID;
-import java.util.stream.Stream;
+import java.util.Arrays;
 
 import mod.azure.azurelib.cache.texture.AnimatableTexture;
 import mod.azure.azurelib.render.AzLayerRenderer;
@@ -71,7 +71,7 @@ public class AzItemRendererPipeline extends AzRendererPipeline<UUID, ItemStack> 
         }
 
         // If the item model has the leftArm or rightArm bone, hide them.
-        Stream.of("leftArm", "rightArm")
+        Arrays.asList("leftArm", "rightArm")
             .forEach(
                 boneName -> context
                     .bakedModel()

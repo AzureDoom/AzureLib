@@ -1,5 +1,6 @@
 package mod.azure.azurelib.animation.dispatch.command;
 
+import mod.azure.azurelib.util.AzItemNames;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -273,7 +274,7 @@ public final class AzCommand {
         if (entity.worldObj.isRemote) {
             dispatchFromClient(entity);
         } else {
-            int entityId = entity.getEntityId();
+            int entityId = entity.entityId;
             AzEntityDispatchCommandPacket packet = new AzEntityDispatchCommandPacket(entityId, this);
             Services.NETWORK.sendToTrackingEntityAndSelf(packet, entity);
         }
@@ -348,9 +349,8 @@ public final class AzCommand {
 
         if (uuid == null) {
             AzureLib.LOGGER.warn(
-                AzureLib.MAIN_MARKER,
                 "Cannot dispatch animation commands for ItemStack (item={}): {}",
-                Item.itemRegistry.getNameForObject(itemStack.getItem()),
+                AzItemNames.nameOf(itemStack.getItem()),
                 AzIdentityRegistry.hasIdentity(itemStack.getItem())
                     ? "no '" + AzureLib.ITEM_UUID_TAG + "' id could be assigned."
                     : "the item is not registered with AzIdentityRegistry#register()."

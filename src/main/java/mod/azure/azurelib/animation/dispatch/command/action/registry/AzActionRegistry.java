@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.registry;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -13,14 +12,15 @@ import mod.azure.azurelib.animation.dispatch.command.action.impl.controller.*;
 import mod.azure.azurelib.animation.dispatch.command.action.impl.root.*;
 import mod.azure.azurelib.network.AzByteBuf;
 import mod.azure.azurelib.simple.AzSimplePlayAction;
+import mod.azure.azurelib.util.AzIdentifier;
 
 /**
  * The AzActionRegistry class serves as a centralized registry for mapping {@link AzAction} implementations to their
- * associated {@link ResourceLocation} identifiers and corresponding encoders/decoders. This registry enables efficient
+ * associated {@link AzIdentifier} identifiers and corresponding encoders/decoders. This registry enables efficient
  * encoding, decoding, and dispatching of animation-related actions within the animation system. <br>
  * Key Responsibilities:
  * <ul>
- * <li>Maintain a bidirectional mapping between {@link ResourceLocation} identifiers and short integer IDs for efficient
+ * <li>Maintain a bidirectional mapping between {@link AzIdentifier} identifiers and short integer IDs for efficient
  * serialization/deserialization.</li>
  * <li>Register {@link AzAction} implementations and their corresponding encoders and decoders.</li>
  * <li>Provide methods for retrieving encoders/decoders and IDs based on resource locations or integer IDs.
@@ -29,7 +29,7 @@ import mod.azure.azurelib.simple.AzSimplePlayAction;
 public class AzActionRegistry {
 
     // Mappings for resource location to ID and encoders/decoders by ID
-    private static final Map<ResourceLocation, Short> RESOURCE_LOCATION_TO_ID = new HashMap<>();
+    private static final Map<AzIdentifier, Short> RESOURCE_LOCATION_TO_ID = new HashMap<>();
 
     private static final Map<Short, Function<AzByteBuf, AzAction>> DECODERS_BY_ID = new HashMap<>();
 
@@ -145,10 +145,10 @@ public class AzActionRegistry {
     }
 
     /**
-     * Returns a decoder function for the given {@link ResourceLocation}.
+     * Returns a decoder function for the given {@link AzIdentifier}.
      */
     public static @Nullable Function<AzByteBuf, ? extends AzAction> getDecoderOrNull(
-        ResourceLocation resourceLocation
+        AzIdentifier resourceLocation
     ) {
         Short id = RESOURCE_LOCATION_TO_ID.get(resourceLocation);
         return DECODERS_BY_ID.get(id);
@@ -162,9 +162,9 @@ public class AzActionRegistry {
     }
 
     /**
-     * Returns an encoder function for the given {@link ResourceLocation}.
+     * Returns an encoder function for the given {@link AzIdentifier}.
      */
-    public static @Nullable BiConsumer<AzByteBuf, AzAction> getEncoderOrNull(ResourceLocation resourceLocation) {
+    public static @Nullable BiConsumer<AzByteBuf, AzAction> getEncoderOrNull(AzIdentifier resourceLocation) {
         Short id = RESOURCE_LOCATION_TO_ID.get(resourceLocation);
         return ENCODERS_BY_ID.get(id);
     }
@@ -177,9 +177,9 @@ public class AzActionRegistry {
     }
 
     /**
-     * Returns the ID associated with a given {@link ResourceLocation}.
+     * Returns the ID associated with a given {@link AzIdentifier}.
      */
-    public static @Nullable Short getIdOrNull(ResourceLocation resourceLocation) {
+    public static @Nullable Short getIdOrNull(AzIdentifier resourceLocation) {
         return RESOURCE_LOCATION_TO_ID.get(resourceLocation);
     }
 
@@ -187,7 +187,7 @@ public class AzActionRegistry {
      * Registers a new action with its resource location, decoder, and encoder.
      */
     private static <A extends AzAction> void register(
-        ResourceLocation resourceLocation,
+        AzIdentifier resourceLocation,
         Function<AzByteBuf, A> decoder,
         BiConsumer<AzByteBuf, A> encoder
     ) {

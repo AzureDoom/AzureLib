@@ -22,7 +22,5 @@ public interface IValue {
      * time, before the tree is shared; implementations may rewrite their children in place. Must never change what
      * {@link #get()} returns.
      */
-    default IValue simplify() {
-        return this;
-    }
+    IValue simplify();
 }

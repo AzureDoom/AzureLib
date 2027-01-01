@@ -1,10 +1,10 @@
 package mod.azure.azurelib.cache.texture;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.ITextureObject;
+import net.minecraft.client.renderer.texture.TextureObject;
 import net.minecraft.client.renderer.texture.TextureUtil;
-import net.minecraft.client.resources.IResource;
-import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.Resource;
+import net.minecraft.client.resources.ResourceManager;
 import net.minecraft.client.resources.data.TextureMetadataSection;
 import net.minecraft.util.ResourceLocation;
 
@@ -74,7 +74,7 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
             manager.loadTexture(path, new EmissiveMapTexture(baseResource, emissiveMap, path));
         }
 
-        ITextureObject texture = Minecraft.getMinecraft().getTextureManager().getTexture(path);
+        TextureObject texture = Minecraft.getMinecraft().getTextureManager().getTexture(path);
 
         if (texture instanceof EmissiveMapTexture) {
             ((EmissiveMapTexture) texture).attachToAnimation();
@@ -103,7 +103,7 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
 
     @Nullable
     @Override
-    protected Runnable loadTexture(IResourceManager resourceManager, Minecraft mc) throws IOException {
+    protected Runnable loadTexture(ResourceManager resourceManager, Minecraft mc) throws IOException {
         this.deleteGlTexture();
         BufferedImage baseImage;
         BufferedImage emissiveImage;
@@ -114,7 +114,7 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
         boolean clamp = false;
 
         try {
-            IResource resource = resourceManager.getResource(this.textureBase);
+            Resource resource = resourceManager.getResource(this.textureBase);
             try (InputStream stream = resource.getInputStream()) {
 
                 baseImage = ImageIO.read(stream);
@@ -200,7 +200,7 @@ public class EmissiveMapTexture extends GeoAbstractTexture {
             return;
         }
 
-        ITextureObject originalTexture = Minecraft.getMinecraft()
+        TextureObject originalTexture = Minecraft.getMinecraft()
             .getTextureManager()
             .getTexture(this.textureBase);
 

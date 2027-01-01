@@ -361,11 +361,11 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
     }
 
     /**
-     * 1.7.10 only exposes the bed direction as an angle ({@code EntityPlayer#getBedOrientationInDegrees}), using the
+     * 1.6.4 only exposes the bed direction as an angle ({@code EntityPlayer#getBedOrientationInDegrees}), using the
      * same mapping as {@link RenderUtils#getDirectionAngle}: SOUTH 90, WEST 0, NORTH 270, EAST 180.
      */
     /**
-     * 1.7.10 only exposes the bed direction as an angle ({@code EntityPlayer#getBedOrientationInDegrees}), using the
+     * 1.6.4 only exposes the bed direction as an angle ({@code EntityPlayer#getBedOrientationInDegrees}), using the
      * same mapping as {@link mod.azure.azurelib.util.client.RenderUtils#getDirectionAngle}.
      */
     private static Direction getBedOrientation(Entity entity) {
@@ -388,10 +388,10 @@ public class AzEntityModelRenderer<T extends Entity> extends AzModelRenderer<UUI
     }
 
     /**
-     * The "Dinnerbone"/"Grumm" check from 1.7.10's {@code RendererLivingEntity#rotateCorpse}.
+     * The "Dinnerbone"/"Grumm" check from 1.6.4's {@code RendererLivingEntity#rotateCorpse}.
      */
     private static boolean isEntityUpsideDown(EntityLivingBase entity) {
-        String name = EnumChatFormatting.getTextWithoutFormattingCodes(entity.getCommandSenderName());
+        String name = EnumChatFormatting.func_110646_a(entity.getEntityName());
 
         if (name != null && ("Dinnerbone".equals(name) || "Grumm".equals(name))) {
             return !(entity instanceof EntityPlayer) || !((EntityPlayer) entity).getHideCape();

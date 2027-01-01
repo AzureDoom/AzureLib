@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.impl.controller;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -11,11 +10,12 @@ import mod.azure.azurelib.animation.controller.AzAnimationController;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
 /**
  * Sets a controller's blend weight, either immediately ({@code fadeTicks <= 0}) or as a fade over {@code fadeTicks}.
  */
-public final class AzControllerSetWeightAction implements AzAction {
+public final class AzControllerSetWeightAction extends AzAction {
 
     private final String controllerName;
 
@@ -86,7 +86,7 @@ public final class AzControllerSetWeightAction implements AzAction {
         buf.writeDouble(action.fadeTicks());
     };
 
-    public static final ResourceLocation RESOURCE_LOCATION = AzureLib.modResource("controller/set_weight");
+    public static final AzIdentifier RESOURCE_LOCATION = AzureLib.modIdentifier("controller/set_weight");
 
     @Override
     public void handle(AzDispatchSide originSide, AzAnimator<?, ?> animator) {
@@ -98,7 +98,7 @@ public final class AzControllerSetWeightAction implements AzAction {
     }
 
     @Override
-    public ResourceLocation getResourceLocation() {
+    public AzIdentifier getResourceLocation() {
         return RESOURCE_LOCATION;
     }
 

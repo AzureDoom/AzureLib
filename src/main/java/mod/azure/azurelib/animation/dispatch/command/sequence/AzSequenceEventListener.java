@@ -6,7 +6,11 @@ package mod.azure.azurelib.animation.dispatch.command.sequence;
 @FunctionalInterface
 public interface AzSequenceEventListener {
 
-    AzSequenceEventListener NONE = (sequence, event) -> {};
+    AzSequenceEventListener NONE = new AzSequenceEventListener() {
+
+        @Override
+        public void onEvent(AzSequence sequence, AzSequenceEvent event) {}
+    };
 
     /**
      * Called once per event, on the side that ticks the {@link AzSequencePlayer}.

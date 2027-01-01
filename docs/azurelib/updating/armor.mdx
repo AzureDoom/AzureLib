@@ -5,7 +5,7 @@ hide_meta: true
 
 # Updating Armor
 
-A guide for converting GeckoLib 3 armor to AzureLib on Forge 1.7.10.
+A guide for converting GeckoLib 3 armor to AzureLib on Forge 1.6.4. The GeckoLib 3 tabs show code from newer Minecraft versions, such as 1.7.10 and 1.12.2.
 
 | GeckoLib 3                                          | AzureLib                                                                                 |
 |-----------------------------------------------------|------------------------------------------------------------------------------------------|
@@ -62,8 +62,8 @@ public class ExampleArmor extends ItemArmor {
     /**
      * @param armorType 0 helmet, 1 chestplate, 2 leggings, 3 boots
      */
-    public ExampleArmor(ArmorMaterial material, int renderIndex, int armorType) {
-        super(material, renderIndex, armorType);
+    public ExampleArmor(int id, EnumArmorMaterial material, int renderIndex, int armorType) {
+        super(id, material, renderIndex, armorType);
         this.setMaxStackSize(1);
         // Create the instance of the class here to use later.
         this.dispatcher = new ExampleArmorDispatcher();
@@ -71,7 +71,7 @@ public class ExampleArmor extends ItemArmor {
 
     // Forge's per-tick hook for worn armor
     @Override
-    public void onArmorTick(World world, EntityPlayer player, ItemStack itemStack) {
+    public void onArmorTickUpdate(World world, EntityPlayer player, ItemStack itemStack) {
         // This is where you now trigger an animation to play.
         // Only sending it while the full set is worn replaces returning PlayState.STOP.
         if (!world.isRemote && isFullSetWorn(player)) {
@@ -81,7 +81,7 @@ public class ExampleArmor extends ItemArmor {
 
     public boolean isFullSetWorn(EntityLivingBase entity) {
         for (int i = 1; i < 5; i++) {
-            if (entity.getEquipmentInSlot(i) == null || !(entity.getEquipmentInSlot(i).getItem() instanceof ExampleArmor)) {
+            if (entity.getCurrentItemOrArmor(i) == null || !(entity.getCurrentItemOrArmor(i).getItem() instanceof ExampleArmor)) {
                 return false;
             }
         }
@@ -95,7 +95,7 @@ public class ExampleArmor extends ItemArmor {
 As you can see here, you no longer extend `GeoArmorItem`, implement `IAnimatable`, or register your controllers in the item. Your armor is a normal `ItemArmor` again. All that is needed now is a Dispatcher, which we will cover below.
 
 <Callout variant="info">
-    `onArmorTick` only runs for players. If you need armor animations on other mobs wearing it, send the command from that mob's own update logic instead.
+    `onArmorTickUpdate` only runs for players. If you need armor animations on other mobs wearing it, send the command from that mob's own update logic instead.
 </Callout>
 
 ## Animations

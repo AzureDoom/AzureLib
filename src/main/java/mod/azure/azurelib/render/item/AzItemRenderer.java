@@ -70,7 +70,7 @@ public abstract class AzItemRenderer {
     }
 
     /**
-     * Maps the GL space Forge 1.7.10 hands an {@link net.minecraftforge.client.IItemRenderer} for the context to the
+     * Maps the GL space Forge 1.6.4 hands an {@link net.minecraftforge.client.IItemRenderer} for the context to the
      * space 1.12.2's {@code RenderItem} is in right before it applies a model's {@code display} transform, so the
      * Blockbench display settings place the item the same way on both versions. Override to adjust a context.
      */
@@ -90,7 +90,7 @@ public abstract class AzItemRenderer {
                 break;
             case FIRST_PERSON_LEFT_HAND:
             case FIRST_PERSON_RIGHT_HAND:
-                // 1.7.10's ItemRenderer applies the same hand translation as 1.12.2, plus rotate(45, Y) and scale(0.4);
+                // 1.6.4's ItemRenderer applies the same hand translation as 1.12.2, plus rotate(45, Y) and scale(0.4);
                 // Forge's EQUIPPED_BLOCK helper then offsets by -0.5. Undo those (the swing rotations stay).
                 GlStateManager.translate(0.5F, 0.5F, 0.5F);
                 GlStateManager.scale(2.5F, 2.5F, 2.5F);
@@ -103,7 +103,7 @@ public abstract class AzItemRenderer {
                     break;
                 }
 
-                // 1.7.10 (RenderPlayer/RenderBiped, flat item) after arm.postRender:
+                // 1.6.4 (RenderPlayer/RenderBiped, flat item) after arm.postRender:
                 // T(-1/16, 7/16, 1/16) T(0.25, 0.1875, -0.1875) S(0.375) Rz(60) Rx(-90) Rz(20), then Forge's T(-0.5)
                 // 1.12.2 (LayerHeldItem) after arm.postRender:
                 // Rx(-90) Ry(180) T(1/16, 0.125, -0.625)
@@ -125,7 +125,7 @@ public abstract class AzItemRenderer {
     }
 
     /**
-     * Third person for items whose {@code Item#isFull3D()} is true (swords, tools, anything that overrides it). 1.7.10
+     * Third person for items whose {@code Item#isFull3D()} is true (swords, tools, anything that overrides it). 1.6.4
      * holds those differently from flat items, after arm.postRender: T(-1/16, 7/16, 1/16) [Rz(180) T(0, -0.125, 0) if
      * shouldRotateAroundWhenRendering] T(0, 0.1875, 0) S(0.625, -0.625, 0.625) Rx(-100) Ry(45), then Forge's T(-0.5).
      * Undo it and apply 1.12.2's LayerHeldItem transform. (The extra pose while a player is blocking with a sword isn't

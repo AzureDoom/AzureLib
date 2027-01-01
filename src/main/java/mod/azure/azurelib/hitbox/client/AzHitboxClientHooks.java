@@ -44,6 +44,7 @@ import mod.azure.azurelib.render.entity.AzEntityRenderer;
 import mod.azure.azurelib.util.math.Matrix4f;
 import mod.azure.azurelib.util.math.Mth;
 import mod.azure.azurelib.util.math.Vector4f;
+import mod.azure.azurelib.util.client.ClientUtils;
 
 @SideOnly(Side.CLIENT)
 public final class AzHitboxClientHooks {
@@ -95,7 +96,7 @@ public final class AzHitboxClientHooks {
         WorldClient level = minecraft.theWorld;
         EntityPlayer player = minecraft.thePlayer;
 
-        if (level == null || player == null || minecraft.getNetHandler() == null || minecraft.isGamePaused()) {
+        if (level == null || player == null || minecraft.getNetHandler() == null || ClientUtils.isGamePaused()) {
             return;
         }
 
@@ -499,7 +500,7 @@ public final class AzHitboxClientHooks {
         AzHitboxHit hit = AzHitboxes.raycast(target, eye, end, AzHitbox::isPickable).orElse(null);
 
         if (hit != null && hit.hitbox().role() == AzHitboxRole.COMBAT) {
-            Services.NETWORK.sendToServer(new AzHitboxAttackPacket(target.getEntityId(), hit.index()));
+            Services.NETWORK.sendToServer(new AzHitboxAttackPacket(target.entityId, hit.index()));
         }
     }
 
@@ -516,7 +517,7 @@ public final class AzHitboxClientHooks {
         );
 
         if (hit != null) {
-            Services.NETWORK.sendToServer(new AzHitboxInteractPacket(target.getEntityId(), hit.index()));
+            Services.NETWORK.sendToServer(new AzHitboxInteractPacket(target.entityId, hit.index()));
         }
     }
 

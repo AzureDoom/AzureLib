@@ -111,8 +111,8 @@ public abstract class AzAnimator<K, T> {
 
     private final DoubleSupplier frameAlphaSupplier = () -> molangPartialTicks;
 
-    private final DoubleSupplier clientMaxRenderDistanceSupplier = () -> Minecraft
-        .getMinecraft().gameSettings.renderDistanceChunks;
+    private final DoubleSupplier clientMaxRenderDistanceSupplier = () -> 16 >> Minecraft
+        .getMinecraft().gameSettings.renderDistance;
 
     private static int moonPhase() {
         WorldClient lvl = Minecraft.getMinecraft().theWorld;

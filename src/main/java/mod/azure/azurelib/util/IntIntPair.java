@@ -1,7 +1,7 @@
 package mod.azure.azurelib.util;
 
 /**
- * Immutable pair of ints. Minecraft 1.7.10 does not ship fastutil.
+ * Immutable pair of ints. Minecraft 1.6.4 does not ship fastutil.
  */
 public final class IntIntPair {
 

@@ -2,7 +2,6 @@ package mod.azure.azurelib.render.entity;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
@@ -12,7 +11,7 @@ import net.minecraft.util.MovingObjectPosition;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Name tag rules and drawing for AzureLib entities, following 1.7.10's {@code RendererLivingEntity} and
+ * Name tag rules and drawing for AzureLib entities, following 1.6.4's {@code RendererLivingEntity} and
  * {@code RenderLiving}.
  */
 public class AzEntityNameRenderUtil {
@@ -44,12 +43,12 @@ public class AzEntityNameRenderUtil {
     }
 
     /**
-     * Draws the entity's name above it. A copy of 1.7.10's {@code Render#func_147906_a}, which is protected.
+     * Draws the entity's name above it. A copy of 1.6.4's {@code RendererLivingEntity#renderLivingLabel}, which is protected.
      */
     public static void renderNameTag(RenderManager renderManager, Entity entity, double x, double y, double z) {
         String text = entity instanceof EntityLiving && ((EntityLiving) entity).hasCustomNameTag()
             ? ((EntityLiving) entity).getCustomNameTag()
-            : entity.getCommandSenderName();
+            : entity.getEntityName();
         double maxDistance = entity.isSneaking() ? 32.0D : 64.0D;
 
         if (
@@ -76,7 +75,7 @@ public class AzEntityNameRenderUtil {
         }
 
         GL11.glEnable(GL11.GL_BLEND);
-        OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
 
         Tessellator tessellator = Tessellator.instance;
         int halfWidth = font.getStringWidth(text) / 2;

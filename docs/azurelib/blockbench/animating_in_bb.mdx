@@ -120,15 +120,15 @@ Every query can be written with the full `query.` prefix or the short `q.` prefi
 - `query.is_invisible`
   - Returns whether the entity is invisible.
 - `query.is_silent`
-  - Returns whether the entity is silent.
+  - Returns whether the entity is silent. Always 0 on 1.6.4, which has no silent entities.
 - `query.is_sneaking`
   - Returns whether the entity is sneaking (crouching).
 - `query.is_sprinting`
   - Returns whether the entity is sprinting.
 - `query.is_swimming`
-  - Returns whether the entity is swimming: the swimming pose for players, floating in water for other entities.
+  - Returns whether the entity is swimming: in water and off the ground.
 - `query.is_gliding`
-  - Returns whether the entity is gliding with an elytra.
+  - Always 0 on 1.6.4, which has no elytra.
 - `query.is_sleeping`
   - Returns whether the entity is sleeping.
 - `query.is_riding`
@@ -144,11 +144,11 @@ Every query can be written with the full `query.` prefix or the short `q.` prefi
 - `query.is_baby`
   - Returns whether a living entity is a baby.
 - `query.has_gravity`
-  - Returns whether the entity is affected by gravity.
+  - Always 1 for entities on 1.6.4, which has no gravity setting.
 - `query.has_collision`
   - Returns whether the entity collides with blocks.
 - `query.is_spectator`
-  - Returns whether the entity (a player) is in spectator mode.
+  - Always 0 on 1.6.4, which has no spectator mode.
 - `query.is_local_player`
   - Returns whether the entity is the player playing on this client.
 - `query.is_first_person`
@@ -165,7 +165,7 @@ Every query can be written with the full `query.` prefix or the short `q.` prefi
 - `query.death_ticks`
   - Returns the number of ticks since the entity started dying.
 - `query.is_blocking` (or `query.blocking`)
-  - Returns whether the entity is actively blocking (e.g., holding a shield in defense).
+  - Returns whether the entity is actively blocking (a player blocking with a sword).
 - `query.has_target`
   - Returns whether a mob has an attack target. Needs the target on the client; see `AzMolangTargetProvider`.
 - `query.target_x_rotation`
@@ -198,9 +198,9 @@ Every query can be written with the full `query.` prefix or the short `q.` prefi
 - `query.distance_from_camera`
   - Returns the distance between the entity or object and the camera/player.
 - `query.model_scale`
-  - Returns the entity's scale.
+  - Returns the entity's scale: 0.5 for babies, 1 otherwise.
 - `query.swim_amount`
-  - Returns how far the entity is into its swimming pose (0.0 to 1.0).
+  - Returns 1 while `query.is_swimming` is true, otherwise 0.
 
 #### Items and Equipment
 
@@ -242,11 +242,11 @@ These queries take arguments, so they are always written with parentheses, e.g. 
 - `query.get_nearby_entities(radius[, 'entity_id'])` / `query.get_nearby_entities_except_self(...)`
   - Returns an array of living entities within `radius` blocks (at most 64), nearest first, for use with `for_each`.
 - `query.get_equipped_item_name([hand])`
-  - Returns the held item's id without its namespace, e.g. `'bow'`. Hand is `'main_hand'` (default) or `'off_hand'`.
+  - Returns the held item's id without its namespace, e.g. `'bow'`. Hand is `'main_hand'` (default). `'off_hand'` is always empty on 1.6.4. See [Molang](../molang/molang#strings) for how 1.6.4 names items.
 - `query.is_item_name_any(slot, index, 'id', ...)`
   - Returns whether the item in a slot such as `'slot.weapon.mainhand'` or `'slot.armor.head'` is any of the given ids.
 - `query.equipped_item_any_tag(slot, 'tag', ...)` / `query.equipped_item_all_tags(slot, 'tag', ...)`
-  - Returns whether the item in the slot has any / all of the given item tags.
+  - Returns whether the item in the slot has any / all of the given Ore Dictionary names, such as `'plankWood'` (1.6.4 has no item tags).
 - `query.is_name_any('name', ...)`
   - Returns whether the entity's name (name tag, player name or type name) is any of the given strings.
 - `query.is_item_equipped(hand)`

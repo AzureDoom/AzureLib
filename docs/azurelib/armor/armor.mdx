@@ -6,7 +6,7 @@ hide_meta: true
 <Callout variant="info">
     This page assumes you have exported the assets properly as per [How to Export Your Project](../blockbench/exporting_assets)
 
-    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/1.7.10/src/main/java/mod/azure/azexamples/items/armors)
+    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/1.6.4/src/main/java/mod/azure/azexamples/items/armors)
 </Callout>
 
 # How to animate Armor
@@ -90,20 +90,21 @@ public class ExampleArmor extends ItemArmor {
     public final ExampleArmorDispatcher dispatcher;
 
     /**
+     * @param id        item id, from your config
      * @param armorType 0 helmet, 1 chestplate, 2 leggings, 3 boots
      */
-    public ExampleArmor(int armorType) {
-        super(ArmorMaterial.DIAMOND, 0, armorType);
+    public ExampleArmor(int id, int armorType) {
+        super(id, EnumArmorMaterial.DIAMOND, 0, armorType);
         // Create the instance of the class here to use later.
         this.dispatcher = new ExampleArmorDispatcher();
     }
 }
 ```
 
-Now you can call your dispatcher to trigger different animations. Forge's `onArmorTick` is called every tick for each worn armor piece, which makes it the place for an idle animation that should play all the time:
+Now you can call your dispatcher to trigger different animations. Forge's `onArmorTickUpdate` is called every tick for each worn armor piece, which makes it the place for an idle animation that should play all the time:
 ```java
     @Override
-    public void onArmorTick(World world, EntityPlayer player, ItemStack itemStack) {
+    public void onArmorTickUpdate(World world, EntityPlayer player, ItemStack itemStack) {
         if (!world.isRemote) {
             dispatcher.idle(player, itemStack);
         }
@@ -161,7 +162,7 @@ public void init() {
 ```
 
 <Callout variant="info">
-    AzureLib supplies the armor model through Forge's `ForgeHooksClient#getArmorModel`, so don't override `Item#getArmorModel` in your armor item. Armor items must extend `ItemArmor`, because 1.7.10 only renders armor passes for `ItemArmor`. The inventory icon is a normal 1.7.10 item icon (`setTextureName("yourmodid:example_helmet")` → `textures/items/example_helmet.png`).
+    AzureLib supplies the armor model through Forge's `ForgeHooksClient#getArmorModel`, so don't override `Item#getArmorModel` in your armor item. Armor items must extend `ItemArmor`, because 1.6.4 only renders armor passes for `ItemArmor`. The inventory icon is a normal 1.6.4 item icon (call `setTextureName("yourmodid:example_helmet")` in the item's constructor → `textures/items/example_helmet.png`).
 </Callout>
 
 ## Registering your Armor for proper animation triggering

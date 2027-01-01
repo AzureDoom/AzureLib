@@ -1,10 +1,8 @@
 package mod.azure.azurelib;
 
 import net.minecraft.util.ResourceLocation;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.Marker;
-import org.apache.logging.log4j.MarkerManager;
+import mod.azure.azurelib.util.AzIdentifier;
+import mod.azure.azurelib.util.AzLogger;
 
 import mod.azure.azurelib.platform.Services;
 
@@ -17,9 +15,7 @@ import mod.azure.azurelib.platform.Services;
  */
 public class AzureLib {
 
-    public static final Logger LOGGER = LogManager.getLogger("azurelib");
-
-    public static final Marker MAIN_MARKER = MarkerManager.getMarker("main");
+    public static final AzLogger LOGGER = AzLogger.getLogger("azurelib");
 
     public static final String MOD_ID = "azurelib";
 
@@ -40,6 +36,10 @@ public class AzureLib {
             Services.INITIALIZER.initialize();
         }
         hasInitialized = true;
+    }
+
+    public static AzIdentifier modIdentifier(String name) {
+        return new AzIdentifier(MOD_ID, name);
     }
 
     public static ResourceLocation modResource(String name) {

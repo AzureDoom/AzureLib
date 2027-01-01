@@ -39,7 +39,11 @@ public class AzAbstractKeyframeExecutor {
     private static final int[] NO_CURSORS = new int[0];
 
     /** Stand-in for a missing axis, matching what the previous implementation produced for an empty keyframe list. */
-    private static final AzKeyframe<IValue> EMPTY_KEYFRAME = new AzKeyframe<>(0, () -> 0, () -> 0);
+    private static final AzKeyframe<IValue> EMPTY_KEYFRAME = new AzKeyframe<>(
+        0,
+        new Constant(0),
+        new Constant(0)
+    );
 
     private final AzKeyframeLocation<AzKeyframe<IValue>> scratchLocation = new AzKeyframeLocation<>(EMPTY_KEYFRAME, 0);
 

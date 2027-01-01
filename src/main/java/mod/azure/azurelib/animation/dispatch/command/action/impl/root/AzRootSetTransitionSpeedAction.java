@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.impl.root;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -10,6 +9,7 @@ import mod.azure.azurelib.animation.AzAnimator;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
 /**
  * Represents an action that sets the transition speed of animation controllers within an {@link AzAnimator}. This
@@ -18,7 +18,7 @@ import mod.azure.azurelib.network.AzByteBuf;
  * single `transitionSpeed` value, which determines the length of animation transition in seconds when applied during
  * animation state changes.
  */
-public final class AzRootSetTransitionSpeedAction implements AzAction {
+public final class AzRootSetTransitionSpeedAction extends AzAction {
 
     private final float transitionSpeed;
 
@@ -61,7 +61,7 @@ public final class AzRootSetTransitionSpeedAction implements AzAction {
         buf.writeFloat(action.transitionSpeed()); // Write the transition speed to the buffer
     };
 
-    public static final ResourceLocation RESOURCE_LOCATION = AzureLib.modResource("root/set_transition_speed");
+    public static final AzIdentifier RESOURCE_LOCATION = AzureLib.modIdentifier("root/set_transition_speed");
 
     @Override
     public void handle(AzDispatchSide originSide, AzAnimator<?, ?> animator) {
@@ -75,7 +75,7 @@ public final class AzRootSetTransitionSpeedAction implements AzAction {
     }
 
     @Override
-    public ResourceLocation getResourceLocation() {
+    public AzIdentifier getResourceLocation() {
         return RESOURCE_LOCATION;
     }
 

@@ -1,16 +1,14 @@
 package mod.azure.azurelib.util.client;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.TickEvent;
+import cpw.mods.fml.common.ITickHandler;
+import cpw.mods.fml.common.TickType;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/**
- * Tracks the current frame's partial tick. Minecraft 1.7.10 keeps it in a private timer, so AzureLib records it from
- * {@link TickEvent.RenderTickEvent} for render paths that don't receive it as a parameter (items, armor).
- */
+import java.util.EnumSet;
+
 @SideOnly(Side.CLIENT)
-public final class AzRenderTick {
+public final class AzRenderTick implements ITickHandler {
 
     private static float partialTicks;
 
@@ -18,10 +16,21 @@ public final class AzRenderTick {
         return partialTicks;
     }
 
-    @SubscribeEvent
-    public void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase == TickEvent.Phase.START) {
-            partialTicks = event.renderTickTime;
-        }
+    @Override
+    public void tickStart(EnumSet<TickType> type, Object... tickData) {
+        partialTicks = (Float) tickData[0];
+    }
+
+    @Override
+    public void tickEnd(EnumSet<TickType> type, Object... tickData) {}
+
+    @Override
+    public EnumSet<TickType> ticks() {
+        return EnumSet.of(TickType.RENDER);
+    }
+
+    @Override
+    public String getLabel() {
+        return "AzureLib partial ticks";
     }
 }

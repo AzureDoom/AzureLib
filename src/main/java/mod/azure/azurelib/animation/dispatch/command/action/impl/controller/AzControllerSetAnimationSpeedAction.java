@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.impl.controller;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -11,8 +10,9 @@ import mod.azure.azurelib.animation.controller.AzAnimationController;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
-public final class AzControllerSetAnimationSpeedAction implements AzAction {
+public final class AzControllerSetAnimationSpeedAction extends AzAction {
 
     private final String controllerName;
 
@@ -67,7 +67,7 @@ public final class AzControllerSetAnimationSpeedAction implements AzAction {
         buf.writeDouble(action.animationSpeed()); // Write the animation speed to the buffer
     };
 
-    public static final ResourceLocation RESOURCE_LOCATION = AzureLib.modResource("controller/set_animation_speed");
+    public static final AzIdentifier RESOURCE_LOCATION = AzureLib.modIdentifier("controller/set_animation_speed");
 
     @Override
     public void handle(AzDispatchSide originSide, AzAnimator<?, ?> animator) {
@@ -79,7 +79,7 @@ public final class AzControllerSetAnimationSpeedAction implements AzAction {
     }
 
     @Override
-    public ResourceLocation getResourceLocation() {
+    public AzIdentifier getResourceLocation() {
         return RESOURCE_LOCATION;
     }
 

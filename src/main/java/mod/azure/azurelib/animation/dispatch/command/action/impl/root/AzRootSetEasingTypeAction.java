@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.impl.root;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -11,8 +10,9 @@ import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.animation.easing.AzEasingType;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
-public final class AzRootSetEasingTypeAction implements AzAction {
+public final class AzRootSetEasingTypeAction extends AzAction {
 
     private final AzEasingType easingType;
 
@@ -55,7 +55,7 @@ public final class AzRootSetEasingTypeAction implements AzAction {
         AzEasingType.ENCODER.accept(buf, action.easingType());
     };
 
-    public static final ResourceLocation RESOURCE_LOCATION = AzureLib.modResource("root/set_easing_type");
+    public static final AzIdentifier RESOURCE_LOCATION = AzureLib.modIdentifier("root/set_easing_type");
 
     @Override
     public void handle(AzDispatchSide originSide, AzAnimator<?, ?> animator) {
@@ -69,7 +69,7 @@ public final class AzRootSetEasingTypeAction implements AzAction {
     }
 
     @Override
-    public ResourceLocation getResourceLocation() {
+    public AzIdentifier getResourceLocation() {
         return RESOURCE_LOCATION;
     }
 

@@ -33,7 +33,10 @@ import mod.azure.azurelib.animation.property.AzAnimationStageProperties;
  */
 public final class AzSequenceTimeline {
 
-    private static final Comparator<ScheduledEvent> BY_TICK = Comparator.comparingDouble(ScheduledEvent::tick);
+    private static final Comparator<ScheduledEvent> BY_TICK = (a, b) -> Double.compare(
+        a.tick(),
+        b.tick()
+    );
 
     private final List<Stage> stages;
 

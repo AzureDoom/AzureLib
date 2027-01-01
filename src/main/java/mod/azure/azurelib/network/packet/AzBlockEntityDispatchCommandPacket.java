@@ -1,7 +1,6 @@
 package mod.azure.azurelib.network.packet;
 
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 
 import mod.azure.azurelib.animation.AzAnimator;
@@ -14,6 +13,7 @@ import mod.azure.azurelib.network.AzByteBuf;
 import mod.azure.azurelib.platform.services.AzureLibNetwork;
 import mod.azure.azurelib.util.client.ClientUtils;
 import mod.azure.azurelib.util.math.BlockPos;
+import mod.azure.azurelib.util.AzIdentifier;
 
 public class AzBlockEntityDispatchCommandPacket extends AbstractPacket {
 
@@ -36,7 +36,7 @@ public class AzBlockEntityDispatchCommandPacket extends AbstractPacket {
     }
 
     @Override
-    public ResourceLocation getPacketID() {
+    public AzIdentifier getPacketID() {
         return AzureLibNetwork.AZ_BLOCKENTITY_DISPATCH_COMMAND_SYNC_PACKET_ID;
     }
 
@@ -51,7 +51,7 @@ public class AzBlockEntityDispatchCommandPacket extends AbstractPacket {
         World level = ClientUtils.getLevel();
         TileEntity blockEntity = level == null
             ? null
-            : level.getTileEntity(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            : level.getBlockTileEntity(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 
         if (blockEntity == null) {
             return;

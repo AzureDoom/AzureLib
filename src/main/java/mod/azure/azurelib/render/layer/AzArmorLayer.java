@@ -1,5 +1,6 @@
 package mod.azure.azurelib.render.layer;
 
+import net.minecraft.item.EnumArmorMaterial;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelBox;
@@ -38,10 +39,10 @@ import mod.azure.azurelib.util.client.RenderUtils;
  * Supports both AzureLib and vanilla armor models.<br>
  * Unlike a traditional armor renderer, this renderer renders per-bone, giving much more flexible armor rendering.
  * <p>
- * Vanilla armor pieces and skulls are rendered by vanilla 1.7.10 code through the GL matrix stack, so pending AzureLib
+ * Vanilla armor pieces and skulls are rendered by vanilla 1.6.4 code through the GL matrix stack, so pending AzureLib
  * vertices are flushed first and the bone's pose is pushed onto the GL matrix.
  */
-public class AzArmorLayer<T extends EntityLivingBase> implements AzRenderLayer<UUID, T> {
+public class AzArmorLayer<T extends EntityLivingBase> extends AzRenderLayer<UUID, T> {
 
     protected static final Map<String, ResourceLocation> ARMOR_PATH_CACHE = new HashMap<>();
 
@@ -232,7 +233,7 @@ public class AzArmorLayer<T extends EntityLivingBase> implements AzRenderLayer<U
     }
 
     /**
-     * Renders a vanilla (non-AzureLib) armor piece through 1.7.10's GL model rendering.
+     * Renders a vanilla (non-AzureLib) armor piece through 1.6.4's GL model rendering.
      */
     protected void renderVanillaArmorPiece(
         AzRendererPipelineContext<UUID, T> context,
@@ -254,7 +255,7 @@ public class AzArmorLayer<T extends EntityLivingBase> implements AzRenderLayer<U
         mc.getTextureManager()
             .bindTexture(getVanillaArmorResource(context.animatable(), armorStack, slot, null));
 
-        if (armorItem.getArmorMaterial() == ItemArmor.ArmorMaterial.CLOTH) {
+        if (armorItem.getArmorMaterial() == EnumArmorMaterial.CLOTH) {
             int color = armorItem.getColor(armorStack);
             GlStateManager.color(
                 (color >> 16 & 255) / 255.0F * context.red(),
@@ -279,7 +280,7 @@ public class AzArmorLayer<T extends EntityLivingBase> implements AzRenderLayer<U
     }
 
     /**
-     * Same effect as 1.7.10's {@code LayerArmorBase#renderEnchantedGlint}, limited to a single model part.
+     * Same effect as 1.6.4's {@code LayerArmorBase#renderEnchantedGlint}, limited to a single model part.
      */
     protected void renderVanillaGlint(Entity entity, ModelRenderer modelPart) {
         Minecraft mc = Minecraft.getMinecraft();
@@ -334,7 +335,7 @@ public class AzArmorLayer<T extends EntityLivingBase> implements AzRenderLayer<U
     }
 
     /**
-     * Render a given {@link ItemSkull} as a worn armor piece in relation to a given {@link AzBone}, following 1.7.10's
+     * Render a given {@link ItemSkull} as a worn armor piece in relation to a given {@link AzBone}, following 1.6.4's
      * {@code LayerCustomHead}.
      */
     protected void renderSkullAsArmor(
@@ -393,7 +394,7 @@ public class AzArmorLayer<T extends EntityLivingBase> implements AzRenderLayer<U
     }
 
     /**
-     * Gets the texture for a vanilla (non-AzureLib) armor piece through 1.7.10's {@code RenderBiped#getArmorResource},
+     * Gets the texture for a vanilla (non-AzureLib) armor piece through 1.6.4's {@code RenderBiped#getArmorResource},
      * which also runs Forge's {@code getArmorTexture} hook so modded armor textures resolve.
      *
      * @param type {@code null} for the base layer or {@code "overlay"} for the dyed overlay

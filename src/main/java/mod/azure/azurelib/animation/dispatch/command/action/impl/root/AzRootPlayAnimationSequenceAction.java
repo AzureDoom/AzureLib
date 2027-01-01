@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.impl.root;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.Collection;
 import java.util.function.BiConsumer;
@@ -14,8 +13,9 @@ import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.animation.dispatch.command.sequence.AzAnimationSequence;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
-public final class AzRootPlayAnimationSequenceAction implements AzAction {
+public final class AzRootPlayAnimationSequenceAction extends AzAction {
 
     private final AzAnimationSequence sequence;
 
@@ -58,7 +58,7 @@ public final class AzRootPlayAnimationSequenceAction implements AzAction {
         AzAnimationSequence.ENCODER.accept(buf, action.sequence()); // Encode AzAnimationSequence
     };
 
-    public static final ResourceLocation RESOURCE_LOCATION = AzureLib.modResource("root/play_animation_sequence");
+    public static final AzIdentifier RESOURCE_LOCATION = AzureLib.modIdentifier("root/play_animation_sequence");
 
     @Override
     public void handle(AzDispatchSide originSide, AzAnimator<?, ?> animator) {
@@ -69,7 +69,7 @@ public final class AzRootPlayAnimationSequenceAction implements AzAction {
     }
 
     @Override
-    public ResourceLocation getResourceLocation() {
+    public AzIdentifier getResourceLocation() {
         return RESOURCE_LOCATION;
     }
 

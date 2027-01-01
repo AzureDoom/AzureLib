@@ -105,7 +105,7 @@ public final class AzHitboxDamageTracker {
             );
         }
 
-        return new Claim(target.getEntityId(), index, location, now);
+        return new Claim(target.entityId, index, location, now);
     }
 
     public static void recordProjectileHit(Entity projectile, AzHitboxHit hit) {
@@ -117,8 +117,8 @@ public final class AzHitboxDamageTracker {
         }
 
         claims.put(
-            hit.entity().getEntityId(),
-            new Claim(hit.entity().getEntityId(), hit.index(), hit.location(), projectile.worldObj.getTotalWorldTime())
+            hit.entity().entityId,
+            new Claim(hit.entity().entityId, hit.index(), hit.location(), projectile.worldObj.getTotalWorldTime())
         );
     }
 
@@ -134,7 +134,7 @@ public final class AzHitboxDamageTracker {
             return null;
         }
 
-        Claim claim = claims.remove(target.getEntityId());
+        Claim claim = claims.remove(target.entityId);
 
         if (claims.isEmpty()) {
             PROJECTILE_CLAIMS.remove(projectile);
@@ -164,7 +164,7 @@ public final class AzHitboxDamageTracker {
             state.pendingAccepted = false;
         }
 
-        return ((AzHitboxHolder) target).onHitboxHit(hit, source, amount);
+        return AzHitboxDispatch.hit((AzHitboxHolder) target, hit, source, amount);
     }
 
     public static void confirmHurt(EntityLivingBase target, DamageSource source, float amount) {
@@ -194,7 +194,7 @@ public final class AzHitboxDamageTracker {
         float amount = state.pendingAmount;
         clearPending(state);
 
-        ((AzHitboxHolder) target).onHitboxDamaged(hit, source, amount);
+        AzHitboxDispatch.damaged((AzHitboxHolder) target, hit, source, amount);
     }
 
     private static void clearPending(AzHitboxState state) {
@@ -265,7 +265,7 @@ public final class AzHitboxDamageTracker {
     private static <K> Claim take(Map<K, Claim> claims, K key, Entity target, long now) {
         Claim claim = claims.get(key);
 
-        if (claim == null || claim.targetId != target.getEntityId()) {
+        if (claim == null || claim.targetId != target.entityId) {
             return null;
         }
 

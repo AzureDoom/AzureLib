@@ -4,7 +4,7 @@ import net.minecraftforge.client.IItemRenderer;
 
 /**
  * Where an item is being displayed. Keeps the names of 1.12.2's {@code ItemCameraTransforms.TransformType} so the
- * AzureLib API reads the same across versions; {@link #from(IItemRenderer.ItemRenderType)} maps 1.7.10's coarser
+ * AzureLib API reads the same across versions; {@link #from(IItemRenderer.ItemRenderType)} maps 1.6.4's coarser
  * {@link IItemRenderer.ItemRenderType}.
  */
 public enum AzItemDisplayContext {

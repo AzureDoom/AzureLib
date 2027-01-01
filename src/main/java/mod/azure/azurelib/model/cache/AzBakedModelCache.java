@@ -1,6 +1,6 @@
 package mod.azure.azurelib.model.cache;
 
-import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.ResourceManager;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.Map;
@@ -35,7 +35,7 @@ public class AzBakedModelCache extends AzResourceCache {
 
     public CompletableFuture<Map<ResourceLocation, AzBakedModel>> loadModels(
         Executor backgroundExecutor,
-        IResourceManager resourceManager
+        ResourceManager resourceManager
     ) {
         return loadResources(backgroundExecutor, resourceManager, "geo", resource -> {
             Model model = FileLoader.loadModelFile(resource, resourceManager);

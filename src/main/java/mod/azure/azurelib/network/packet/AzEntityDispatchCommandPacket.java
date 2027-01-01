@@ -1,7 +1,6 @@
 package mod.azure.azurelib.network.packet;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 
 import mod.azure.azurelib.animation.AzAnimator;
@@ -13,6 +12,7 @@ import mod.azure.azurelib.network.AbstractPacket;
 import mod.azure.azurelib.network.AzByteBuf;
 import mod.azure.azurelib.platform.services.AzureLibNetwork;
 import mod.azure.azurelib.util.client.ClientUtils;
+import mod.azure.azurelib.util.AzIdentifier;
 
 public class AzEntityDispatchCommandPacket extends AbstractPacket {
 
@@ -35,7 +35,7 @@ public class AzEntityDispatchCommandPacket extends AbstractPacket {
     }
 
     @Override
-    public ResourceLocation getPacketID() {
+    public AzIdentifier getPacketID() {
         return AzureLibNetwork.AZ_ENTITY_DISPATCH_COMMAND_SYNC_PACKET_ID;
     }
 

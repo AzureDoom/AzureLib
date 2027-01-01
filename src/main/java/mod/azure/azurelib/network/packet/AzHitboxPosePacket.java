@@ -2,17 +2,17 @@ package mod.azure.azurelib.network.packet;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.ResourceLocation;
 
 import mod.azure.azurelib.hitbox.AzHitboxSet;
 import mod.azure.azurelib.hitbox.AzHitboxSync;
 import mod.azure.azurelib.network.AzByteBuf;
 import mod.azure.azurelib.network.AzServerboundPacket;
 import mod.azure.azurelib.platform.services.AzureLibNetwork;
+import mod.azure.azurelib.util.AzIdentifier;
 
 public final class AzHitboxPosePacket implements AzServerboundPacket {
 
-    public static final ResourceLocation ID = AzureLibNetwork.AZ_HITBOX_POSE_PACKET_ID;
+    public static final AzIdentifier ID = AzureLibNetwork.AZ_HITBOX_POSE_PACKET_ID;
 
     private static final int FLOATS_PER_BOX = 10;
 
@@ -61,7 +61,7 @@ public final class AzHitboxPosePacket implements AzServerboundPacket {
     }
 
     @Override
-    public ResourceLocation id() {
+    public AzIdentifier id() {
         return ID;
     }
 

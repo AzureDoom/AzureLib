@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.impl.controller;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -11,8 +10,9 @@ import mod.azure.azurelib.animation.controller.AzAnimationController;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
-public final class AzControllerSetFreezeTickAction implements AzAction {
+public final class AzControllerSetFreezeTickAction extends AzAction {
 
     private final String controllerName;
 
@@ -67,7 +67,7 @@ public final class AzControllerSetFreezeTickAction implements AzAction {
         buf.writeDouble(action.freezeTickOffset()); // Write the animation speed to the buffer
     };
 
-    public static final ResourceLocation RESOURCE_LOCATION = AzureLib.modResource("controller/set_freeze_tick_offset");
+    public static final AzIdentifier RESOURCE_LOCATION = AzureLib.modIdentifier("controller/set_freeze_tick_offset");
 
     @Override
     public void handle(AzDispatchSide originSide, AzAnimator<?, ?> animator) {
@@ -79,7 +79,7 @@ public final class AzControllerSetFreezeTickAction implements AzAction {
     }
 
     @Override
-    public ResourceLocation getResourceLocation() {
+    public AzIdentifier getResourceLocation() {
         return RESOURCE_LOCATION;
     }
 

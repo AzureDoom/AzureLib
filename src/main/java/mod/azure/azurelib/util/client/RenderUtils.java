@@ -3,8 +3,8 @@ package mod.azure.azurelib.util.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.texture.ITextureObject;
-import net.minecraft.client.resources.IResource;
+import net.minecraft.client.renderer.texture.TextureObject;
+import net.minecraft.client.resources.Resource;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.BufferUtils;
@@ -201,8 +201,8 @@ public final class RenderUtils {
         Minecraft mc = Minecraft.getMinecraft();
 
         try {
-            // 1.7.10's IResource isn't Closeable; only its stream needs closing.
-            IResource resource = mc.getResourceManager().getResource(texture);
+            // 1.6.4's Resource isn't Closeable; only its stream needs closing.
+            Resource resource = mc.getResourceManager().getResource(texture);
             try (InputStream stream = resource.getInputStream()) {
                 BufferedImage image = ImageIO.read(stream);
                 return IntIntPair.of(image.getWidth(), image.getHeight());
@@ -212,7 +212,7 @@ public final class RenderUtils {
         }
 
         try {
-            ITextureObject textureObject = mc.getTextureManager().getTexture(texture);
+            TextureObject textureObject = mc.getTextureManager().getTexture(texture);
             if (textureObject == null) {
                 mc.getTextureManager().bindTexture(texture);
                 textureObject = mc.getTextureManager().getTexture(texture);
@@ -316,7 +316,7 @@ public final class RenderUtils {
     private static final FloatBuffer GL_MATRIX_BUFFER = BufferUtils.createFloatBuffer(16);
 
     /**
-     * Multiplies the current OpenGL model-view matrix by the given pose, so vanilla 1.7.10 code that renders through
+     * Multiplies the current OpenGL model-view matrix by the given pose, so vanilla 1.6.4 code that renders through
      * the GL matrix stack (model parts, items, blocks) lines up with AzureLib's software {@link PoseStack}. Callers
      * must wrap this in {@code GlStateManager.pushMatrix()}/{@code popMatrix()} and flush any pending AzureLib vertices
      * first.
@@ -330,7 +330,7 @@ public final class RenderUtils {
 
     /**
      * The lightmap coordinates most recently set through {@link OpenGlHelper#setLightmapTextureCoords}, packed the same
-     * way as {@code Entity#getBrightnessForRender()}. This is how 1.7.10 passes light to item and armor rendering,
+     * way as {@code Entity#getBrightnessForRender()}. This is how 1.6.4 passes light to item and armor rendering,
      * which have no packed-light parameter.
      */
     public static int currentPackedLight() {

@@ -11,7 +11,7 @@ import mod.azure.azurelib.util.math.Quaternion;
 /**
  * A software matrix stack mirroring the 1.18 {@code com.mojang.blaze3d.vertex.PoseStack} API.
  * <p>
- * Minecraft 1.7.10 renders with OpenGL's fixed-function matrix stack. AzureLib keeps its own software stack (so bone
+ * Minecraft 1.6.4 renders with OpenGL's fixed-function matrix stack. AzureLib keeps its own software stack (so bone
  * matrices can be captured and re-used, exactly as on modern versions) and transforms vertices on the CPU. A fresh
  * {@link PoseStack} starts at identity, which represents whatever OpenGL model-view matrix is current when AzureLib's
  * renderers are invoked. Everything written through an {@link AzBufferSource} is therefore relative to that GL matrix,
@@ -35,8 +35,11 @@ public class PoseStack {
     }
 
     public void scale(float x, float y, float z) {
+        if (x == 1.0F && y == 1.0F && z == 1.0F) {
+            return;
+        }
         Pose pose = this.poseStack.getLast();
-        pose.pose.multiply(Matrix4f.createScaleMatrix(x, y, z));
+        pose.pose.multiplyWithScale(x, y, z);
         if (x == 0.0F || y == 0.0F || z == 0.0F) {
             // Collapsed axis: geometry is flat/invisible anyway; don't poison the normal matrix with 1/0.
             return;
@@ -51,7 +54,7 @@ public class PoseStack {
         float invY = 1.0F / y;
         float invZ = 1.0F / z;
         float cubeRoot = Mth.fastInvCubeRoot(invX * invY * invZ);
-        pose.normal.mul(Matrix3f.createScaleMatrix(cubeRoot * invX, cubeRoot * invY, cubeRoot * invZ));
+        pose.normal.mulScale(cubeRoot * invX, cubeRoot * invY, cubeRoot * invZ);
     }
 
     public void mulPose(Quaternion quaternion) {

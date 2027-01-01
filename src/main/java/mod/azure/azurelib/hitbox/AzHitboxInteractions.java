@@ -35,6 +35,6 @@ public final class AzHitboxInteractions {
             return false;
         }
 
-        return ((AzHitboxHolder) target).onHitboxInteract(hit, player);
+        return AzHitboxDispatch.interact((AzHitboxHolder) target, hit, player);
     }
 }

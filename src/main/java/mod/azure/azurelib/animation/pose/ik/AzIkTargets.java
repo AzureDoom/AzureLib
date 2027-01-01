@@ -1,5 +1,6 @@
 package mod.azure.azurelib.animation.pose.ik;
 
+import net.minecraft.util.EnumMovingObjectType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MovingObjectPosition;
@@ -149,13 +150,13 @@ public final class AzIkTargets {
             Vec3 foot = space.modelToWorld(entity, partialTick, effector);
             Vec3 from = Vec3.createVectorHelper(foot.xCoord, foot.yCoord + maxStepUp, foot.zCoord);
             Vec3 to = Vec3.createVectorHelper(foot.xCoord, foot.yCoord - maxStepDown, foot.zCoord);
-            MovingObjectPosition hit = entity.worldObj.rayTraceBlocks(
+            MovingObjectPosition hit = entity.worldObj.clip(
                 from,
                 to,
                 false
             );
 
-            if (hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) {
+            if (hit == null || hit.typeOfHit != EnumMovingObjectType.TILE) {
                 return false;
             }
             // How far the ground under this foot is from the ground the entity stands on.

@@ -13,12 +13,12 @@ import java.util.Map;
 import mod.azure.azurelib.util.client.AzRenderTick;
 
 /**
- * The 1.7.10 implementation of {@link MultiBufferSource}.
+ * The 1.6.4 implementation of {@link MultiBufferSource}.
  * <p>
  * Vertices handed to the consumers returned by {@link #getBuffer(RenderType)} are recorded per render type, in the
  * order the render types were first used, and are uploaded through the {@link Tessellator} when {@link #endBatch()} is
  * called. This keeps 1.18's batching semantics: AzureLib's renderers may freely switch between render types mid-model
- * (bone texture overrides, glow layers, glint, leashes) without fighting over the single 1.7.10 {@link Tessellator}.
+ * (bone texture overrides, glow layers, glint, leashes) without fighting over the single 1.6.4 {@link Tessellator}.
  * <p>
  * Positions are relative to the OpenGL model-view matrix that is current when {@link #endBatch()} runs, so a batch must
  * be ended before that matrix changes. AzureLib's renderers end the batch at the end of every top-level render call and
@@ -34,6 +34,8 @@ public final class AzBufferSource implements MultiBufferSource {
     /** colour (ARGB), packed overlay, packed light */
     private static final int INTS_PER_VERTEX = 3;
 
+    private static final int MAX_VERTICES_PER_DRAW = 8192;
+
     private final Map<RenderType, Batch> batches = new IdentityHashMap<>();
 
     private final List<Batch> pending = new ArrayList<>();
@@ -44,7 +46,7 @@ public final class AzBufferSource implements MultiBufferSource {
 
     /**
      * The shared buffer source. All AzureLib rendering happens on the client thread, which is also the only thread that
-     * may touch the GL context on 1.7.10.
+     * may touch the GL context on 1.6.4.
      */
     public static AzBufferSource getInstance() {
         return INSTANCE;
@@ -142,7 +144,7 @@ public final class AzBufferSource implements MultiBufferSource {
         }
     }
 
-    /** Same two-pass texture-matrix animation as 1.7.10's {@code RenderItem#renderEffect}. */
+    /** Same two-pass texture-matrix animation as 1.6.4's {@code RenderItem#renderEffect}. */
     private static void drawItemGlint(Batch batch) {
         GlStateManager.matrixMode(GL11.GL_TEXTURE);
         for (int pass = 0; pass < 2; pass++) {
@@ -160,7 +162,7 @@ public final class AzBufferSource implements MultiBufferSource {
         GlStateManager.matrixMode(GL11.GL_MODELVIEW);
     }
 
-    /** Same two-pass texture-matrix animation as 1.7.10's {@code LayerArmorBase#renderEnchantedGlint}. */
+    /** Same two-pass texture-matrix animation as 1.6.4's {@code LayerArmorBase#renderEnchantedGlint}. */
     private static void drawArmorGlint(Batch batch) {
         Minecraft mc = Minecraft.getMinecraft();
         float time = (mc.thePlayer == null ? 0 : mc.thePlayer.ticksExisted) + AzRenderTick.partialTicks();
@@ -180,17 +182,25 @@ public final class AzBufferSource implements MultiBufferSource {
 
     private static void upload(Batch batch, int colorOverride) {
         RenderType renderType = batch.renderType;
+        int limit = renderType.glMode() == GL11.GL_QUADS ? MAX_VERTICES_PER_DRAW : batch.vertexCount;
+        for (int start = 0; start < batch.vertexCount; start += limit) {
+            uploadRange(batch, colorOverride, start, Math.min(start + limit, batch.vertexCount));
+        }
+    }
+
+    private static void uploadRange(Batch batch, int colorOverride, int start, int end) {
+        RenderType renderType = batch.renderType;
         boolean fullBright = renderType.isEmissive();
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawing(renderType.glMode());
         float[] f = batch.floats;
         int[] n = batch.ints;
-        for (int v = 0; v < batch.vertexCount; v++) {
+        for (int v = start; v < end; v++) {
             int fi = v * FLOATS_PER_VERTEX;
             int ni = v * INTS_PER_VERTEX;
             int argb = colorOverride != -1 ? colorOverride : applyOverlay(n[ni], n[ni + 1]);
             int light = fullBright ? LightTexture.FULL_BRIGHT : n[ni + 2];
-            // 1.7.10's Tessellator keeps the colour, brightness and normal as state applied to the next vertex.
+            // 1.6.4's Tessellator keeps the colour, brightness and normal as state applied to the next vertex.
             tessellator.setColorRGBA(argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF, argb >>> 24);
             tessellator.setBrightness(light);
             tessellator.setNormal(f[fi + 5], f[fi + 6], f[fi + 7]);
@@ -228,7 +238,7 @@ public final class AzBufferSource implements MultiBufferSource {
         return a << 24 | (int) (r * 255.0F) << 16 | (int) (g * 255.0F) << 8 | (int) (b * 255.0F);
     }
 
-    private static final class Batch implements VertexConsumer {
+    private static final class Batch extends VertexConsumer {
 
         private final AzBufferSource owner;
 
@@ -294,7 +304,7 @@ public final class AzBufferSource implements MultiBufferSource {
             this.floats[fi + 2] = pz;
             this.floats[fi + 3] = tu;
             this.floats[fi + 4] = tv;
-            // 1.7.10 packs normals into signed bytes with no GPU-side normalize, so a non-unit normal
+            // 1.6.4 packs normals into signed bytes with no GPU-side normalize, so a non-unit normal
             // (from non-uniform bone scale) wraps past 127 and flips, or dims the face. Normalize here.
             float lenSq = normalX * normalX + normalY * normalY + normalZ * normalZ;
             if (lenSq > 1.0E-12F && Float.isFinite(lenSq)) {

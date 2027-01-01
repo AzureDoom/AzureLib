@@ -1,11 +1,12 @@
 package mod.azure.azurelib.network;
 
+import mod.azure.azurelib.util.AzIdentifier;
+
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.ResourceLocation;
 
 public interface AzServerboundPacket {
 
-    ResourceLocation id();
+    AzIdentifier id();
 
     void write(AzByteBuf buf);
 

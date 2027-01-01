@@ -58,7 +58,7 @@ If you'd rather keep the motion in Blockbench and only supply a number from code
 @Override
 protected void applyMolangQueries(EntityCreeper animatable, double animTime, float partialTicks) {
     super.applyMolangQueries(animatable, animTime, partialTicks);
-    this.context().molangScope().set("v.swell", animatable.getSwelling(partialTicks));
+    this.context().molangScope().set("v.swell", animatable.getCreeperFlashIntensity(partialTicks));
 }
 ```
 
@@ -67,7 +67,7 @@ A keyframe can then use `v.swell * 30`. Each animatable keeps its own values. Se
 ## Example
 
 <Callout variant="info">
-    This example swings the arms and legs like a player's while walking. `Mth` is AzureLib's `mod.azure.azurelib.util.math.Mth`, which keeps the modern helper names (`lerp`, `cos`, `rotLerp`...) on 1.12.2. It sets each limb from its default pose, so it works whether or not your animations also move the limbs.
+    This example swings the arms and legs like a player's while walking. `Mth` is AzureLib's `mod.azure.azurelib.util.math.Mth`, which keeps the modern helper names (`lerp`, `cos`, `rotLerp`...) on 1.6.4. It sets each limb from its default pose, so it works whether or not your animations also move the limbs.
 </Callout>
 
 ```java

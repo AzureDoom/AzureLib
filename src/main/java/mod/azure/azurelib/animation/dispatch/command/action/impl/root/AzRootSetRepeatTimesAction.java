@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.impl.root;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -10,8 +9,9 @@ import mod.azure.azurelib.animation.AzAnimator;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
-public final class AzRootSetRepeatTimesAction implements AzAction {
+public final class AzRootSetRepeatTimesAction extends AzAction {
 
     private final double repeatXTimes;
 
@@ -54,7 +54,7 @@ public final class AzRootSetRepeatTimesAction implements AzAction {
         buf.writeDouble(action.repeatXTimes()); // Write the animation speed to the buffer
     };
 
-    public static final ResourceLocation RESOURCE_LOCATION = AzureLib.modResource("root/set_repeat_times_tick_offset");
+    public static final AzIdentifier RESOURCE_LOCATION = AzureLib.modIdentifier("root/set_repeat_times_tick_offset");
 
     @Override
     public void handle(AzDispatchSide originSide, AzAnimator<?, ?> animator) {
@@ -68,7 +68,7 @@ public final class AzRootSetRepeatTimesAction implements AzAction {
     }
 
     @Override
-    public ResourceLocation getResourceLocation() {
+    public AzIdentifier getResourceLocation() {
         return RESOURCE_LOCATION;
     }
 

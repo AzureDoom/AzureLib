@@ -2,7 +2,7 @@ package mod.azure.azurelib.mixins;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.network.NetHandlerPlayServer;
+import net.minecraft.network.NetServerHandler;
 import net.minecraft.util.AxisAlignedBB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,11 +12,11 @@ import mod.azure.azurelib.hitbox.AzHitboxHolder;
 import mod.azure.azurelib.hitbox.AzHitboxMath;
 import mod.azure.azurelib.hitbox.AzHitboxes;
 
-@Mixin(NetHandlerPlayServer.class)
-public abstract class NetHandlerPlayServerMixin_AzHitboxReach {
+@Mixin(NetServerHandler.class)
+public abstract class NetServerHandlerMixin_AzHitboxReach {
 
     @Redirect(
-        method = "processUseEntity", at = @At(
+        method = "handleUseEntity", at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/entity/player/EntityPlayerMP;getDistanceSqToEntity(Lnet/minecraft/entity/Entity;)D"
         )

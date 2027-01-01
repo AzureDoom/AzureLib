@@ -7,7 +7,7 @@ hide_meta: true
 
 This page builds per-limb health on top of [Bone Hitboxes](./hitboxes): each limb takes damage separately, and once a limb runs out of health it is severed. A severed limb stops rendering, and its hitbox goes away with it, so attacks and projectiles pass through the space where it used to be.
 
-Everything here uses the public hitbox and animator APIs. You need a working `AzHitboxHolder` entity and AzureLib 3.2.2 or newer, for `onHitboxDamaged`.
+Everything here uses the public hitbox and animator APIs. You need a working hitbox entity that implements [`AzHitboxCallbacks`](./hitboxes#reacting-to-hits), for `onHitboxHit` and `onHitboxDamaged`.
 
 ## How it fits together
 
@@ -49,8 +49,8 @@ public enum ExampleLimb {
         return 1 << ordinal();
     }
 
-    public static @Nullable ExampleLimb byHitbox(String name) {
-        for (var limb : VALUES) {
+    public static ExampleLimb byHitbox(String name) {
+        for (ExampleLimb limb : VALUES) {
             if (limb.hitbox.equals(name)) {
                 return limb;
             }
@@ -59,8 +59,8 @@ public enum ExampleLimb {
         return null;
     }
 
-    public static @Nullable ExampleLimb byBone(String name) {
-        for (var limb : VALUES) {
+    public static ExampleLimb byBone(String name) {
+        for (ExampleLimb limb : VALUES) {
             if (limb.bone.equals(name)) {
                 return limb;
             }
@@ -71,7 +71,7 @@ public enum ExampleLimb {
 }
 ```
 
-The severed bitmask is an `int`, so it supports up to 32 limbs. Use `EntityDataSerializers.LONG` if you need more. `byBone` is only needed if you [show limb health on the client](#showing-limb-health-on-the-client).
+The severed bitmask is an `int`, so it supports up to 32 limbs. Use a second DataWatcher value if you need more. `byBone` is only needed if you [show limb health on the client](#showing-limb-health-on-the-client).
 
 <Callout variant="info">
     If one limb's bone is a child of another limb's bone (a hand under a forearm), list the parent first. The animator below sets each bone's visibility in enum order, and hiding a bone also hides its children.
@@ -83,11 +83,11 @@ Then build the hitbox set from the enum:
 private static final AzHitboxSet HITBOXES = buildHitboxes();
 
 private static AzHitboxSet buildHitboxes() {
-    var builder = AzHitboxSet.builder()
+    AzHitboxSet.Builder builder = AzHitboxSet.builder()
         .add("head", h -> h.damageMultiplier(2f))
         .add("body");
 
-    for (var limb : ExampleLimb.values()) {
+    for (ExampleLimb limb : ExampleLimb.values()) {
         builder.add(limb.hitbox, limb.bone, h -> h.damageMultiplier(0.5f));
     }
 
@@ -105,55 +105,55 @@ public AzHitboxSet getHitboxSet() {
 The severed bitmask is synced to clients so they can hide bones. The exact limb health values only live on the server; see [Showing limb health on the client](#showing-limb-health-on-the-client) to send clients an approximate value as well.
 
 ```java
-private static final EntityDataAccessor<Integer> SEVERED_LIMBS = SynchedEntityData.defineId(
-    ExampleEntity.class,
-    EntityDataSerializers.INT
-);
+/** DataWatcher slot for the severed bitmask. */
+private static final int SEVERED_LIMBS = 20;
 
 private final float[] limbHealth = new float[ExampleLimb.values().length];
 
-public ExampleEntity(EntityType<? extends Monster> type, Level level) {
-    super(type, level);
+public ExampleEntity(World world) {
+    super(world);
 
-    for (var limb : ExampleLimb.values()) {
+    for (ExampleLimb limb : ExampleLimb.values()) {
         limbHealth[limb.ordinal()] = limb.maxHealth;
     }
 }
 
 @Override
-protected void defineSynchedData(SynchedEntityData.Builder builder) {
-    super.defineSynchedData(builder);
-    builder.define(SEVERED_LIMBS, 0);
+protected void entityInit() {
+    super.entityInit();
+    dataWatcher.addObject(SEVERED_LIMBS, Integer.valueOf(0));
 }
 
 public boolean isSevered(ExampleLimb limb) {
-    return (entityData.get(SEVERED_LIMBS) & limb.bit()) != 0;
+    return (dataWatcher.getWatchableObjectInt(SEVERED_LIMBS) & limb.bit()) != 0;
 }
 ```
+
+DataWatcher slots go up to 31, and every slot has to be unique across your entity's class hierarchy. Vanilla mobs use the low ones, so `20` and up is usually free.
 
 ## Damaging limbs
 
 Hitbox holders have two damage hooks, and limb health uses both:
 
-- `onHitboxHit` runs at the start of `LivingEntity#hurt`, before vanilla's invulnerability checks. It decides how much damage the hit deals, but the hit may still be rejected afterwards.
-- `onHitboxDamaged` runs once vanilla has accepted and applied the damage, at most once per hit. Hits blocked by invulnerability frames never reach it, so it's the place to change limb health.
+- `onHitboxHit` runs in Forge's `LivingHurtEvent`. It decides how much damage the hit deals, but another mod may still cancel it afterwards.
+- `onHitboxDamaged` runs once the damage has been applied, at most once per hit, so it's the place to change limb health.
 
 ```java
 @Override
 public float onHitboxHit(AzHitboxHit hit, DamageSource source, float amount) {
-    var limb = ExampleLimb.byHitbox(hit.name());
+    ExampleLimb limb = ExampleLimb.byHitbox(hit.name());
 
     if (limb != null && isSevered(limb)) {
         // A stale pose can still place a severed limb for a tick or two. Count it as a body hit.
         return amount;
     }
 
-    return AzHitboxHolder.super.onHitboxHit(hit, source, amount);
+    return AzHitboxDispatch.defaultHit(hit, amount);
 }
 
 @Override
 public void onHitboxDamaged(AzHitboxHit hit, DamageSource source, float amount) {
-    var limb = ExampleLimb.byHitbox(hit.name());
+    ExampleLimb limb = ExampleLimb.byHitbox(hit.name());
 
     if (limb != null && !isSevered(limb)) {
         damageLimb(limb, amount);
@@ -166,14 +166,14 @@ The severed check in `onHitboxHit` is there because the server's copy of the pos
 The limb takes the same amount the entity does: the value `onHitboxHit` returned, before armor and absorption. If limbs should take full damage while the body takes less, divide `amount` by `hit.hitbox().damageMultiplier()` before passing it to `damageLimb` (for any multiplier above zero).
 
 <Callout variant="info">
-    If your entity overrides `actuallyHurt`, call `super.actuallyHurt`. `onHitboxDamaged` is called from the end of it.
+    If your entity overrides `damageEntity`, call `super.damageEntity`. `onHitboxDamaged` is called from the end of it.
 </Callout>
 
 Severing the limb is a matter of setting its bit:
 
 ```java
 private void damageLimb(ExampleLimb limb, float amount) {
-    var index = limb.ordinal();
+    int index = limb.ordinal();
     limbHealth[index] = Math.max(0, limbHealth[index] - amount);
 
     if (limbHealth[index] <= 0) {
@@ -187,14 +187,14 @@ public void severLimb(ExampleLimb limb) {
     }
 
     limbHealth[limb.ordinal()] = 0;
-    entityData.set(SEVERED_LIMBS, entityData.get(SEVERED_LIMBS) | limb.bit());
-    playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1f, 1.4f);
+    dataWatcher.updateObject(SEVERED_LIMBS, Integer.valueOf(dataWatcher.getWatchableObjectInt(SEVERED_LIMBS) | limb.bit()));
+    playSound("mob.zombie.woodbreak", 1f, 1.4f);
     updateLimbEffects();
 }
 
 public void restoreLimb(ExampleLimb limb) {
     limbHealth[limb.ordinal()] = limb.maxHealth;
-    entityData.set(SEVERED_LIMBS, entityData.get(SEVERED_LIMBS) & ~limb.bit());
+    dataWatcher.updateObject(SEVERED_LIMBS, Integer.valueOf(dataWatcher.getWatchableObjectInt(SEVERED_LIMBS) & ~limb.bit()));
     updateLimbEffects();
 }
 ```
@@ -207,28 +207,28 @@ Save both the bitmask and the remaining health, so a damaged limb stays damaged 
 
 ```java
 @Override
-public void addAdditionalSaveData(CompoundTag tag) {
-    super.addAdditionalSaveData(tag);
-    tag.putInt("SeveredLimbs", entityData.get(SEVERED_LIMBS));
+public void writeEntityToNBT(NBTTagCompound tag) {
+    super.writeEntityToNBT(tag);
+    tag.setInteger("SeveredLimbs", dataWatcher.getWatchableObjectInt(SEVERED_LIMBS));
 
-    var health = new CompoundTag();
+    NBTTagCompound health = new NBTTagCompound();
 
-    for (var limb : ExampleLimb.values()) {
-        health.putFloat(limb.hitbox, limbHealth[limb.ordinal()]);
+    for (ExampleLimb limb : ExampleLimb.values()) {
+        health.setFloat(limb.hitbox, limbHealth[limb.ordinal()]);
     }
 
-    tag.put("LimbHealth", health);
+    tag.setCompoundTag("LimbHealth", health);
 }
 
 @Override
-public void readAdditionalSaveData(CompoundTag tag) {
-    super.readAdditionalSaveData(tag);
-    entityData.set(SEVERED_LIMBS, tag.getInt("SeveredLimbs"));
+public void readEntityFromNBT(NBTTagCompound tag) {
+    super.readEntityFromNBT(tag);
+    dataWatcher.updateObject(SEVERED_LIMBS, Integer.valueOf(tag.getInteger("SeveredLimbs")));
 
-    var health = tag.getCompound("LimbHealth");
+    NBTTagCompound health = tag.getCompoundTag("LimbHealth");
 
-    for (var limb : ExampleLimb.values()) {
-        if (health.contains(limb.hitbox)) {
+    for (ExampleLimb limb : ExampleLimb.values()) {
+        if (health.hasKey(limb.hitbox)) {
             limbHealth[limb.ordinal()] = health.getFloat(limb.hitbox);
         }
     }
@@ -246,17 +246,17 @@ Hide the bones in your animator's `setCustomAnimations`. See [Procedural Animati
 public void setCustomAnimations(ExampleEntity entity, float partialTicks) {
     super.setCustomAnimations(entity, partialTicks);
 
-    var model = context().boneCache().getBakedModel();
+    AzBakedModel model = context().boneCache().getBakedModel();
 
-    for (var limb : ExampleLimb.values()) {
-        var bone = model.getBoneOrNull(limb.bone);
+    for (ExampleLimb limb : ExampleLimb.values()) {
+        AzBone bone = model.getBoneOrNull(limb.bone);
 
         // Skip bones that are missing or currently hidden by the LOD system; LOD restores them itself.
         if (bone == null || bone.getLodHidden()) {
             continue;
         }
 
-        var severed = entity.isSevered(limb);
+        boolean severed = entity.isSevered(limb);
 
         if (bone.isHidden() != severed) {
             bone.setHidden(severed);
@@ -285,42 +285,45 @@ With `keepEntityBox(false)` (the default), a shot through the space where the li
 
 Clients only know which limbs are severed. To draw a health bar per limb, or switch a limb to a damaged texture as it weakens, sync an approximate health value as well.
 
-There's no serializer for float arrays, so pack each limb's health into one byte, as a fraction of its maximum from 0 to 255. One `long` holds 8 limbs:
+DataWatcher can't hold arrays, so pack each limb's health into one byte, as a fraction of its maximum from 0 to 255. One `int` holds 4 limbs, so the five limbs here need two slots:
 
 ```java
-private static final EntityDataAccessor<Long> LIMB_HEALTH = SynchedEntityData.defineId(
-    ExampleEntity.class,
-    EntityDataSerializers.LONG
-);
+/** First DataWatcher slot for packed limb health; uses one slot per 4 limbs (21 and 22 here). */
+private static final int LIMB_HEALTH = 21;
 
 @Override
-protected void defineSynchedData(SynchedEntityData.Builder builder) {
-    super.defineSynchedData(builder);
-    builder.define(SEVERED_LIMBS, 0);
-    builder.define(LIMB_HEALTH, -1L); // Every byte 0xFF: all limbs at full health.
+protected void entityInit() {
+    super.entityInit();
+    dataWatcher.addObject(SEVERED_LIMBS, Integer.valueOf(0));
+
+    for (int i = 0; i < ExampleLimb.values().length; i += 4) {
+        dataWatcher.addObject(LIMB_HEALTH + i / 4, Integer.valueOf(-1)); // Every byte 0xFF: full health.
+    }
 }
 
 private void syncLimbHealth(ExampleLimb limb) {
-    var fraction = limbHealth[limb.ordinal()] / limb.maxHealth;
+    float fraction = limbHealth[limb.ordinal()] / limb.maxHealth;
     // Round up so a limb that's still attached never shows as empty.
-    var value = (long) Mth.clamp(Mth.ceil(fraction * 255), 0, 255);
-    var shift = limb.ordinal() * 8;
-    var packed = entityData.get(LIMB_HEALTH);
+    int value = MathHelper.clamp_int(MathHelper.ceiling_float_int(fraction * 255), 0, 255);
+    int slot = LIMB_HEALTH + limb.ordinal() / 4;
+    int shift = limb.ordinal() % 4 * 8;
+    int packed = dataWatcher.getWatchableObjectInt(slot);
 
-    entityData.set(LIMB_HEALTH, (packed & ~(0xFFL << shift)) | (value << shift));
+    dataWatcher.updateObject(slot, Integer.valueOf((packed & ~(0xFF << shift)) | (value << shift)));
 }
 
 /** Works on both sides. Returns 0 to 1. */
 public float getLimbHealthFraction(ExampleLimb limb) {
-    return ((entityData.get(LIMB_HEALTH) >>> (limb.ordinal() * 8)) & 0xFF) / 255f;
+    int packed = dataWatcher.getWatchableObjectInt(LIMB_HEALTH + limb.ordinal() / 4);
+    return ((packed >>> (limb.ordinal() % 4 * 8)) & 0xFF) / 255f;
 }
 ```
 
-Call `syncLimbHealth(limb)` wherever limb health changes: at the end of `damageLimb`, `severLimb` and `restoreLimb`, and for every limb at the end of `readAdditionalSaveData`. For example:
+Call `syncLimbHealth(limb)` wherever limb health changes: at the end of `damageLimb`, `severLimb` and `restoreLimb`, and for every limb at the end of `readEntityFromNBT`. For example:
 
 ```java
 private void damageLimb(ExampleLimb limb, float amount) {
-    var index = limb.ordinal();
+    int index = limb.ordinal();
     limbHealth[index] = Math.max(0, limbHealth[index] - amount);
     syncLimbHealth(limb);
 
@@ -330,26 +333,39 @@ private void damageLimb(ExampleLimb limb, float amount) {
 }
 ```
 
-Synced data is only sent when it changes, so this costs nothing while the entity isn't being hit. With more than 8 limbs, add a second `LONG` accessor. If you need exact values on the client (rather than steps of about 0.4%), use one `EntityDataSerializers.FLOAT` accessor per limb instead.
+Synced data is only sent when it changes, so this costs nothing while the entity isn't being hit. If you need exact values on the client (rather than steps of about 0.4%), use one `Float` slot per limb instead, as long as you have enough free slots.
 
 ### Damaged textures
 
 `setBoneTextureOverrideProvider` can switch a limb to a different texture once it drops below a threshold. The override applies to each bone separately, so walk up the parents to find which limb a bone belongs to; that way a forearm and hand change along with the upper arm:
 
 ```java
-private static final ResourceLocation DAMAGED_TEXTURE = ResourceLocation.fromNamespaceAndPath(
-    MOD_ID,
+// In your renderer class:
+private static final ResourceLocation DAMAGED_TEXTURE = new ResourceLocation(
+    YOUR_MOD_ID,
     "textures/entity/example_damaged.png"
 );
 
-// In your renderer's config builder:
-.setBoneTextureOverrideProvider((entity, bone) -> {
+public ExampleEntityRenderer() {
+    super(createConfig());
+}
+
+private static AzEntityRendererConfig<ExampleEntity> createConfig() {
+    AzEntityRendererConfig.Builder<ExampleEntity> builder = AzEntityRendererConfig.<ExampleEntity>builder(GEO, TEX)
+        .setAnimatorProvider(ExampleEntityAnimator::new);
+
+    builder.setBoneTextureOverrideProvider((entity, bone) -> limbTexture(entity, bone));
+
+    return builder.build();
+}
+
+private static ResourceLocation limbTexture(ExampleEntity entity, AzBone bone) {
     if (entity == null) {
         return null;
     }
 
-    for (var current = bone; current != null; current = current.getParent()) {
-        var limb = ExampleLimb.byBone(current.getName());
+    for (AzBone current = bone; current != null; current = current.getParent()) {
+        ExampleLimb limb = ExampleLimb.byBone(current.getName());
 
         if (limb != null) {
             return entity.getLimbHealthFraction(limb) < 0.5f ? DAMAGED_TEXTURE : null;
@@ -357,37 +373,38 @@ private static final ResourceLocation DAMAGED_TEXTURE = ResourceLocation.fromNam
     }
 
     return null; // Not part of a limb: use the normal texture.
-})
+}
 ```
 
 The damaged texture must use the same UV layout as the normal one. Returning `null` keeps the normal texture.
 
+The version of `setBoneTextureOverrideProvider` that also receives the entity returns the base builder type, so call it on its own line, as above, rather than in the middle of a chain.
+
 ## Gameplay effects
 
-Put anything that depends on severed limbs in `updateLimbEffects`. It runs whenever a limb is severed or restored and after loading, so effects that aren't saved (such as transient attribute modifiers) come back after a reload. For example, slowing the entity down for each missing leg:
+Put anything that depends on severed limbs in `updateLimbEffects`. It runs whenever a limb is severed or restored and after loading, so effects that aren't saved (such as unsaved attribute modifiers) come back after a reload. For example, slowing the entity down for each missing leg:
 
 ```java
-private static final ResourceLocation LEG_LOSS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "leg_loss");
+private static final UUID LEG_LOSS = UUID.fromString("6e7a3b58-5a0f-4c0e-9d0b-2f1c7f1f4a11"); // Generate your own
 
 private void updateLimbEffects() {
-    var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+    AttributeInstance speed = getEntityAttribute(SharedMonsterAttributes.movementSpeed);
+    AttributeModifier previous = speed.getModifier(LEG_LOSS);
 
-    if (speed == null) {
-        return;
+    if (previous != null) {
+        speed.removeModifier(previous);
     }
 
-    var legsLost = (isSevered(ExampleLimb.LEFT_LEG) ? 1 : 0) + (isSevered(ExampleLimb.RIGHT_LEG) ? 1 : 0);
-    speed.removeModifier(LEG_LOSS);
+    int legsLost = (isSevered(ExampleLimb.LEFT_LEG) ? 1 : 0) + (isSevered(ExampleLimb.RIGHT_LEG) ? 1 : 0);
 
     if (legsLost > 0) {
-        speed.addTransientModifier(
-            new AttributeModifier(LEG_LOSS, -0.35 * legsLost, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
-        );
+        // Operation 2 multiplies the final value. setSaved(false) keeps it out of the entity's save data.
+        speed.applyModifier(new AttributeModifier(LEG_LOSS, "Leg loss", -0.35 * legsLost, 2).setSaved(false));
     }
 }
 ```
 
-Your AI goals can also check `isSevered` directly, for example to stop a melee goal from using an arm that's gone.
+Your AI tasks can also check `isSevered` directly, for example to stop a melee task from using an arm that's gone.
 
 ## Damage that isn't attributed to a limb
 
@@ -397,25 +414,24 @@ Your AI goals can also check `isSevered` directly, for example to stop a melee g
     Projectiles that do their own collision (many modded bullets) and hitscan weapons skip hitboxes entirely, so they never damage limbs. See [Custom projectiles and hitscan](./hitboxes#custom-projectiles-and-hitscan) for how to make them hit hitboxes.
 </Callout>
 
-To let another mob's melee attack hit a limb too, pick one yourself in `actuallyHurt`. This casts a line from the attacker's eyes to the entity's center and takes the first limb it crosses:
+To let another mob's melee attack hit a limb too, pick one yourself in `damageEntity`. This casts a line from the attacker's eyes to the entity's center and takes the first limb it crosses:
 
 ```java
 @Override
-protected void actuallyHurt(DamageSource source, float amount) {
-    super.actuallyHurt(source, amount);
+protected void damageEntity(DamageSource source, float amount) {
+    super.damageEntity(source, amount);
 
-    if (
-        source.getDirectEntity() instanceof LivingEntity attacker
-            && !(attacker instanceof Player)
-            && !isInvulnerableTo(source)
-    ) {
-        AzHitboxes.raycast(
-            this,
-            attacker.getEyePosition(),
-            getBoundingBox().getCenter(),
-            hitbox -> ExampleLimb.byHitbox(hitbox.name()) != null
-        ).ifPresent(hit -> damageLimb(ExampleLimb.byHitbox(hit.name()), amount));
+    Entity attacker = source.getSourceOfDamage();
+
+    if (!(attacker instanceof EntityLivingBase) || attacker instanceof EntityPlayer || isEntityInvulnerable()) {
+        return;
     }
+
+    Vec3 from = Vec3.createVectorHelper(attacker.posX, attacker.posY + attacker.getEyeHeight(), attacker.posZ);
+    Vec3 to = Vec3.createVectorHelper(posX, posY + height * 0.5, posZ);
+
+    AzHitboxes.raycast(this, from, to, hitbox -> ExampleLimb.byHitbox(hitbox.name()) != null)
+        .ifPresent(hit -> damageLimb(ExampleLimb.byHitbox(hit.name()), amount));
 }
 ```
 

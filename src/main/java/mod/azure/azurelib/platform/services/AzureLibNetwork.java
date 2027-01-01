@@ -1,7 +1,6 @@
 package mod.azure.azurelib.platform.services;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 
 import java.util.function.Function;
@@ -11,26 +10,27 @@ import mod.azure.azurelib.network.AbstractPacket;
 import mod.azure.azurelib.network.AzByteBuf;
 import mod.azure.azurelib.network.AzServerboundPacket;
 import mod.azure.azurelib.util.math.BlockPos;
+import mod.azure.azurelib.util.AzIdentifier;
 
 public interface AzureLibNetwork {
 
-    ResourceLocation AZ_BLOCKENTITY_DISPATCH_COMMAND_SYNC_PACKET_ID = AzureLib.modResource(
+    AzIdentifier AZ_BLOCKENTITY_DISPATCH_COMMAND_SYNC_PACKET_ID = AzureLib.modIdentifier(
         "az_blockentity_dispatch_command_sync"
     );
 
-    ResourceLocation AZ_ENTITY_DISPATCH_COMMAND_SYNC_PACKET_ID = AzureLib.modResource(
+    AzIdentifier AZ_ENTITY_DISPATCH_COMMAND_SYNC_PACKET_ID = AzureLib.modIdentifier(
         "az_entity_dispatch_command_sync"
     );
 
-    ResourceLocation AZ_ITEM_STACK_DISPATCH_COMMAND_SYNC_PACKET_ID = AzureLib.modResource(
+    AzIdentifier AZ_ITEM_STACK_DISPATCH_COMMAND_SYNC_PACKET_ID = AzureLib.modIdentifier(
         "az_item_stack_dispatch_command_sync"
     );
 
-    ResourceLocation AZ_HITBOX_POSE_PACKET_ID = AzureLib.modResource("az_hitbox_pose");
+    AzIdentifier AZ_HITBOX_POSE_PACKET_ID = AzureLib.modIdentifier("az_hitbox_pose");
 
-    ResourceLocation AZ_HITBOX_ATTACK_PACKET_ID = AzureLib.modResource("az_hitbox_attack");
+    AzIdentifier AZ_HITBOX_ATTACK_PACKET_ID = AzureLib.modIdentifier("az_hitbox_attack");
 
-    ResourceLocation AZ_HITBOX_INTERACT_PACKET_ID = AzureLib.modResource("az_hitbox_interact");
+    AzIdentifier AZ_HITBOX_INTERACT_PACKET_ID = AzureLib.modIdentifier("az_hitbox_interact");
 
     /**
      * Used to register packets that the server sends
@@ -42,16 +42,12 @@ public interface AzureLibNetwork {
     void sendToEntitiesTrackingChunk(AbstractPacket packet, World level, BlockPos blockPos);
 
     <P extends AzServerboundPacket> void registerServerbound(
-        ResourceLocation id,
+        AzIdentifier id,
         Class<P> type,
         Function<AzByteBuf, P> decoder
     );
 
     void sendToServer(AzServerboundPacket packet);
-
-    static void sendWithCallback(AbstractPacket packet, IPacketCallback callback) {
-        callback.onReadyToSend(packet);
-    }
 
     interface IPacketCallback {
 

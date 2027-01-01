@@ -8,16 +8,16 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import mod.azure.azurelib.animation.AzAnimator;
-import mod.azure.azurelib.animation.AzAnimatorAccessor;
+import mod.azure.azurelib.animation.AzAnimatorHolder;
 
 /**
  * A Mixin class designed to integrate an animation cache mechanism into the {@link Entity} class through the use of the
- * {@link AzAnimatorAccessor} interface. This allows entities to store an instance of {@link AzAnimator} for managing
+ * {@link AzAnimatorHolder} interface. This allows entities to store an instance of {@link AzAnimator} for managing
  * animations. Implements methods to set and retrieve the {@link AzAnimator} instance, enabling animation control and
  * association to the entity.
  */
 @Mixin(Entity.class)
-public abstract class EntityMixin_AzEntityAnimatorCache implements AzAnimatorAccessor<UUID, Entity> {
+public abstract class EntityMixin_AzEntityAnimatorCache implements AzAnimatorHolder<UUID, Entity> {
 
     @Unique
     @Nullable

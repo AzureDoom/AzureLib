@@ -1,11 +1,12 @@
 package mod.azure.azurelib.cache.texture;
 
+import org.lwjgl.opengl.GL11;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.ITextureObject;
+import net.minecraft.client.renderer.texture.TextureObject;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.renderer.texture.TextureUtil;
-import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.ResourceManager;
 import net.minecraft.util.ResourceLocation;
 
 import java.awt.image.BufferedImage;
@@ -18,8 +19,8 @@ import javax.imageio.ImageIO;
 import mod.azure.azurelib.platform.Services;
 
 /**
- * Abstract texture wrapper for AzureLib textures. On 1.7.10 all texture loading already happens on the client thread,
- * so the upload task returned by {@link #loadTexture(IResourceManager, Minecraft)} is executed immediately.
+ * Abstract texture wrapper for AzureLib textures. On 1.6.4 all texture loading already happens on the client thread,
+ * so the upload task returned by {@link #loadTexture(ResourceManager, Minecraft)} is executed immediately.
  */
 public abstract class GeoAbstractTexture extends AbstractTexture {
 
@@ -31,14 +32,29 @@ public abstract class GeoAbstractTexture extends AbstractTexture {
         Consumer<TextureManager> textureManagerConsumer
     ) {
         TextureManager textureManager = Minecraft.getMinecraft().getTextureManager();
-        ITextureObject existing = textureManager.getTexture(texturePath);
+        TextureObject existing = textureManager.getTexture(texturePath);
 
         if (!(existing instanceof GeoAbstractTexture))
             textureManagerConsumer.accept(textureManager);
     }
 
+    static void deleteTexture(TextureManager textureManager, ResourceLocation location) {
+        TextureObject texture = textureManager.getTexture(location);
+
+        if (texture != null) {
+            GL11.glDeleteTextures(texture.getGlTextureId());
+        }
+    }
+
+    protected void deleteGlTexture() {
+        if (this.glTextureId != -1) {
+            GL11.glDeleteTextures(this.glTextureId);
+            this.glTextureId = -1;
+        }
+    }
+
     @Override
-    public final void loadTexture(IResourceManager resourceManager) throws IOException {
+    public final void loadTexture(ResourceManager resourceManager) throws IOException {
         Runnable uploadTask = loadTexture(resourceManager, Minecraft.getMinecraft());
 
         if (uploadTask != null)
@@ -75,7 +91,7 @@ public abstract class GeoAbstractTexture extends AbstractTexture {
      * upload, or {@code null} if there's nothing to upload.
      */
     @Nullable
-    protected abstract Runnable loadTexture(IResourceManager resourceManager, Minecraft mc) throws IOException;
+    protected abstract Runnable loadTexture(ResourceManager resourceManager, Minecraft mc) throws IOException;
 
     /**
      * No-frills helper method for uploading {@link BufferedImage images} into memory for use

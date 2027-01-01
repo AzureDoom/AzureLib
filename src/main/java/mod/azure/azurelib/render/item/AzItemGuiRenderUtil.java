@@ -19,7 +19,7 @@ public class AzItemGuiRenderUtil {
 
     /**
      * Renders an item in the GUI. Items configured with {@code useEntityGuiLighting()} get world-style entity lighting;
-     * everything else keeps 1.7.10's standard GUI item lighting.
+     * everything else keeps 1.6.4's standard GUI item lighting.
      */
     public static void renderInGui(
         AzItemRendererConfig config,

@@ -85,8 +85,12 @@ public class ChargeLevel extends ContextQueryFunction {
 
     @Override
     protected double evaluate(MolangQueryContext context) {
-        if (context instanceof AzMolangQueryContext azContext && azContext.entity() instanceof MyEntity entity) {
-            return entity.getChargeLevel(intArg(0));
+        if (context instanceof AzMolangQueryContext) {
+            Entity entity = ((AzMolangQueryContext) context).entity();
+
+            if (entity instanceof MyEntity) {
+                return ((MyEntity) entity).getChargeLevel(intArg(0));
+            }
         }
 
         return 0;
@@ -237,12 +241,20 @@ return math.min(v.air_time, 20) * 2;
 
 ```
 q.get_equipped_item_name == 'bow'
-q.is_item_name_any('slot.weapon.mainhand', 0, 'minecraft:crossbow')
-q.equipped_item_any_tag('main_hand', 'minecraft:swords')
-q.any(q.get_equipped_item_name, 'bow', 'crossbow')
+q.is_item_name_any('slot.weapon.mainhand', 0, 'minecraft:arrow')
+q.equipped_item_any_tag('main_hand', 'plankWood')
+q.any(q.get_equipped_item_name, 'bow', 'arrow')
 ```
 
 A string read as a number is 0.
+
+<Callout variant="info">
+    1.6.4 names things differently from newer versions:
+
+    - **Items** from mods are `modid:name`, using the name passed to `GameRegistry.registerItem`, in lower case. Vanilla items use their 1.6.4 unlocalized name, which isn't always the modern one: the diamond sword is `minecraft:sworddiamond`.
+    - **Entities** use their 1.6.4 registration name, ignoring case: `minecraft:pig`, `minecraft:pigzombie`, `minecraft:lavaslime`.
+    - **Tags** don't exist, so the tag queries look up Ore Dictionary names instead, such as `plankWood`.
+</Callout>
 
 ### Arrays and `for_each`
 
@@ -256,7 +268,7 @@ for_each(t.pig, q.get_nearby_entities(8, 'minecraft:pig'), {
 return t.babies;
 ```
 
-`q.count(array)` gives the number of elements. `q.get_nearby_entities` scans the level each time it is called, so store the result in a `t.*` if you need it twice. Register an `array.*` with:
+`q.count(array)` gives the number of elements. `q.get_nearby_entities` scans the world each time it is called, so store the result in a `t.*` if you need it twice. Register an `array.*` with:
 
 ```java
 MolangParser.INSTANCE.registerArray("array.skins", () -> MolangArray.ofNumbers(0, 1, 2));
@@ -276,7 +288,7 @@ math.lerp(this, 45, 0.2)
 
 ### Targets
 
-`q.has_target`, `q.target_x_rotation` and `q.target_y_rotation` read the mob's attack target. Vanilla doesn't sync a mob's target to the client, so on most mobs these read 0 until you implement `AzMolangTargetProvider` on your entity and return a target you sync yourself (for example an entity id in `SynchedEntityData`). The rotations are absolute, like `q.body_y_rotation`; use `math.min_angle(q.target_y_rotation - q.body_y_rotation)` for a body-relative angle.
+`q.has_target`, `q.target_x_rotation` and `q.target_y_rotation` read the mob's attack target. Vanilla doesn't sync a mob's target to the client, so on most mobs these read 0 until you implement `AzMolangTargetProvider` on your entity and return a target you sync yourself (for example an entity id in the `DataWatcher`). The rotations are absolute, like `q.body_y_rotation`; use `math.min_angle(q.target_y_rotation - q.body_y_rotation)` for a body-relative angle.
 
 ### Items
 

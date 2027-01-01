@@ -24,4 +24,9 @@ public final class MolangThis implements IValue {
     public String toString() {
         return "this";
     }
+
+    @Override
+    public IValue simplify() {
+        return this;
+    }
 }

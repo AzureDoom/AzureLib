@@ -183,7 +183,7 @@ public class AzArmorRendererPipeline extends AzRendererPipeline<UUID, ItemStack>
         AzEquipmentSlot currentSlot = context.currentSlot();
         PoseStack poseStack = context.poseStack();
 
-        // Same factors as 1.7.10's ModelBiped#render for children.
+        // Same factors as 1.6.4's ModelBiped#render for children.
         if (currentSlot == AzEquipmentSlot.HEAD) {
             poseStack.scale(0.75f, 0.75f, 0.75f);
             poseStack.translate(0, 16 / 16f, 0);

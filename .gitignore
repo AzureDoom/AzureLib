@@ -1,35 +1,45 @@
-# eclipse
-bin
-*.launch
-.settings
-.metadata
-.classpath
-.project
-.idea.backup
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+.kotlin
 
-# idea
-out
-*.ipr
+### IntelliJ IDEA ###
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
 *.iws
 *.iml
-.idea
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
 
-# gradle
-build
-.gradle
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
 
-# other
-eclipse
-run
-*.patch
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
 
-# Files from Forge MDK
-forge*changelog.txt
-selector.ts
-selector.ts
-/logs/
-/SECRET.txt
-/mods/
+### VS Code ###
+.vscode/
 
-# Release secrets (CurseForge / Modrinth / Discord)
-/key.properties
+### Mac OS ###
+.DS_Store
+runs/
+key.properties

@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.codec;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -9,6 +8,7 @@ import javax.annotation.Nonnull;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.animation.dispatch.command.action.registry.AzActionRegistry;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
 /**
  * The AzActionCodec class provides functionality for encoding and decoding {@link AzAction} objects to and from a
@@ -39,7 +39,7 @@ public class AzActionCodec {
 
     public void encode(@Nonnull AzByteBuf byteBuf, @Nonnull AzAction action) {
         // Get the resource location for the AzAction
-        ResourceLocation resourceLocation = action.getResourceLocation();
+        AzIdentifier resourceLocation = action.getResourceLocation();
         // Retrieve the corresponding ID and codec for the resource location
         Short id = AzActionRegistry.getIdOrNull(resourceLocation);
         BiConsumer<AzByteBuf, AzAction> encoder = AzActionRegistry.getEncoderOrNull(resourceLocation);

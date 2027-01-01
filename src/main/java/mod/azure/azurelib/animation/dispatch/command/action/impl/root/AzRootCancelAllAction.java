@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.impl.root;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.Collection;
 import java.util.function.BiConsumer;
@@ -13,6 +12,7 @@ import mod.azure.azurelib.animation.controller.AzAnimationControllerContainer;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
 /**
  * The AzRootCancelAllAction class implements the AzAction interface and defines an action that cancels all ongoing
@@ -21,7 +21,7 @@ import mod.azure.azurelib.network.AzByteBuf;
  * this action is handled, all animation controllers associated with a specific animator will have their current
  * animations cleared.
  */
-public class AzRootCancelAllAction implements AzAction {
+public class AzRootCancelAllAction extends AzAction {
 
     public static final AzRootCancelAllAction INSTANCE = new AzRootCancelAllAction();
 
@@ -31,7 +31,7 @@ public class AzRootCancelAllAction implements AzAction {
         // No data to write since this is a singleton
     };
 
-    public static final ResourceLocation RESOURCE_LOCATION = AzureLib.modResource("root/cancel_all");
+    public static final AzIdentifier RESOURCE_LOCATION = AzureLib.modIdentifier("root/cancel_all");
 
     private AzRootCancelAllAction() {}
 
@@ -48,7 +48,7 @@ public class AzRootCancelAllAction implements AzAction {
     }
 
     @Override
-    public ResourceLocation getResourceLocation() {
+    public AzIdentifier getResourceLocation() {
         return RESOURCE_LOCATION;
     }
 

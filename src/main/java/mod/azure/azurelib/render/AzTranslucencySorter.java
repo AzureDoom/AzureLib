@@ -384,7 +384,7 @@ public final class AzTranslucencySorter implements MultiBufferSource {
      * committed to the sorter. Each capture keeps its own state, so composite consumers that write to two captures with
      * alternating calls stay correct.
      */
-    private final class Capture implements VertexConsumer {
+    private final class Capture extends VertexConsumer {
 
         /** The quad being built: 4 vertices of {@link #INTS_PER_VERTEX}. */
         private final int[] quad = new int[INTS_PER_QUAD];

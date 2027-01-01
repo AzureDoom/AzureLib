@@ -6,7 +6,7 @@
 package mod.azure.azurelib.loading;
 
 import com.google.gson.JsonObject;
-import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.ResourceManager;
 import net.minecraft.util.ResourceLocation;
 import org.apache.commons.io.IOUtils;
 
@@ -36,7 +36,7 @@ public final class FileLoader {
      * @param location The resource path of the animation file
      * @param manager  The Minecraft {@code ResourceManager} responsible for maintaining in-memory resource access
      */
-    public static AzBakedAnimations loadAzAnimationsFile(ResourceLocation location, IResourceManager manager) {
+    public static AzBakedAnimations loadAzAnimationsFile(ResourceLocation location, ResourceManager manager) {
         try {
             return JsonUtil.GEO_GSON.fromJson(loadFile(location, manager), AzBakedAnimations.class);
         } catch (Exception e) {
@@ -54,7 +54,7 @@ public final class FileLoader {
      * @param manager  The resource manager responsible for accessing the resource.
      * @return The deserialized {@link Model} object, or {@code null} if an error occurs.
      */
-    public static Model loadModelFile(ResourceLocation location, IResourceManager manager) {
+    public static Model loadModelFile(ResourceLocation location, ResourceManager manager) {
         try {
             return JsonUtil.GEO_GSON.fromJson(loadFile(location, manager), Model.class);
         } catch (Exception e) {
@@ -73,7 +73,7 @@ public final class FileLoader {
      * @param manager  The resource manager responsible for accessing the resource.
      * @return The parsed JSON file as a {@link JsonObject}, or {@code null} if an error occurs.
      */
-    public static JsonObject loadFile(ResourceLocation location, IResourceManager manager) {
+    public static JsonObject loadFile(ResourceLocation location, ResourceManager manager) {
         try {
             return GsonHelper.fromJson(JsonUtil.GEO_GSON, getFileContents(location, manager), JsonObject.class);
         } catch (Exception e) {
@@ -88,7 +88,7 @@ public final class FileLoader {
      * @param location The resource path of the file
      * @param manager  The Minecraft {@code ResourceManager} responsible for maintaining in-memory resource access
      */
-    public static String getFileContents(ResourceLocation location, IResourceManager manager) {
+    public static String getFileContents(ResourceLocation location, ResourceManager manager) {
         try (InputStream inputStream = manager.getResource(location).getInputStream()) {
             return IOUtils.toString(inputStream, Charset.defaultCharset());
         } catch (Exception e) {

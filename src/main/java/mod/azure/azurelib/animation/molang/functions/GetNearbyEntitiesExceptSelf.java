@@ -44,4 +44,9 @@ public class GetNearbyEntitiesExceptSelf extends AzQueryFunction implements Mola
             ((AzMolangQueryContext) MolangQueryContext.current()).nearbyEntities(getArg(0), stringArg(1), false)
         );
     }
+
+    @Override
+    public IValue simplify() {
+        return this;
+    }
 }

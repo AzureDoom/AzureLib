@@ -3,8 +3,9 @@ package mod.azure.azurelib.cache;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.IReloadableResourceManager;
-import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.ReloadableResourceManager;
+import net.minecraft.client.resources.ResourceManager;
+import net.minecraft.client.resources.ResourceManagerReloadListener;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.Map;
@@ -24,9 +25,9 @@ import mod.azure.azurelib.render.item.AzItemDisplayTransforms;
 import mod.azure.azurelib.util.AzureLibException;
 
 /**
- * Hooks AzureLib's model and animation caches into 1.7.10's resource reloading.
+ * Hooks AzureLib's model and animation caches into 1.6.4's resource reloading.
  * <p>
- * 1.7.10 reload listeners are synchronous and run on the client thread, so files are parsed on a small worker pool and
+ * 1.6.4 reload listeners are synchronous and run on the client thread, so files are parsed on a small worker pool and
  * the listener blocks until they're done before swapping the caches in.
  */
 @SideOnly(Side.CLIENT)
@@ -49,13 +50,21 @@ public final class AzureLibCache {
         if (mc == null)
             return;
 
-        if (!(mc.getResourceManager() instanceof IReloadableResourceManager))
+        if (!(mc.getResourceManager() instanceof ReloadableResourceManager))
             throw new AzureLibException("AzureLib was initialized too early!");
 
-        ((IReloadableResourceManager) mc.getResourceManager()).registerReloadListener(AzureLibCache::reload);
+        ((ReloadableResourceManager) mc.getResourceManager()).registerReloadListener(
+            new ResourceManagerReloadListener() {
+
+                @Override
+                public void onResourceManagerReload(ResourceManager resourceManager) {
+                    reload(resourceManager);
+                }
+            }
+        );
     }
 
-    public static void reload(IResourceManager resourceManager) {
+    public static void reload(ResourceManager resourceManager) {
         int threads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 1));
         ExecutorService executor = Executors.newFixedThreadPool(threads, THREAD_FACTORY);
         try {

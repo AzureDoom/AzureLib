@@ -11,16 +11,16 @@ import mod.azure.azurelib.animation.molang.AzMolangQueryContext;
 import mod.azure.azurelib.render.vertex.GlStateManager;
 
 /**
- * Bridges Forge 1.7.10's {@link IItemRenderer} to AzureLib's {@link AzItemRenderer}. Registered automatically by
+ * Bridges Forge 1.6.4's {@link IItemRenderer} to AzureLib's {@link AzItemRenderer}. Registered automatically by
  * {@link AzItemRendererRegistry#register}.
  * <p>
- * 1.7.10 hands each render type a different GL coordinate space, so {@link AzItemRenderer#applyBaseTransform} first
+ * 1.6.4 hands each render type a different GL coordinate space, so {@link AzItemRenderer#applyBaseTransform} first
  * maps it to the item space 1.12.2+ use (a 1x1x1 cube, model centered), then the item model json's {@code display}
  * transform for that context is applied, exactly like a {@code builtin/entity} item on modern versions.
  * <p>
  * For held items Forge also passes the holding entity, which is recorded on {@link AzMolangQueryContext} for the
  * duration of the render so item animations answer entity queries for the holder, like Bedrock attachables. This is
- * 1.7.10's counterpart to the {@code ItemRenderer#renderStatic} mixin on 1.21.1; no mixin is needed.
+ * 1.6.4's counterpart to the {@code ItemRenderer#renderStatic} mixin on 1.21.1; no mixin is needed.
  * </p>
  */
 public class AzItemRendererAdapter implements IItemRenderer {

@@ -66,7 +66,7 @@ public final class AzHitboxSync {
             }
         }
 
-        return new AzHitboxPosePacket(entity.getEntityId(), state.referenceYaw(), active, data);
+        return new AzHitboxPosePacket(entity.entityId, state.referenceYaw(), active, data);
     }
 
     public static void acceptReport(

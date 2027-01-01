@@ -30,7 +30,7 @@ import mod.azure.azurelib.util.math.Mth;
  * whenever its entity changes, which also means items and blocks never see a value memoized for the last entity.
  * </p>
  * <p>
- * Queries for things 1.7.10 doesn't have (silent entities, spectators, gravity toggles, elytra, the offhand) read 0, or
+ * Queries for things 1.6.4 doesn't have (silent entities, spectators, gravity toggles, elytra, the offhand) read 0, or
  * 1 for {@code has_gravity}, rather than being left unbound.
  * </p>
  */
@@ -44,7 +44,7 @@ public final class AzEntityMolangQueries {
     private static final double TICKS_PER_SECOND = 20;
 
     /**
-     * 1.7.10's horizontal facing index (0 south, 1 west, 2 north, 3 east) to the 3D direction index Bedrock and later
+     * 1.6.4's horizontal facing index (0 south, 1 west, 2 north, 3 east) to the 3D direction index Bedrock and later
      * versions use (2 north, 3 south, 4 west, 5 east).
      */
     private static final int[] FACING_TO_3D = { 3, 4, 2, 5 };
@@ -55,7 +55,7 @@ public final class AzEntityMolangQueries {
         flag(MolangQueries.IS_INVISIBLE, Entity::isInvisible),
         flag(MolangQueries.IS_SNEAKING, Entity::isSneaking),
         flag(MolangQueries.IS_SPRINTING, Entity::isSprinting),
-        // 1.7.10 has no swimming pose, so any entity afloat in water counts as swimming.
+        // 1.6.4 has no swimming pose, so any entity afloat in water counts as swimming.
         flag(MolangQueries.IS_SWIMMING, AzEntityMolangQueries::isSwimming),
         flag(MolangQueries.IS_RIDING, Entity::isRiding),
         flag(MolangQueries.HAS_RIDER, entity -> entity.riddenByEntity != null),
@@ -142,7 +142,7 @@ public final class AzEntityMolangQueries {
 
         livingFlag(MolangQueries.IS_SLEEPING, EntityLivingBase::isPlayerSleeping),
         livingFlag(MolangQueries.IS_GLIDING, living -> false),
-        // Sword blocking; players only in 1.7.10.
+        // Sword blocking; players only in 1.6.4.
         livingFlag(
             MolangQueries.IS_BLOCKING,
             living -> living instanceof EntityPlayer && ((EntityPlayer) living).isBlocking()
@@ -152,9 +152,9 @@ public final class AzEntityMolangQueries {
         livingValue(MolangQueries.HEALTH, EntityLivingBase::getHealth),
         livingValue(MolangQueries.MAX_HEALTH, EntityLivingBase::getMaxHealth),
         livingValue(MolangQueries.YAW_SPEED, living -> living.rotationYaw - living.prevRotationYaw),
-        // 1.7.10 has no scale attribute; babies render at half size, as in later versions.
+        // 1.6.4 has no scale attribute; babies render at half size, as in later versions.
         livingValue(MolangQueries.MODEL_SCALE, living -> living.isChild() ? 0.5 : 1),
-        // No swim animation progress in 1.7.10, so this is fully in or fully out.
+        // No swim animation progress in 1.6.4, so this is fully in or fully out.
         livingValue(MolangQueries.SWIM_AMOUNT, living -> isSwimming(living) ? 1 : 0),
         livingValue(MolangQueries.DEATH_TICKS, living -> {
             int deathTime = living.deathTime;
@@ -171,7 +171,7 @@ public final class AzEntityMolangQueries {
             return count;
         }),
         // Seconds, smoothed with the partial tick and capped at the item's use duration, as Bedrock specifies. Only
-        // players use items in 1.7.10.
+        // players use items in 1.6.4.
         livingValue(MolangQueries.ITEM_IN_USE_DURATION, living -> {
             if (!isUsingItem(living))
                 return 0;

@@ -3,8 +3,8 @@ package mod.azure.azurelib.cache;
 import cpw.mods.fml.common.ObfuscationReflectionHelper;
 import net.minecraft.client.resources.AbstractResourcePack;
 import net.minecraft.client.resources.FallbackResourceManager;
-import net.minecraft.client.resources.IResourceManager;
-import net.minecraft.client.resources.IResourcePack;
+import net.minecraft.client.resources.ResourceManager;
+import net.minecraft.client.resources.ResourcePack;
 import net.minecraft.client.resources.SimpleReloadableResourceManager;
 import net.minecraft.util.ResourceLocation;
 
@@ -27,7 +27,7 @@ import java.util.zip.ZipFile;
 import mod.azure.azurelib.AzureLib;
 
 /**
- * Finds resource locations by folder - the 1.7.10 stand-in for 1.18's {@code ResourceManager#listResources}.
+ * Finds resource locations by folder - the 1.6.4 stand-in for 1.18's {@code ResourceManager#listResources}.
  * <p>
  * The loaded resource packs are taken from the resource manager's per-domain {@link FallbackResourceManager}s. Every
  * pack backed by a directory or a zip/jar file (mod jars, dev-environment mod folders, user resource packs and server
@@ -46,10 +46,10 @@ public final class AzResourceLister {
         throw new UnsupportedOperationException();
     }
 
-    public static Set<ResourceLocation> listResources(IResourceManager resourceManager, String folder, String suffix) {
+    public static Set<ResourceLocation> listResources(ResourceManager resourceManager, String folder, String suffix) {
         Set<ResourceLocation> found = new LinkedHashSet<>();
 
-        for (IResourcePack pack : collectPacks(resourceManager)) {
+        for (ResourcePack pack : collectPacks(resourceManager)) {
             if (!(pack instanceof AbstractResourcePack))
                 continue;
 
@@ -82,8 +82,8 @@ public final class AzResourceLister {
         return found;
     }
 
-    private static Set<IResourcePack> collectPacks(IResourceManager resourceManager) {
-        Set<IResourcePack> packs = Collections.newSetFromMap(new IdentityHashMap<IResourcePack, Boolean>());
+    private static Set<ResourcePack> collectPacks(ResourceManager resourceManager) {
+        Set<ResourcePack> packs = Collections.newSetFromMap(new IdentityHashMap<ResourcePack, Boolean>());
         if (!(resourceManager instanceof SimpleReloadableResourceManager)) {
             AzureLib.LOGGER.warn(
                 "Unexpected resource manager type {}, AzureLib assets will not be found",
@@ -99,7 +99,7 @@ public final class AzResourceLister {
                 DOMAIN_MANAGERS
             );
             for (FallbackResourceManager manager : domains.values()) {
-                List<IResourcePack> domainPacks = ObfuscationReflectionHelper.getPrivateValue(
+                List<ResourcePack> domainPacks = ObfuscationReflectionHelper.getPrivateValue(
                     FallbackResourceManager.class,
                     manager,
                     RESOURCE_PACKS
@@ -174,7 +174,7 @@ public final class AzResourceLister {
     private static void addIfValid(String namespace, String path, String suffix, Set<ResourceLocation> found) {
         if (!path.endsWith(suffix))
             return;
-        // ResourceLocations are lower-case on 1.7.10; mixed-case files could never be loaded anyway.
+        // ResourceLocations are lower-case on 1.6.4; mixed-case files could never be loaded anyway.
         if (!namespace.equals(namespace.toLowerCase(Locale.ROOT)) || !path.equals(path.toLowerCase(Locale.ROOT))) {
             AzureLib.LOGGER.warn("Skipping non lower-case resource {}:{}", namespace, path);
             return;

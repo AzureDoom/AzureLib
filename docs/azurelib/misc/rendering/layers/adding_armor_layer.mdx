@@ -12,7 +12,7 @@ The **AzArmorLayer** is a built-in render layer designed for **per-bone dynamic 
 Key features include:
 - Support for **vanilla armor models** and **custom armor models**.
 - Dynamic rendering of **custom per-bone armor pieces**.
-- Per-bone rendering of skulls using 1.7.10's `TileEntitySkullRenderer`.
+- Per-bone rendering of skulls using 1.6.4's `TileEntitySkullRenderer`.
 
 This guide will walk you through setting up and customizing the `AzArmorLayer`.
 
@@ -42,7 +42,7 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
     public ExampleEntityRenderer() {
         super(
                 AzEntityRendererConfig.<ExampleEntity>builder(MODEL_LOCATION, TEXTURE_LOCATION)
-                        .addRenderLayer(new AzArmorLayer<>() {
+                        .addRenderLayer(new AzArmorLayer<ExampleEntity>() {
                             // Override methods here
                         }) // Add the armor layer
                         .build()
@@ -58,7 +58,7 @@ This configuration adds the `AzArmorLayer` to your entity's renderer pipeline, a
 The `AzArmorLayer` provides methods to allow customization of how armor is rendered for specific bones. Below are a few key methods to override and customize.
 
 <Callout variant="info">
-    Vanilla armor pieces and skulls are drawn by 1.7.10's own model code through the OpenGL matrix stack. `AzArmorLayer` handles that for you: it flushes AzureLib's pending vertices and pushes the bone's pose onto the GL matrix before handing over. Vanilla armor textures come from `RenderBiped.getArmorResource`, so Forge's `getArmorTexture` hook still applies. 1.7.10 has no off hand, so `AzEquipmentSlot.OFFHAND` always resolves to `null`.
+    Vanilla armor pieces and skulls are drawn by 1.6.4's own model code through the OpenGL matrix stack. `AzArmorLayer` handles that for you: it flushes AzureLib's pending vertices and pushes the bone's pose onto the GL matrix before handing over. Vanilla armor textures come from `RenderBiped.getArmorResource`, so Forge's `getArmorTexture` hook still applies. 1.6.4 has no off hand, so `AzEquipmentSlot.OFFHAND` always resolves to `null`.
 </Callout>
 
 #### 1. **Determine Armor Items for Bones**

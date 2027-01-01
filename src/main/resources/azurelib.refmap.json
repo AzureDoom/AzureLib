@@ -1,0 +1,158 @@
+{
+  "mappings": {
+    "mod/azure/azurelib/mixins/ContainerMixin_AzIdentityStacking": {
+      "slotClick": "Lnet/minecraft/inventory/Container;func_75144_a(IIILnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;",
+      "mergeItemStack": "Lnet/minecraft/inventory/Container;func_75135_a(Lnet/minecraft/item/ItemStack;IIZ)Z",
+      "func_94527_a": "Lnet/minecraft/inventory/Container;func_94527_a(Lnet/minecraft/inventory/Slot;Lnet/minecraft/item/ItemStack;Z)Z",
+      "Lnet/minecraft/item/ItemStack;areItemStackTagsEqual(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z": "Lnet/minecraft/item/ItemStack;func_77970_a(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z"
+    },
+    "mod/azure/azurelib/mixins/ContainerMixin_AzItemIDFix": {
+      "slotClick": "Lnet/minecraft/inventory/Container;func_75144_a(IIILnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;"
+    },
+    "mod/azure/azurelib/mixins/EntityArrowMixin_AzHitboxes": {
+      "onUpdate": "Lnet/minecraft/entity/projectile/EntityArrow;func_70071_h_()V",
+      "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;": "Lnet/minecraft/world/World;func_72839_b(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;",
+      "Lnet/minecraft/entity/Entity;boundingBox:Lnet/minecraft/util/AxisAlignedBB;": "Lnet/minecraft/entity/Entity;field_70121_D:Lnet/minecraft/util/AxisAlignedBB;",
+      "Lnet/minecraft/util/AxisAlignedBB;calculateIntercept(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;": "Lnet/minecraft/util/AxisAlignedBB;func_72327_a(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;"
+    },
+    "mod/azure/azurelib/mixins/EntityFireballMixin_AzHitboxes": {
+      "onUpdate": "Lnet/minecraft/entity/projectile/EntityFireball;func_70071_h_()V",
+      "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;": "Lnet/minecraft/world/World;func_72839_b(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;",
+      "Lnet/minecraft/entity/Entity;boundingBox:Lnet/minecraft/util/AxisAlignedBB;": "Lnet/minecraft/entity/Entity;field_70121_D:Lnet/minecraft/util/AxisAlignedBB;",
+      "Lnet/minecraft/util/AxisAlignedBB;calculateIntercept(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;": "Lnet/minecraft/util/AxisAlignedBB;func_72327_a(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;"
+    },
+    "mod/azure/azurelib/mixins/EntityItemMixin_AzIdentityStacking": {
+      "combineItems": "Lnet/minecraft/entity/item/EntityItem;func_70289_a(Lnet/minecraft/entity/item/EntityItem;)Z",
+      "Lnet/minecraft/item/ItemStack;hasTagCompound()Z": "Lnet/minecraft/item/ItemStack;func_77942_o()Z"
+    },
+    "mod/azure/azurelib/mixins/EntityLivingBaseMixin_AzHitboxDamage": {
+      "damageEntity": "Lnet/minecraft/entity/EntityLivingBase;func_70665_d(Lnet/minecraft/util/DamageSource;F)V"
+    },
+    "mod/azure/azurelib/mixins/EntityMixin_AzHitboxPlatforms": {
+      "moveEntity": "Lnet/minecraft/entity/Entity;func_70091_d(DDD)V",
+      "onUpdate": "Lnet/minecraft/entity/Entity;func_70071_h_()V",
+      "Lnet/minecraft/world/World;getCollidingBoundingBoxes(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;": "Lnet/minecraft/world/World;func_72945_a(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;"
+    },
+    "mod/azure/azurelib/mixins/EntityRendererMixin_AzHitboxPick": {
+      "getMouseOver": "Lnet/minecraft/client/renderer/EntityRenderer;func_78473_a(F)V",
+      "Lnet/minecraft/client/multiplayer/WorldClient;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;": "Lnet/minecraft/client/multiplayer/WorldClient;func_72839_b(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;",
+      "Lnet/minecraft/entity/Entity;boundingBox:Lnet/minecraft/util/AxisAlignedBB;": "Lnet/minecraft/entity/Entity;field_70121_D:Lnet/minecraft/util/AxisAlignedBB;",
+      "Lnet/minecraft/util/AxisAlignedBB;calculateIntercept(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;": "Lnet/minecraft/util/AxisAlignedBB;func_72327_a(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;",
+      "Lnet/minecraft/util/AxisAlignedBB;isVecInside(Lnet/minecraft/util/Vec3;)Z": "Lnet/minecraft/util/AxisAlignedBB;func_72318_a(Lnet/minecraft/util/Vec3;)Z"
+    },
+    "mod/azure/azurelib/mixins/EntityThrowableMixin_AzHitboxes": {
+      "onUpdate": "Lnet/minecraft/entity/projectile/EntityThrowable;func_70071_h_()V",
+      "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;": "Lnet/minecraft/world/World;func_72839_b(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;",
+      "Lnet/minecraft/entity/Entity;boundingBox:Lnet/minecraft/util/AxisAlignedBB;": "Lnet/minecraft/entity/Entity;field_70121_D:Lnet/minecraft/util/AxisAlignedBB;",
+      "Lnet/minecraft/util/AxisAlignedBB;calculateIntercept(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;": "Lnet/minecraft/util/AxisAlignedBB;func_72327_a(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;"
+    },
+    "mod/azure/azurelib/mixins/InventoryPlayerMixin_AzIdentityStacking": {
+      "storeItemStack": "Lnet/minecraft/entity/player/InventoryPlayer;func_70432_d(Lnet/minecraft/item/ItemStack;)I",
+      "addItemStackToInventory": "Lnet/minecraft/entity/player/InventoryPlayer;func_70441_a(Lnet/minecraft/item/ItemStack;)Z",
+      "Lnet/minecraft/item/ItemStack;areItemStackTagsEqual(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z": "Lnet/minecraft/item/ItemStack;func_77970_a(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z"
+    },
+    "mod/azure/azurelib/mixins/ItemStackMixin_AzAssignIdInInventory": {
+      "updateAnimation": "Lnet/minecraft/item/ItemStack;func_77945_a(Lnet/minecraft/world/World;Lnet/minecraft/entity/Entity;IZ)V"
+    },
+    "mod/azure/azurelib/mixins/ItemStackMixin_AzIdentityStacking": {
+      "splitStack": "Lnet/minecraft/item/ItemStack;func_77979_a(I)Lnet/minecraft/item/ItemStack;"
+    },
+    "mod/azure/azurelib/mixins/MinecraftAccessor": {
+      "isGamePaused": "field_71445_n:Z"
+    },
+    "mod/azure/azurelib/mixins/NetServerHandlerMixin_AzHitboxReach": {
+      "handleUseEntity": "Lnet/minecraft/network/NetServerHandler;func_72507_a(Lnet/minecraft/network/packet/Packet7UseEntity;)V",
+      "Lnet/minecraft/entity/player/EntityPlayerMP;getDistanceSqToEntity(Lnet/minecraft/entity/Entity;)D": "Lnet/minecraft/entity/player/EntityPlayerMP;func_70068_e(Lnet/minecraft/entity/Entity;)D"
+    },
+    "mod/azure/azurelib/mixins/PlayerControllerMPMixin_AzHitboxClaims": {
+      "attackEntity": "Lnet/minecraft/client/multiplayer/PlayerControllerMP;func_78764_a(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/entity/Entity;)V",
+      "func_78768_b": "Lnet/minecraft/client/multiplayer/PlayerControllerMP;func_78768_b(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/entity/Entity;)Z"
+    },
+    "mod/azure/azurelib/mixins/RendererLivingEntityAccessor": {
+      "mainModel": "field_77045_g:Lnet/minecraft/client/model/ModelBase;"
+    },
+    "mod/azure/azurelib/mixins/TileEntityHopperMixin_AzIdentityStacking": {
+      "areItemStacksEqualItem": "Lnet/minecraft/tileentity/TileEntityHopper;func_94114_a(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z",
+      "Lnet/minecraft/item/ItemStack;areItemStackTagsEqual(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z": "Lnet/minecraft/item/ItemStack;func_77970_a(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z"
+    }
+  },
+  "data": {
+    "searge": {
+      "mod/azure/azurelib/mixins/ContainerMixin_AzIdentityStacking": {
+        "slotClick": "Lnet/minecraft/inventory/Container;func_75144_a(IIILnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;",
+        "mergeItemStack": "Lnet/minecraft/inventory/Container;func_75135_a(Lnet/minecraft/item/ItemStack;IIZ)Z",
+        "func_94527_a": "Lnet/minecraft/inventory/Container;func_94527_a(Lnet/minecraft/inventory/Slot;Lnet/minecraft/item/ItemStack;Z)Z",
+        "Lnet/minecraft/item/ItemStack;areItemStackTagsEqual(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z": "Lnet/minecraft/item/ItemStack;func_77970_a(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z"
+      },
+      "mod/azure/azurelib/mixins/ContainerMixin_AzItemIDFix": {
+        "slotClick": "Lnet/minecraft/inventory/Container;func_75144_a(IIILnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;"
+      },
+      "mod/azure/azurelib/mixins/EntityArrowMixin_AzHitboxes": {
+        "onUpdate": "Lnet/minecraft/entity/projectile/EntityArrow;func_70071_h_()V",
+        "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;": "Lnet/minecraft/world/World;func_72839_b(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;",
+        "Lnet/minecraft/entity/Entity;boundingBox:Lnet/minecraft/util/AxisAlignedBB;": "Lnet/minecraft/entity/Entity;field_70121_D:Lnet/minecraft/util/AxisAlignedBB;",
+        "Lnet/minecraft/util/AxisAlignedBB;calculateIntercept(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;": "Lnet/minecraft/util/AxisAlignedBB;func_72327_a(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;"
+      },
+      "mod/azure/azurelib/mixins/EntityFireballMixin_AzHitboxes": {
+        "onUpdate": "Lnet/minecraft/entity/projectile/EntityFireball;func_70071_h_()V",
+        "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;": "Lnet/minecraft/world/World;func_72839_b(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;",
+        "Lnet/minecraft/entity/Entity;boundingBox:Lnet/minecraft/util/AxisAlignedBB;": "Lnet/minecraft/entity/Entity;field_70121_D:Lnet/minecraft/util/AxisAlignedBB;",
+        "Lnet/minecraft/util/AxisAlignedBB;calculateIntercept(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;": "Lnet/minecraft/util/AxisAlignedBB;func_72327_a(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;"
+      },
+      "mod/azure/azurelib/mixins/EntityItemMixin_AzIdentityStacking": {
+        "combineItems": "Lnet/minecraft/entity/item/EntityItem;func_70289_a(Lnet/minecraft/entity/item/EntityItem;)Z",
+        "Lnet/minecraft/item/ItemStack;hasTagCompound()Z": "Lnet/minecraft/item/ItemStack;func_77942_o()Z"
+      },
+      "mod/azure/azurelib/mixins/EntityLivingBaseMixin_AzHitboxDamage": {
+        "damageEntity": "Lnet/minecraft/entity/EntityLivingBase;func_70665_d(Lnet/minecraft/util/DamageSource;F)V"
+      },
+      "mod/azure/azurelib/mixins/EntityMixin_AzHitboxPlatforms": {
+        "moveEntity": "Lnet/minecraft/entity/Entity;func_70091_d(DDD)V",
+        "onUpdate": "Lnet/minecraft/entity/Entity;func_70071_h_()V",
+        "Lnet/minecraft/world/World;getCollidingBoundingBoxes(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;": "Lnet/minecraft/world/World;func_72945_a(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;"
+      },
+      "mod/azure/azurelib/mixins/EntityRendererMixin_AzHitboxPick": {
+        "getMouseOver": "Lnet/minecraft/client/renderer/EntityRenderer;func_78473_a(F)V",
+        "Lnet/minecraft/client/multiplayer/WorldClient;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;": "Lnet/minecraft/client/multiplayer/WorldClient;func_72839_b(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;",
+        "Lnet/minecraft/entity/Entity;boundingBox:Lnet/minecraft/util/AxisAlignedBB;": "Lnet/minecraft/entity/Entity;field_70121_D:Lnet/minecraft/util/AxisAlignedBB;",
+        "Lnet/minecraft/util/AxisAlignedBB;calculateIntercept(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;": "Lnet/minecraft/util/AxisAlignedBB;func_72327_a(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;",
+        "Lnet/minecraft/util/AxisAlignedBB;isVecInside(Lnet/minecraft/util/Vec3;)Z": "Lnet/minecraft/util/AxisAlignedBB;func_72318_a(Lnet/minecraft/util/Vec3;)Z"
+      },
+      "mod/azure/azurelib/mixins/EntityThrowableMixin_AzHitboxes": {
+        "onUpdate": "Lnet/minecraft/entity/projectile/EntityThrowable;func_70071_h_()V",
+        "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;": "Lnet/minecraft/world/World;func_72839_b(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;",
+        "Lnet/minecraft/entity/Entity;boundingBox:Lnet/minecraft/util/AxisAlignedBB;": "Lnet/minecraft/entity/Entity;field_70121_D:Lnet/minecraft/util/AxisAlignedBB;",
+        "Lnet/minecraft/util/AxisAlignedBB;calculateIntercept(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;": "Lnet/minecraft/util/AxisAlignedBB;func_72327_a(Lnet/minecraft/util/Vec3;Lnet/minecraft/util/Vec3;)Lnet/minecraft/util/MovingObjectPosition;"
+      },
+      "mod/azure/azurelib/mixins/InventoryPlayerMixin_AzIdentityStacking": {
+        "storeItemStack": "Lnet/minecraft/entity/player/InventoryPlayer;func_70432_d(Lnet/minecraft/item/ItemStack;)I",
+        "addItemStackToInventory": "Lnet/minecraft/entity/player/InventoryPlayer;func_70441_a(Lnet/minecraft/item/ItemStack;)Z",
+        "Lnet/minecraft/item/ItemStack;areItemStackTagsEqual(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z": "Lnet/minecraft/item/ItemStack;func_77970_a(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z"
+      },
+      "mod/azure/azurelib/mixins/ItemStackMixin_AzAssignIdInInventory": {
+        "updateAnimation": "Lnet/minecraft/item/ItemStack;func_77945_a(Lnet/minecraft/world/World;Lnet/minecraft/entity/Entity;IZ)V"
+      },
+      "mod/azure/azurelib/mixins/ItemStackMixin_AzIdentityStacking": {
+        "splitStack": "Lnet/minecraft/item/ItemStack;func_77979_a(I)Lnet/minecraft/item/ItemStack;"
+      },
+      "mod/azure/azurelib/mixins/MinecraftAccessor": {
+        "isGamePaused": "field_71445_n:Z"
+      },
+      "mod/azure/azurelib/mixins/NetServerHandlerMixin_AzHitboxReach": {
+        "handleUseEntity": "Lnet/minecraft/network/NetServerHandler;func_72507_a(Lnet/minecraft/network/packet/Packet7UseEntity;)V",
+        "Lnet/minecraft/entity/player/EntityPlayerMP;getDistanceSqToEntity(Lnet/minecraft/entity/Entity;)D": "Lnet/minecraft/entity/player/EntityPlayerMP;func_70068_e(Lnet/minecraft/entity/Entity;)D"
+      },
+      "mod/azure/azurelib/mixins/PlayerControllerMPMixin_AzHitboxClaims": {
+        "attackEntity": "Lnet/minecraft/client/multiplayer/PlayerControllerMP;func_78764_a(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/entity/Entity;)V",
+        "func_78768_b": "Lnet/minecraft/client/multiplayer/PlayerControllerMP;func_78768_b(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/entity/Entity;)Z"
+      },
+      "mod/azure/azurelib/mixins/RendererLivingEntityAccessor": {
+        "mainModel": "field_77045_g:Lnet/minecraft/client/model/ModelBase;"
+      },
+      "mod/azure/azurelib/mixins/TileEntityHopperMixin_AzIdentityStacking": {
+        "areItemStacksEqualItem": "Lnet/minecraft/tileentity/TileEntityHopper;func_94114_a(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z",
+        "Lnet/minecraft/item/ItemStack;areItemStackTagsEqual(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z": "Lnet/minecraft/item/ItemStack;func_77970_a(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Z"
+      }
+    }
+  }
+}

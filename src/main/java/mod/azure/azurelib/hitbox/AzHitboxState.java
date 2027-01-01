@@ -248,7 +248,7 @@ public final class AzHitboxState {
         long mask = 0L;
 
         for (int i = 0; i < count; i++) {
-            if (((AzHitboxHolder) entity).isHitboxEnabled(set.get(i))) {
+            if (AzHitboxDispatch.isEnabled((AzHitboxHolder) entity, set.get(i))) {
                 mask |= 1L << i;
             }
         }
@@ -257,7 +257,7 @@ public final class AzHitboxState {
     }
 
     public boolean isEnabled(Entity entity, int index) {
-        return !(entity instanceof AzHitboxHolder) || ((AzHitboxHolder) entity).isHitboxEnabled(set.get(index));
+        return !(entity instanceof AzHitboxHolder) || AzHitboxDispatch.isEnabled((AzHitboxHolder) entity, set.get(index));
     }
 
     boolean hasEnabledActive(Entity entity) {

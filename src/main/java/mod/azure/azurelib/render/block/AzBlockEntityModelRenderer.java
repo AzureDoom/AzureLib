@@ -146,7 +146,7 @@ public class AzBlockEntityModelRenderer<T extends TileEntity> extends AzModelRen
         if (!block.hasWorldObj())
             return Direction.NORTH;
 
-        // 1.7.10 has no block state properties. Most rotatable blocks store their facing in the metadata using the side
+        // 1.6.4 has no block state properties. Most rotatable blocks store their facing in the metadata using the side
         // indices 2-5 (north, south, west, east); override this method for other layouts.
         int meta = block.getBlockMetadata();
 

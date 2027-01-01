@@ -1,5 +1,7 @@
 package mod.azure.azurelib.core.molang.runtime;
 
+import mod.azure.azurelib.core.math.IValue;
+
 /**
  * A string literal, {@code 'minecraft:zombie'}. Case is preserved (unlike the rest of Molang, strings are
  * case-sensitive), and strings only support {@code ==} and {@code !=}. Used as a number, a string is 0.
@@ -29,5 +31,10 @@ public final class MolangString implements MolangObjectValue {
     @Override
     public String toString() {
         return "'" + value + "'";
+    }
+
+    @Override
+    public IValue simplify() {
+        return this;
     }
 }

@@ -1,6 +1,5 @@
 package mod.azure.azurelib.simple;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.Collection;
 import java.util.Objects;
@@ -19,10 +18,11 @@ import mod.azure.azurelib.animation.dispatch.command.sequence.AzAnimationSequenc
 import mod.azure.azurelib.animation.play_behavior.AzPlayBehavior;
 import mod.azure.azurelib.animation.play_behavior.AzPlayBehaviors;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
-public final class AzSimplePlayAction implements AzAction {
+public final class AzSimplePlayAction extends AzAction {
 
-    public static final ResourceLocation RESOURCE_LOCATION = new ResourceLocation("azurelib", "simple/play");
+    public static final AzIdentifier RESOURCE_LOCATION = new AzIdentifier("azurelib", "simple/play");
 
     public static final Function<AzByteBuf, AzSimplePlayAction> DECODER = buf -> new AzSimplePlayAction(
         buf.readString(32767),
@@ -119,7 +119,7 @@ public final class AzSimplePlayAction implements AzAction {
     }
 
     @Override
-    public ResourceLocation getResourceLocation() {
+    public AzIdentifier getResourceLocation() {
         return RESOURCE_LOCATION;
     }
 

@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
 
 /**
  * The subset of 1.18's {@code net.minecraft.util.GsonHelper} that AzureLib's JSON loading relies on. Re-implemented
- * against Gson 2.2.4 (the version bundled with Minecraft 1.7.10) so the parsing behaviour matches the modern branches
+ * against Gson 2.2.4 (the version bundled with Minecraft 1.6.4) so the parsing behaviour matches the modern branches
  * exactly.
  */
 public final class GsonHelper {
@@ -250,6 +250,10 @@ public final class GsonHelper {
         try {
             JsonReader reader = new JsonReader(new StringReader(json));
             reader.setLenient(false);
+            if (JsonElement.class.isAssignableFrom(type)) {
+                return type.cast(gson.getAdapter(JsonElement.class).read(reader));
+            }
+
             return gson.getAdapter(type).read(reader);
         } catch (IOException e) {
             throw new JsonParseException(e);

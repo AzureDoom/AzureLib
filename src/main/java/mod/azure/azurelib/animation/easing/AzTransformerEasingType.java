@@ -22,7 +22,7 @@ import mod.azure.azurelib.util.function.Double2DoubleFunction;
  * {@link #resolveTransformer}), so playback skips the lookup entirely.
  * </p>
  */
-final class AzTransformerEasingType implements AzEasingType {
+final class AzTransformerEasingType extends AzEasingType {
 
     /** Safety cap for argument values coming from somewhere other than animation files. */
     private static final int MAX_CACHED_ARGUMENTS = 256;

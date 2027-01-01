@@ -1,6 +1,5 @@
 package mod.azure.azurelib.util.client;
 
-import net.minecraft.client.audio.ISound;
 import net.minecraft.util.Vec3;
 
 import java.util.Objects;
@@ -8,13 +7,18 @@ import java.util.Objects;
 @SuppressWarnings("unused")
 public final class AzSoundContext {
 
+    public enum Attenuation {
+        NONE,
+        LINEAR
+    }
+
     private final Vec3 position;
 
     private final float volume;
 
     private final float pitch;
 
-    private final ISound.AttenuationType attenuation;
+    private final Attenuation attenuation;
 
     private final boolean relative;
 
@@ -22,7 +26,7 @@ public final class AzSoundContext {
         Vec3 position,
         float volume,
         float pitch,
-        ISound.AttenuationType attenuation,
+        Attenuation attenuation,
         boolean relative
     ) {
         Objects.requireNonNull(position);
@@ -68,7 +72,7 @@ public final class AzSoundContext {
         return pitch;
     }
 
-    public ISound.AttenuationType attenuation() {
+    public Attenuation attenuation() {
         return attenuation;
     }
 
@@ -83,7 +87,7 @@ public final class AzSoundContext {
             position,
             1.0F,
             1.0F,
-            ISound.AttenuationType.LINEAR,
+            Attenuation.LINEAR,
             false
         );
     }
@@ -93,7 +97,7 @@ public final class AzSoundContext {
             Vec3.createVectorHelper(0.0D, 0.0D, 0.0D),
             1.0F,
             1.0F,
-            ISound.AttenuationType.NONE,
+            Attenuation.NONE,
             true
         );
     }
@@ -119,7 +123,7 @@ public final class AzSoundContext {
     }
 
     public AzSoundContext withAttenuation(
-        ISound.AttenuationType attenuation
+        Attenuation attenuation
     ) {
         return new AzSoundContext(
             position,

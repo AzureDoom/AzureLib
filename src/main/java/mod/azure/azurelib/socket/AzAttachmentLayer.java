@@ -19,11 +19,11 @@ import mod.azure.azurelib.util.math.Vector3f;
  *     new AzAttachmentLayer<UUID, MyEntity>()
  *         .attach(
  *             AzBoneSocket.bone("right_hand", "right_arm").offset(-1, -10, 0).build(),
- *             AzAttachment.item(MyEntity::getMainHandItem, ItemTransforms.TransformType.THIRD_PERSON_RIGHT_HAND)
+ *             AzAttachments.item(MyEntity::getMainHandItem, ItemTransforms.TransformType.THIRD_PERSON_RIGHT_HAND)
  *         )
  *         .attach(
  *             AzBoneSocket.locator("lantern").build(),
- *             AzAttachment.block(entity -> Blocks.LANTERN.defaultBlockState())
+ *             AzAttachments.block(entity -> Blocks.LANTERN.defaultBlockState())
  *         )
  * );
  * }
@@ -32,7 +32,7 @@ import mod.azure.azurelib.util.math.Vector3f;
  * @param <K> the animatable's key type
  * @param <T> the animatable type
  */
-public class AzAttachmentLayer<K, T> implements AzRenderLayer<K, T> {
+public class AzAttachmentLayer<K, T> extends AzRenderLayer<K, T> {
 
     private final class Entry<T> {
 

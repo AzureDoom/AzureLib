@@ -1,5 +1,6 @@
 package mod.azure.azurelib.render.item;
 
+import mod.azure.azurelib.util.AzItemNames;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -20,7 +21,7 @@ import mod.azure.azurelib.render.vertex.GlStateManager;
 
 /**
  * The {@code display} transforms from an item's model json ({@code assets/<modid>/models/item/<name>.json}), the file
- * Blockbench exports and that modern versions read for {@code builtin/entity} items. 1.7.10 has no json item models, so
+ * Blockbench exports and that modern versions read for {@code builtin/entity} items. 1.6.4 has no json item models, so
  * AzureLib reads and applies the transforms itself. Missing files or contexts simply apply no transform.
  */
 public final class AzItemDisplayTransforms {
@@ -55,13 +56,13 @@ public final class AzItemDisplayTransforms {
     }
 
     private static AzItemDisplayTransforms load(Item item) {
-        Object name = Item.itemRegistry.getNameForObject(item);
+        String name = AzItemNames.nameOf(item);
 
         if (name == null) {
             return EMPTY;
         }
 
-        ResourceLocation id = new ResourceLocation(name.toString());
+        ResourceLocation id = new ResourceLocation(name);
         ResourceLocation modelLocation = new ResourceLocation(
             id.getResourceDomain(),
             "models/item/" + id.getResourcePath() + ".json"

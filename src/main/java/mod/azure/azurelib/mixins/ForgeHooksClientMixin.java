@@ -15,7 +15,7 @@ import mod.azure.azurelib.render.armor.AzArmorRendererRegistry;
 import mod.azure.azurelib.util.AzEquipmentSlot;
 
 /**
- * Supplies the AzureLib armor model for items registered in {@link AzArmorRendererRegistry}. 1.7.10's armor render
+ * Supplies the AzureLib armor model for items registered in {@link AzArmorRendererRegistry}. 1.6.4's armor render
  * passes ask {@code ForgeHooksClient#getArmorModel} for the model of each worn piece; {@code slot} there is the armor
  * index (0 helmet .. 3 boots).
  */

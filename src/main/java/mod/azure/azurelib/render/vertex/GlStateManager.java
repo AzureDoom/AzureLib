@@ -1,5 +1,7 @@
 package mod.azure.azurelib.render.vertex;
 
+import org.lwjgl.opengl.GLContext;
+import org.lwjgl.opengl.GL14;
 import net.minecraft.client.renderer.OpenGlHelper;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -7,7 +9,7 @@ import org.lwjgl.opengl.GL12;
 import java.nio.FloatBuffer;
 
 /**
- * A thin stand-in for 1.7.10's {@code GlStateManager}. Minecraft 1.7.10 has no GL state cache, so these methods call
+ * A thin stand-in for 1.6.4's {@code GlStateManager}. Minecraft 1.6.4 has no GL state cache, so these methods call
  * OpenGL directly; they exist so AzureLib's renderer code reads the same on every branch.
  */
 public final class GlStateManager {
@@ -90,7 +92,11 @@ public final class GlStateManager {
         SourceFactor srcAlpha,
         DestFactor dstAlpha
     ) {
-        OpenGlHelper.glBlendFunc(srcColor.factor, dstColor.factor, srcAlpha.factor, dstAlpha.factor);
+        if (GLContext.getCapabilities().OpenGL14) {
+            GL14.glBlendFuncSeparate(srcColor.factor, dstColor.factor, srcAlpha.factor, dstAlpha.factor);
+        } else {
+            GL11.glBlendFunc(srcColor.factor, dstColor.factor);
+        }
     }
 
     public static void enableAlpha() {

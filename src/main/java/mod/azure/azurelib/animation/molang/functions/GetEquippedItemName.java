@@ -9,7 +9,7 @@ import mod.azure.azurelib.util.AzEquipmentSlot;
 /**
  * {@code query.get_equipped_item_name([hand])}: the name of the item in the hand ({@code 'main_hand'} or 0, the
  * default; {@code 'off_hand'} or 1), as a string. As in Bedrock the name is the item id without its namespace, so
- * {@code q.get_equipped_item_name == 'bow'}. An empty hand gives {@code ''}, and in 1.7.10 the offhand is always empty.
+ * {@code q.get_equipped_item_name == 'bow'}. An empty hand gives {@code ''}, and in 1.6.4 the offhand is always empty.
  */
 public class GetEquippedItemName extends AzQueryFunction implements MolangObjectValue {
 
@@ -38,5 +38,10 @@ public class GetEquippedItemName extends AzQueryFunction implements MolangObject
         String id = itemId(itemIn(context, slot));
 
         out.setObject(id == null ? "" : id.substring(id.indexOf(':') + 1));
+    }
+
+    @Override
+    public IValue simplify() {
+        return this;
     }
 }

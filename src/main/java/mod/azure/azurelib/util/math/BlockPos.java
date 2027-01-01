@@ -3,7 +3,7 @@ package mod.azure.azurelib.util.math;
 import net.minecraft.tileentity.TileEntity;
 
 /**
- * Immutable block position. Minecraft 1.7.10 passes block coordinates as three ints, so AzureLib carries its own small
+ * Immutable block position. Minecraft 1.6.4 passes block coordinates as three ints, so AzureLib carries its own small
  * position type for packets and tile entity keys.
  */
 public final class BlockPos {

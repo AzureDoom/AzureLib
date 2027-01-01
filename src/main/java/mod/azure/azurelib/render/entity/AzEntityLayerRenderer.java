@@ -27,7 +27,7 @@ public class AzEntityLayerRenderer<T extends Entity> extends AzLayerRenderer<UUI
      */
     @Override
     public void applyRenderLayers(AzRendererPipelineContext<UUID, T> context) {
-        // Later versions skip layers for spectators; 1.7.10 has no spectator mode.
+        // Later versions skip layers for spectators; 1.6.4 has no spectator mode.
         super.applyRenderLayers(context);
     }
 }

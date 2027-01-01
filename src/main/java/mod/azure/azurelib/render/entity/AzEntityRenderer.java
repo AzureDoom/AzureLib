@@ -26,11 +26,11 @@ import mod.azure.azurelib.render.vertex.PoseStack;
 import mod.azure.azurelib.util.math.Vec3;
 
 /**
- * Base entity renderer for AzureLib-animated entities on 1.7.10.
+ * Base entity renderer for AzureLib-animated entities on 1.6.4.
  * <p>
- * Register it like any other 1.7.10 renderer, e.g.
+ * Register it like any other 1.6.4 renderer, e.g.
  * {@code RenderingRegistry.registerEntityRenderingHandler(MyEntity.class, new MyEntityRenderer())} during client init.
- * 1.7.10 renderers are created without a {@link RenderManager}; Minecraft assigns it when the renderer is registered.
+ * 1.6.4 renderers are created without a {@link RenderManager}; Minecraft assigns it when the renderer is registered.
  */
 public abstract class AzEntityRenderer<T extends Entity> extends Render {
 
@@ -143,7 +143,7 @@ public abstract class AzEntityRenderer<T extends Entity> extends Render {
                     entity,
                     azBakedModel,
                     partialTick,
-                    RenderManager.debugBoundingBox && !entity.isInvisible()
+                    RenderManager.field_85095_o && !entity.isInvisible()
                 );
             }
         } finally {

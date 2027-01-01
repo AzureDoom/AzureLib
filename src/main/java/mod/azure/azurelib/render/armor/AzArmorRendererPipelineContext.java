@@ -1,5 +1,6 @@
 package mod.azure.azurelib.render.armor;
 
+import net.minecraft.item.EnumArmorMaterial;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
@@ -91,7 +92,7 @@ public class AzArmorRendererPipelineContext extends AzRendererPipelineContext<UU
     public Color getRenderColor(ItemStack animatable, float partialTick, int packedLight) {
         if (
             this.currentStack.getItem() instanceof ItemArmor && ((ItemArmor) this.currentStack.getItem())
-                .getArmorMaterial() == ItemArmor.ArmorMaterial.CLOTH
+                .getArmorMaterial() == EnumArmorMaterial.CLOTH
         ) {
             return Color.ofOpaque(((ItemArmor) this.currentStack.getItem()).getColor(animatable));
         }

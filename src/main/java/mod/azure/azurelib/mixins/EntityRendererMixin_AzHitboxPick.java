@@ -33,7 +33,7 @@ public abstract class EntityRendererMixin_AzHitboxPick {
         )
     )
     private List azurelib$widenCandidateSearch(WorldClient world, Entity except, AxisAlignedBB area) {
-        return AzHitboxCollision.findCandidates(area, box -> world.getEntitiesWithinAABBExcludingEntity(except, box));
+        return AzHitboxCollision.findCandidates(world, except, area);
     }
 
     @Redirect(
@@ -54,7 +54,7 @@ public abstract class EntityRendererMixin_AzHitboxPick {
         )
     )
     private MovingObjectPosition azurelib$clipHitboxes(AxisAlignedBB box, Vec3 from, Vec3 to) {
-        return AzHitboxCollision.clip(box, from, to, () -> box.calculateIntercept(from, to));
+        return AzHitboxCollision.clip(box, from, to);
     }
 
     @Redirect(
@@ -64,7 +64,7 @@ public abstract class EntityRendererMixin_AzHitboxPick {
         )
     )
     private boolean azurelib$containsHitboxes(AxisAlignedBB box, Vec3 point) {
-        return AzHitboxCollision.contains(box, point, () -> box.isVecInside(point));
+        return AzHitboxCollision.contains(box, point);
     }
 
     @Inject(method = "getMouseOver", at = @At("RETURN"))

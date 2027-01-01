@@ -1,5 +1,6 @@
 package mod.azure.azurelib.render.item;
 
+import mod.azure.azurelib.mixins.RendererLivingEntityAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.model.ModelBiped;
@@ -23,7 +24,7 @@ import mod.azure.azurelib.util.client.RenderUtils;
 
 /**
  * Utility for rendering the local player's arms in place of an item model's {@code leftArm}/{@code rightArm} bones in
- * first person. On 1.7.10 the player's model parts render through the GL matrix stack, so pending AzureLib vertices are
+ * first person. On 1.6.4 the player's model parts render through the GL matrix stack, so pending AzureLib vertices are
  * flushed first and the bone's pose is pushed onto the GL matrix.
  */
 public class AzItemArmRenderUtil {
@@ -90,7 +91,8 @@ public class AzItemArmRenderUtil {
             return;
         }
 
-        ModelBiped playerEntityModel = ((RenderPlayer) renderer).modelBipedMain;
+        ModelBiped playerEntityModel = (ModelBiped) ((RendererLivingEntityAccessor) renderer)
+            .azurelib$getMainModel();
         ResourceLocation playerSkin = player.getLocationSkin();
         PoseStack poseStack = context.poseStack();
 
@@ -164,7 +166,7 @@ public class AzItemArmRenderUtil {
 
         renderPart(arm, bone);
 
-        // 1.7.10 skins have no sleeve layer; the parameter is kept for parity with later versions.
+        // 1.6.4 skins have no sleeve layer; the parameter is kept for parity with later versions.
         if (sleeve != null) {
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(

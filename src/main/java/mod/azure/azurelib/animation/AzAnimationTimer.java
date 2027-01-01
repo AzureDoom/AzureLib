@@ -1,8 +1,8 @@
 package mod.azure.azurelib.animation;
 
-import net.minecraft.client.Minecraft;
 
 import mod.azure.azurelib.util.client.RenderUtils;
+import mod.azure.azurelib.util.client.ClientUtils;
 
 /**
  * AzAnimationTimer is responsible for managing animation progression based on game events and time deltas. It keeps
@@ -49,7 +49,6 @@ public class AzAnimationTimer {
      * Accumulates the computed time delta into the animation time tracker to control the progression of animations.
      */
     public void tick() {
-        Minecraft minecraft = Minecraft.getMinecraft();
         double currentRenderTick = RenderUtils.getCurrentTick();
 
         if (!initialized) {
@@ -57,7 +56,7 @@ public class AzAnimationTimer {
             this.initialized = true;
         }
 
-        if (minecraft.isGamePaused()) {
+        if (ClientUtils.isGamePaused()) {
             if (!wasPausedLastFrame) {
                 // If this is the first frame of the game pause time, we need to set a flag.
                 this.wasPausedLastFrame = true;
@@ -73,7 +72,7 @@ public class AzAnimationTimer {
         // pause state, which means that the difference here could be massive by the time the player unpauses.
         double deltaRenderTick = currentRenderTick - lastGameTickTime;
 
-        if (wasPausedLastFrame && !minecraft.isGamePaused()) {
+        if (wasPausedLastFrame && !ClientUtils.isGamePaused()) {
             // If this is the first frame of the game play time, we need to set a flag and adjust the deltaRenderTick.
             this.wasPausedLastFrame = false;
             // To account for the deltaRenderTick being massive on exiting the game pause state, we simply set

@@ -1,5 +1,7 @@
 package mod.azure.azurelib.animation.molang.functions;
 
+import java.util.Arrays;
+import mod.azure.azurelib.util.AzItemNames;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -22,7 +24,7 @@ import mod.azure.azurelib.util.AzEquipmentSlot;
  * Base for AzureLib's query functions that need Minecraft types: string arguments naming slots, items and tags, and
  * entity results. They read the entity bound in {@link AzMolangQueryContext}, so they follow the arrow operator.
  * <p>
- * In 1.7.10 an empty slot is a {@code null} stack, so the helpers here return {@code null} for empty and callers check
+ * In 1.6.4 an empty slot is a {@code null} stack, so the helpers here return {@code null} for empty and callers check
  * with {@link #isEmpty(ItemStack)}.
  * </p>
  */
@@ -59,7 +61,7 @@ public abstract class AzQueryFunction extends ContextQueryFunction {
      * An equipment slot argument: a Bedrock slot name ({@code 'slot.weapon.mainhand'}, {@code 'slot.weapon.offhand'},
      * {@code 'slot.armor.head'}, {@code 'slot.armor.chest'}, {@code 'slot.armor.legs'}, {@code 'slot.armor.feet'}), a
      * hand name ({@code 'main_hand'} / {@code 'off_hand'}), or 0 / 1 for the hands. The offhand is accepted but always
-     * empty in 1.7.10.
+     * empty in 1.6.4.
      *
      * @return the slot, {@code fallback} if the argument is missing, or {@code null} for an unknown name
      */
@@ -133,8 +135,8 @@ public abstract class AzQueryFunction extends ContextQueryFunction {
             return null;
         }
 
-        Object name = Item.itemRegistry.getNameForObject(stack.getItem());
-        return name == null ? null : normalizeItemId(name.toString());
+        String name = AzItemNames.nameOf(stack.getItem());
+        return name == null ? null : normalizeItemId(name);
     }
 
     /**
@@ -158,7 +160,7 @@ public abstract class AzQueryFunction extends ContextQueryFunction {
     }
 
     /**
-     * Whether {@code stack} is in the item tag {@code name}. 1.7.10 has no item tags, so this checks the Forge ore
+     * Whether {@code stack} is in the item tag {@code name}. 1.6.4 has no item tags, so this checks the Forge ore
      * dictionary instead: {@code 'ingotIron'}, {@code 'logWood'}. A leading {@code #} and a {@code forge:} or
      * {@code ore:} namespace are ignored. Ore dictionary names are case-sensitive.
      */
@@ -172,7 +174,7 @@ public abstract class AzQueryFunction extends ContextQueryFunction {
         if (ores == null) {
             String oreName = oreName(name);
             // Checked first because getOres(String) registers any name it is asked about.
-            ores = OreDictionary.doesOreNameExist(oreName)
+            ores = Arrays.asList(OreDictionary.getOreNames()).contains(oreName)
                 ? OreDictionary.getOres(oreName)
                 : Collections.<ItemStack>emptyList();
             oreCache.put(name, ores);

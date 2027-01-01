@@ -1,6 +1,7 @@
 package mod.azure.azurelib.network;
 
-import net.minecraft.util.ResourceLocation;
+import mod.azure.azurelib.util.AzIdentifier;
+
 
 public abstract class AbstractPacket {
 
@@ -9,5 +10,5 @@ public abstract class AbstractPacket {
     /** Runs on the client thread. */
     public abstract void handle();
 
-    public abstract ResourceLocation getPacketID();
+    public abstract AzIdentifier getPacketID();
 }

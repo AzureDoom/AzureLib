@@ -100,24 +100,23 @@ public final class AzSequence {
         AzPlayBehaviors.FREEZE_ON_FRAME
     );
 
-    private static final Comparator<AzSequenceEvent> EVENT_ORDER = Comparator
-        .comparing(AzSequenceEvent::isAnchored)
-        .thenComparingInt(AzSequenceEvent::tick)
-        .thenComparingInt(AzSequenceEvent::stage)
-        .thenComparingInt(event -> {
-            switch (event.anchor()) {
-                case SEQUENCE:
-                case STAGE_START:
-                    return 0;
-                case KEYFRAME:
-                    return 1;
-                case STAGE_END:
-                    return 2;
-                default:
-                    throw new IllegalStateException("Unexpected anchor: " + event.anchor());
-            }
-        })
-        .thenComparingDouble(AzSequenceEvent::stageTick);
+    private static final Comparator<AzSequenceEvent> EVENT_ORDER = (a, b) -> {
+        int order = Boolean.compare(a.isAnchored(), b.isAnchored());
+
+        if (order == 0) {
+            order = Integer.compare(a.tick(), b.tick());
+        }
+
+        if (order == 0) {
+            order = Integer.compare(a.stage(), b.stage());
+        }
+
+        if (order == 0) {
+            order = Integer.compare(anchorOrder(a), anchorOrder(b));
+        }
+
+        return order != 0 ? order : Double.compare(a.stageTick(), b.stageTick());
+    };
 
     private final List<AzAnimationStage> stages;
 
@@ -376,7 +375,7 @@ public final class AzSequence {
          * Appends {@code animationName}, played with the given behavior.
          */
         public Builder then(String animationName, AzPlayBehavior playBehavior) {
-            return then(animationName, playBehavior, UnaryOperator.identity());
+            return then(animationName, playBehavior, value -> value);
         }
 
         /**
@@ -595,6 +594,20 @@ public final class AzSequence {
             if (value == null || value.trim().isEmpty()) {
                 throw new IllegalArgumentException(what + " must not be null or blank");
             }
+        }
+    }
+
+    private static int anchorOrder(AzSequenceEvent event) {
+        switch (event.anchor()) {
+            case SEQUENCE:
+            case STAGE_START:
+                return 0;
+            case KEYFRAME:
+                return 1;
+            case STAGE_END:
+                return 2;
+            default:
+                throw new IllegalStateException("Unexpected anchor: " + event.anchor());
         }
     }
 }

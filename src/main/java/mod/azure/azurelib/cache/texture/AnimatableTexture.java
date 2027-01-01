@@ -1,12 +1,13 @@
 package mod.azure.azurelib.cache.texture;
 
+import org.lwjgl.opengl.GL11;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.ITextureObject;
+import net.minecraft.client.renderer.texture.TextureObject;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.renderer.texture.TextureUtil;
-import net.minecraft.client.resources.IResource;
-import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.Resource;
+import net.minecraft.client.resources.ResourceManager;
 import net.minecraft.client.resources.data.AnimationMetadataSection;
 import net.minecraft.client.resources.data.TextureMetadataSection;
 import net.minecraft.util.ResourceLocation;
@@ -31,12 +32,14 @@ import mod.azure.azurelib.util.client.RenderUtils;
 /**
  * Wrapper for {@link SimpleTexture SimpleTexture} implementation allowing for animated textures for AzureLib models.
  * <p>
- * On modern versions AzureLib swaps plain textures for this class through a {@code TextureManager} mixin. On 1.7.10 the
+ * On modern versions AzureLib swaps plain textures for this class through a {@code TextureManager} mixin. On 1.6.4 the
  * swap happens lazily in {@link #ensureLoaded(ResourceLocation)}, which every AzureLib render pipeline calls (via
  * {@link #setAndUpdate(ResourceLocation)}) before drawing: textures with an {@code animation} section in their
  * {@code .mcmeta} are loaded as an {@link AnimatableTexture}, everything else is left to vanilla.
  */
 public class AnimatableTexture extends SimpleTexture {
+
+    private final ResourceLocation location;
 
     /** Per-location result of the "is this an animated texture?" check. Cleared on resource reload. */
     private static final Map<ResourceLocation, Boolean> ANIMATION_CACHE = new HashMap<>();
@@ -49,6 +52,7 @@ public class AnimatableTexture extends SimpleTexture {
 
     public AnimatableTexture(final ResourceLocation location) {
         super(location);
+        this.location = location;
     }
 
     /**
@@ -69,7 +73,7 @@ public class AnimatableTexture extends SimpleTexture {
             return;
 
         TextureManager textureManager = Minecraft.getMinecraft().getTextureManager();
-        ITextureObject current = textureManager.getTexture(location);
+        TextureObject current = textureManager.getTexture(location);
 
         if (current instanceof AnimatableTexture) {
             ANIMATION_CACHE.put(location, ((AnimatableTexture) current).isAnimated());
@@ -90,7 +94,7 @@ public class AnimatableTexture extends SimpleTexture {
         AnimatableTexture animatableTexture = new AnimatableTexture(location);
 
         if (current != null)
-            textureManager.deleteTexture(location);
+            GeoAbstractTexture.deleteTexture(textureManager, location);
 
         if (!textureManager.loadTexture(location, animatableTexture)) {
             AzureLib.LOGGER.error("Failed to load texture {}", location);
@@ -103,7 +107,7 @@ public class AnimatableTexture extends SimpleTexture {
 
     private static boolean hasAnimationMetadata(ResourceLocation texture) {
         try {
-            IResource resource = Minecraft.getMinecraft().getResourceManager().getResource(texture);
+            Resource resource = Minecraft.getMinecraft().getResourceManager().getResource(texture);
             try (InputStream stream = resource.getInputStream()) {
                 return resource.hasMetadata() && resource.getMetadata("animation") != null;
             }
@@ -113,15 +117,18 @@ public class AnimatableTexture extends SimpleTexture {
     }
 
     @Override
-    public void loadTexture(IResourceManager manager) throws IOException {
-        this.deleteGlTexture();
+    public void loadTexture(ResourceManager manager) throws IOException {
+        if (this.glTextureId != -1) {
+            GL11.glDeleteTextures(this.glTextureId);
+            this.glTextureId = -1;
+        }
 
         BufferedImage image;
         AnimationMetadataSection animMeta = null;
         boolean blur = false;
         boolean clamp = false;
 
-        IResource resource = manager.getResource(this.textureLocation);
+        Resource resource = manager.getResource(this.location);
 
         try (InputStream stream = resource.getInputStream()) {
             image = ImageIO.read(stream);
@@ -138,7 +145,7 @@ public class AnimatableTexture extends SimpleTexture {
         }
 
         if (image == null) {
-            throw new IOException("Invalid texture image: " + this.textureLocation);
+            throw new IOException("Invalid texture image: " + this.location);
         }
 
         AnimationContents previous = this.animationContents;
@@ -162,13 +169,13 @@ public class AnimatableTexture extends SimpleTexture {
 
         this.animationContents.animatedTexture.uploadFrame(this.animationContents.animatedTexture.currentFrame);
 
-        ResourceLocation glowPath = GeoAbstractTexture.appendToPath(this.textureLocation, "_glowmask");
+        ResourceLocation glowPath = GeoAbstractTexture.appendToPath(this.location, "_glowmask");
         TextureManager textureManager = Minecraft.getMinecraft().getTextureManager();
 
         if (previous != null && textureManager.getTexture(glowPath) instanceof AutoGlowingTexture) {
             // The glowmask was built against the previous animation contents, rebuild it against these.
-            textureManager.deleteTexture(glowPath);
-            textureManager.loadTexture(glowPath, new AutoGlowingTexture(this.textureLocation, glowPath));
+            GeoAbstractTexture.deleteTexture(textureManager, glowPath);
+            textureManager.loadTexture(glowPath, new AutoGlowingTexture(this.location, glowPath));
         }
     }
 
@@ -215,7 +222,7 @@ public class AnimatableTexture extends SimpleTexture {
             return;
 
         ensureLoaded(texturePath);
-        ITextureObject texture = Minecraft.getMinecraft().getTextureManager().getTexture(texturePath);
+        TextureObject texture = Minecraft.getMinecraft().getTextureManager().getTexture(texturePath);
 
         if (texture instanceof AnimatableTexture) {
             ((AnimatableTexture) texture).setAnimationFrame(frameTick);
@@ -304,7 +311,7 @@ public class AnimatableTexture extends SimpleTexture {
             ) {
                 AzureLib.LOGGER.error(
                     "Image {} size {},{} is not multiple of frame size {},{}",
-                    AnimatableTexture.this.textureLocation,
+                    AnimatableTexture.this.location,
                     image.getWidth(),
                     image.getHeight(),
                     this.frameWidth,
@@ -334,7 +341,7 @@ public class AnimatableTexture extends SimpleTexture {
                     if (frame.time <= 0) {
                         AzureLib.LOGGER.warn(
                             "Invalid frame duration on sprite {} frame {}: {}",
-                            AnimatableTexture.this.textureLocation,
+                            AnimatableTexture.this.location,
                             index,
                             frame.time
                         );
@@ -342,7 +349,7 @@ public class AnimatableTexture extends SimpleTexture {
                     } else if (frame.index < 0 || frame.index >= frameCount) {
                         AzureLib.LOGGER.warn(
                             "Invalid frame index on sprite {} frame {}: {}",
-                            AnimatableTexture.this.textureLocation,
+                            AnimatableTexture.this.location,
                             index,
                             frame.index
                         );
@@ -355,7 +362,7 @@ public class AnimatableTexture extends SimpleTexture {
                 if (!unusedFrames.isEmpty())
                     AzureLib.LOGGER.warn(
                         "Unused frames in sprite {}: {}",
-                        AnimatableTexture.this.textureLocation,
+                        AnimatableTexture.this.location,
                         Arrays.toString(unusedFrames.toArray())
                     );
             }
@@ -364,7 +371,7 @@ public class AnimatableTexture extends SimpleTexture {
 
             return frames.isEmpty()
                 ? null
-                : new Texture(image, frames.toArray(new Frame[0]), columns, false); // 1.7.10 animation metadata has no
+                : new Texture(image, frames.toArray(new Frame[0]), columns, false); // 1.6.4 animation metadata has no
             // "interpolate" flag
         }
 

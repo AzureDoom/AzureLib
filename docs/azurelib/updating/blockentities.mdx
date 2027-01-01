@@ -5,7 +5,7 @@ hide_meta: true
 
 # Updating Block Entities
 
-A guide for converting GeckoLib 3 tile entities to AzureLib on Forge 1.7.10.
+A guide for converting GeckoLib 3 tile entities to AzureLib on Forge 1.6.4. The GeckoLib 3 tabs show code from newer Minecraft versions, such as 1.7.10 and 1.12.2.
 
 | GeckoLib 3                                              | AzureLib                                                                                       |
 |---------------------------------------------------------|------------------------------------------------------------------------------------------------|
@@ -53,7 +53,7 @@ public class ExampleTileEntity extends TileEntity {
         this.dispatcher = new ExampleTileEntityDispatcher(this);
     }
 
-    // 1.7.10 tile entities tick through updateEntity()
+    // 1.6.4 tile entities tick through updateEntity()
     @Override
     public void updateEntity() {
         if (this.worldObj != null && this.worldObj.isRemote) {
@@ -275,7 +275,7 @@ public void init() {
 
     // Only needed if you want the block's item animated/rendered by AzureLib
     AzItemRendererRegistry.register(
-        Item.getItemFromBlock(BlockRegistry.EXAMPLE_BLOCK),
+        Item.itemsList[BlockRegistry.EXAMPLE_BLOCK.blockID],
         ExampleBlockItemRenderer::new
     );
 }
@@ -286,5 +286,5 @@ public void init() {
 If you render the block's item with AzureLib, also register it in `AzIdentityRegistry#register()` during `FMLInitializationEvent` in your common code (so it runs on both the client and the server):
 
 ```java
-AzIdentityRegistry.register(Item.getItemFromBlock(BlockRegistry.EXAMPLE_BLOCK), ...);
+AzIdentityRegistry.register(Item.itemsList[BlockRegistry.EXAMPLE_BLOCK.blockID], ...);
 ```

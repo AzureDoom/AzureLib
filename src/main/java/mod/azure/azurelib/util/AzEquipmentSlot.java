@@ -6,11 +6,11 @@ import net.minecraft.item.ItemStack;
 import javax.annotation.Nullable;
 
 /**
- * Equipment slots, standing in for the {@code EntityEquipmentSlot} enum that Minecraft 1.7.10 does not have.
+ * Equipment slots, standing in for the {@code EntityEquipmentSlot} enum that Minecraft 1.6.4 does not have.
  * <p>
- * 1.7.10 addresses equipment by index: {@code getEquipmentInSlot(0)} is the held item and 1..4 are boots, leggings,
+ * 1.6.4 addresses equipment by index: {@code getCurrentItemOrArmor(0)} is the held item and 1..4 are boots, leggings,
  * chestplate and helmet. {@code ItemArmor#armorType} and the armor render pass use 0 helmet .. 3 boots. There is no off
- * hand on 1.7.10, so {@link #OFFHAND} always resolves to {@code null}.
+ * hand on 1.6.4, so {@link #OFFHAND} always resolves to {@code null}.
  */
 public enum AzEquipmentSlot {
 
@@ -37,7 +37,7 @@ public enum AzEquipmentSlot {
         return this.type;
     }
 
-    /** Index for {@code EntityLivingBase#getEquipmentInSlot}, or -1 for {@link #OFFHAND}. */
+    /** Index for {@code EntityLivingBase#getCurrentItemOrArmor}, or -1 for {@link #OFFHAND}. */
     public int getEquipmentIndex() {
         return this.equipmentIndex;
     }
@@ -49,7 +49,7 @@ public enum AzEquipmentSlot {
 
     @Nullable
     public ItemStack getStack(EntityLivingBase entity) {
-        return this.equipmentIndex < 0 ? null : entity.getEquipmentInSlot(this.equipmentIndex);
+        return this.equipmentIndex < 0 ? null : entity.getCurrentItemOrArmor(this.equipmentIndex);
     }
 
     public static AzEquipmentSlot fromArmorType(int armorType) {

@@ -351,7 +351,7 @@ AzWeightedPoolBehavior.builder("mymod:example_walk")
 #### **Things to Know**
 - **Picks happen on each client.** Two players watching the same entity may see different variants. That's usually fine for idles and walks. If every player must see the same animation, choose it on the server and send a normal command instead.
 - **Missing animations are skipped.** If a resource pack removes an entry, the pool tries the other entries. If none of them can be found, the current animation loops. A warning is logged for each missing animation.
-- **Blending uses the controller's transition length,** exactly like switching between any two animations. See the [Animation Controller Builder](../misc/animating/animation_controller_builder) page.
+- **Blending uses the controller's transition length,** exactly like switching between any two animations. See the [Animation Controller Builder](./animation_controller_builder) page.
 - **Switching between pools restarts them.** If you switch between an idle pool and a walk pool based on movement, make sure the movement check is stable. A check that flickers for a single tick (for example, between path nodes) will keep restarting the pools and you'll only ever see the first animation. Requiring the new state to hold for a few ticks before switching fixes this.
 
 #### **Full Example**
@@ -441,7 +441,7 @@ If the item's renderer uses `useSeparateFirstPersonAnimator()` (see the [AzItemR
 private static final AzCommand AIM_FIRING = AzCommand.create("base_controller", "aimfiring", AzPlayBehaviors.PLAY_ONCE);
 private static final AzCommand FIRING = AzCommand.create("base_controller", "firing", AzPlayBehaviors.PLAY_ONCE);
 
-public void fire(Player player, ItemStack stack) {
+public void fire(EntityPlayer player, ItemStack stack) {
     AIM_FIRING.sendForItemFirstPerson(player, stack); // what the shooter sees
     FIRING.sendForItemThirdPerson(player, stack);     // what everyone else sees
 }
@@ -454,7 +454,6 @@ public void fire(Player player, ItemStack stack) {
 | `sendForItem(entity, stack, view)`         | The given `AzItemAnimatorView`, or every animator when `view` is `null`.                  |
 
 - A view's animator is created the first time the item renders in that view, the same as the default animator. Commands sent before then are dropped.
-- Players spectating someone in first person render that player's first-person animator, so they see the first-person animation.
 - If a command for every view and a command for one view target the same controller, the one sent last wins on that view.
 
 ## Best Practices

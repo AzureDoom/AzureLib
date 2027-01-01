@@ -11,19 +11,19 @@ import mod.azure.azurelib.core.utils.Interpolations;
 import mod.azure.azurelib.network.AzByteBuf;
 import mod.azure.azurelib.util.function.Double2DoubleFunction;
 
-public interface AzEasingType {
+public abstract class AzEasingType {
 
-    String name();
+    public abstract String name();
 
-    Double2DoubleFunction buildTransformer(Double value);
+    public abstract Double2DoubleFunction buildTransformer(Double value);
 
-    Function<AzByteBuf, AzEasingType> DECODER = buf -> Objects.requireNonNull(
+    public static final Function<AzByteBuf, AzEasingType> DECODER = buf -> Objects.requireNonNull(
         AzEasingTypeRegistry.getOrNull(buf.readString(32767))
     );
 
-    BiConsumer<AzByteBuf, AzEasingType> ENCODER = (buf, val) -> buf.writeString(val.name());
+    public static final BiConsumer<AzByteBuf, AzEasingType> ENCODER = (buf, val) -> buf.writeString(val.name());
 
-    default double apply(AzAnimationPoint animationPoint) {
+    public double apply(AzAnimationPoint animationPoint) {
         Double easingVariable = null;
         AzKeyframe<?> keyframe = animationPoint.keyframe();
 
@@ -33,7 +33,7 @@ public interface AzEasingType {
         return apply(animationPoint, easingVariable, animationPoint.currentTick() / animationPoint.transitionLength());
     }
 
-    default double apply(AzAnimationPoint animationPoint, Double easingValue, double lerpValue) {
+    public double apply(AzAnimationPoint animationPoint, Double easingValue, double lerpValue) {
         if (animationPoint.currentTick() >= animationPoint.transitionLength())
             return (float) animationPoint.animationEndValue();
 
@@ -57,11 +57,11 @@ public interface AzEasingType {
      * @param keyframe a keyframe whose easing type is this type
      */
     @Nullable
-    default Double2DoubleFunction resolveTransformer(AzKeyframe<?> keyframe) {
+    public Double2DoubleFunction resolveTransformer(AzKeyframe<?> keyframe) {
         return null;
     }
 
-    default boolean usesKeyframeData() {
+    public boolean usesKeyframeData() {
         return false;
     }
 }

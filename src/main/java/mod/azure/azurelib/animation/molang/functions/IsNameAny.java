@@ -28,7 +28,7 @@ public class IsNameAny extends AzQueryFunction {
             return 0;
         }
 
-        String name = entity.getCommandSenderName();
+        String name = entity.getEntityName();
 
         for (int i = 0; i < this.args.length; i++) {
             if (name.equals(stringArg(i))) {

@@ -39,7 +39,7 @@ import mod.azure.azurelib.util.client.ClientUtils;
  * colors.
  * </p>
  */
-public class AzAutoGlowingLayer<K, T> implements AzRenderLayer<K, T> {
+public class AzAutoGlowingLayer<K, T> extends AzRenderLayer<K, T> {
 
     private static final int NO_TINT = 0xFFFFFFFF;
 

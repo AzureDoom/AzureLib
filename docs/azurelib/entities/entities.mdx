@@ -6,7 +6,7 @@ hide_meta: true
 <Callout variant="info">
     This page assumes you have exported the assets properly as per [How to Export Your Project](../blockbench/exporting_assets)
 
-    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/1.7.10/src/main/java/mod/azure/azexamples/entities)
+    You can find working examples [here](https://github.com/AzureDoom/Azurelib-Rewrite-Examples/tree/1.6.4/src/main/java/mod/azure/azexamples/entities)
 </Callout>
 
 # How to animate Entities
@@ -129,11 +129,11 @@ public class ExampleEntity extends EntityMob {
 Now you simply call the dispatcher wherever you want to play the animations.
 
 <Callout variant="warning">
-    On 1.7.10 a mob's attack target only exists on the server, and there is no synced `isAggressive()` like on modern versions. If a client-side animation choice depends on server state (attacking, charging, ...), sync it through the `DataWatcher`, as `isAggressive()` does below.
+    On 1.6.4 a mob's attack target only exists on the server, and there is no synced `isAggressive()` like on modern versions. If a client-side animation choice depends on server state (attacking, charging, ...), sync it through the `DataWatcher`, as `isAggressive()` does below.
 </Callout>
 
 <Callout variant="info">
-    1.7.10 mobs only run their task-based AI (`tasks.addTask(...)`) when `isAIEnabled()` returns `true`; otherwise they use the old built-in AI.
+    1.6.4 mobs only run their task-based AI (`tasks.addTask(...)`) when `isAIEnabled()` returns `true`; otherwise they use the old built-in AI.
 </Callout>
 
 Example of playing a death animation, movement animations and an idle animation.
@@ -178,6 +178,18 @@ Example of playing a death animation, movement animations and an idle animation.
     }
 ```
 
+## Registering your Entity
+
+Register the entity from your mod's `preInit`, with an id that is unique within your mod:
+
+```java
+EntityRegistry.registerModEntity(ExampleEntity.class, "example_entity", 0, YourMod.instance, 80, 3, true);
+```
+
+<Callout variant="warning">
+    Your `@Mod` class also needs `@NetworkMod(clientSideRequired = true)`, as shown on the home page, or Forge can't send your entity to clients.
+</Callout>
+
 ## Creating your Renderer
 
 This renderer is responsible for how your custom entity is displayed in the game.
@@ -187,7 +199,7 @@ It connects the entity with the following:
 2. **Texture file (`.png`)**: The visual appearance of the entity (applies over the geometry).
 3. **Animator**: Animations for the entity, provided by `ExampleEntityAnimator`.
 
-The renderer class must extend `AzEntityRenderer<ExampleEntity>` (a 1.7.10 `Render`) and provide the required configuration. 1.7.10 renderers are plain instances; Minecraft assigns the `RenderManager` when the renderer is registered.
+The renderer class must extend `AzEntityRenderer<ExampleEntity>` (a 1.6.4 `Render`) and provide the required configuration. 1.6.4 renderers are plain instances; Minecraft assigns the `RenderManager` when the renderer is registered.
 
 <Callout variant="info">
     See [AzRendererConfigs 101](../misc/rendering/azrenderer_config#azentityrendererconfig) for all AzEntityRendererConfig#builder options.

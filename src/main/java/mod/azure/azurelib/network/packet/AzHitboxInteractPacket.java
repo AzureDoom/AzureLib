@@ -2,17 +2,17 @@ package mod.azure.azurelib.network.packet;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.ResourceLocation;
 
 import mod.azure.azurelib.hitbox.AzHitboxDamageTracker;
 import mod.azure.azurelib.hitbox.AzHitboxHolder;
 import mod.azure.azurelib.network.AzByteBuf;
 import mod.azure.azurelib.network.AzServerboundPacket;
 import mod.azure.azurelib.platform.services.AzureLibNetwork;
+import mod.azure.azurelib.util.AzIdentifier;
 
 public final class AzHitboxInteractPacket implements AzServerboundPacket {
 
-    public static final ResourceLocation ID = AzureLibNetwork.AZ_HITBOX_INTERACT_PACKET_ID;
+    public static final AzIdentifier ID = AzureLibNetwork.AZ_HITBOX_INTERACT_PACKET_ID;
 
     private final int entityId;
 
@@ -28,7 +28,7 @@ public final class AzHitboxInteractPacket implements AzServerboundPacket {
     }
 
     @Override
-    public ResourceLocation id() {
+    public AzIdentifier id() {
         return ID;
     }
 

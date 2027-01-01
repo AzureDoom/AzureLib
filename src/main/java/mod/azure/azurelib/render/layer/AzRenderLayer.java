@@ -24,7 +24,7 @@ import mod.azure.azurelib.render.vertex.VertexConsumer;
  * @param <T> The type of the animatable object this layer is applied to.
  * @see AzRendererPipeline
  */
-public interface AzRenderLayer<K, T> {
+public abstract class AzRenderLayer<K, T> {
 
     /**
      * Called by the {@link AzRendererPipeline} before rendering begins, immediately after
@@ -35,7 +35,7 @@ public interface AzRenderLayer<K, T> {
      * @param context The active renderer context containing pipeline state, the animatable instance, and the associated
      *                key {@code K}.
      */
-    void preRender(AzRendererPipelineContext<K, T> context);
+    public abstract void preRender(AzRendererPipelineContext<K, T> context);
 
     /**
      * Called by the renderer after the main animatable has been rendered, but before supplementary features (like name
@@ -46,7 +46,7 @@ public interface AzRenderLayer<K, T> {
      * @param context The active renderer context containing pipeline state, the animatable instance, and the associated
      *                key {@code K}.
      */
-    void render(AzRendererPipelineContext<K, T> context);
+    public abstract void render(AzRendererPipelineContext<K, T> context);
 
     /**
      * Called by the {@link AzRendererPipeline} for each {@link AzBone} being rendered.<br>
@@ -63,7 +63,7 @@ public interface AzRenderLayer<K, T> {
      *                key {@code K}.
      * @param bone    The bone currently being rendered.
      */
-    void renderForBone(AzRendererPipelineContext<K, T> context, AzBone bone);
+    public abstract void renderForBone(AzRendererPipelineContext<K, T> context, AzBone bone);
 
     /**
      * Whether this layer's translucent geometry is sorted together with the models when the renderer has translucency
@@ -74,7 +74,7 @@ public interface AzRenderLayer<K, T> {
      *
      * @return {@code true} (the default) to sort this layer's translucent geometry with the model's
      */
-    default boolean sortsTranslucency() {
+    public boolean sortsTranslucency() {
         return true;
     }
 
@@ -93,7 +93,7 @@ public interface AzRenderLayer<K, T> {
      *                other rendering properties.
      * @param model   The baked model to render in place of the current one for this pass.
      */
-    default void reRenderWithBakedModel(AzRendererPipelineContext<K, T> context, AzBakedModel model) {
+    public void reRenderWithBakedModel(AzRendererPipelineContext<K, T> context, AzBakedModel model) {
         AzBakedModel baseModel = context.bakedModel();
         AzBakedModel targetModel = model != null ? model : AzBakedModel.getDefault();
         AzAnimator<Object, T> baseAnimator = AzAnimatorAccessor.getOrNull(context.animatable());
@@ -132,7 +132,7 @@ public interface AzRenderLayer<K, T> {
      * @param model                  The overlay's baked model template, e.g. from {@code AzBakedModelCache}.
      * @param overlayAnimatorFactory Creates the overlay's animator; called once per animatable and overlay model.
      */
-    default void reRenderWithAnimatedBakedModel(
+    public void reRenderWithAnimatedBakedModel(
         AzRendererPipelineContext<K, T> context,
         AzBakedModel model,
         Supplier<? extends AzAnimator<?, T>> overlayAnimatorFactory
@@ -154,7 +154,7 @@ public interface AzRenderLayer<K, T> {
         renderOverlay(context, overlay);
     }
 
-    static <K, T> void renderOverlay(AzRendererPipelineContext<K, T> context, AzBakedModel overlay) {
+    public static <K, T> void renderOverlay(AzRendererPipelineContext<K, T> context, AzBakedModel overlay) {
         AzBakedModel previousModel = context.bakedModel();
 
         context.setBakedModel(overlay);

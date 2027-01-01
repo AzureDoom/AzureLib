@@ -1,6 +1,5 @@
 package mod.azure.azurelib.animation.dispatch.command.action.impl.controller;
 
-import net.minecraft.util.ResourceLocation;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -11,8 +10,9 @@ import mod.azure.azurelib.animation.controller.AzAnimationController;
 import mod.azure.azurelib.animation.dispatch.AzDispatchSide;
 import mod.azure.azurelib.animation.dispatch.command.action.AzAction;
 import mod.azure.azurelib.network.AzByteBuf;
+import mod.azure.azurelib.util.AzIdentifier;
 
-public final class AzControllerCancelAction implements AzAction {
+public final class AzControllerCancelAction extends AzAction {
 
     private final String controllerName;
 
@@ -55,7 +55,7 @@ public final class AzControllerCancelAction implements AzAction {
         buf.writeString(action.controllerName()); // Write UTF-8 string for the controller's name
     };
 
-    public static final ResourceLocation RESOURCE_LOCATION = AzureLib.modResource("controller/cancel");
+    public static final AzIdentifier RESOURCE_LOCATION = AzureLib.modIdentifier("controller/cancel");
 
     @Override
     public void handle(AzDispatchSide originSide, AzAnimator<?, ?> animator) {
@@ -69,7 +69,7 @@ public final class AzControllerCancelAction implements AzAction {
     }
 
     @Override
-    public ResourceLocation getResourceLocation() {
+    public AzIdentifier getResourceLocation() {
         return RESOURCE_LOCATION;
     }
 

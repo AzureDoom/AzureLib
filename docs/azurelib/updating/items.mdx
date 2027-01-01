@@ -5,7 +5,7 @@ hide_meta: true
 
 # Updating Items
 
-A guide for converting GeckoLib 3 items to AzureLib on Forge 1.7.10.
+A guide for converting GeckoLib 3 items to AzureLib on Forge 1.6.4. The GeckoLib 3 tabs show code from newer Minecraft versions, such as 1.7.10 and 1.12.2.
 
 | GeckoLib 3                                                          | AzureLib                                                                                |
 |---------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
@@ -62,7 +62,8 @@ public class ExampleItem extends Item {
     // This is your class where you will setup the AzCommands/Animations you wish to play
     private final ExampleItemDispatcher dispatcher;
 
-    public ExampleItem() {
+    public ExampleItem(int id) {
+        super(id);
         this.setMaxStackSize(1);
         // Create the instance of the class here to use later.
         this.dispatcher = new ExampleItemDispatcher();

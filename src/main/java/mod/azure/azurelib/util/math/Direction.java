@@ -2,7 +2,7 @@ package mod.azure.azurelib.util.math;
 
 /**
  * The six axis directions. AzureLib uses this for cube faces and block facing; it mirrors the parts of modern
- * Minecraft's {@code Direction} that AzureLib needs, which 1.7.10 does not have.
+ * Minecraft's {@code Direction} that AzureLib needs, which 1.6.4 does not have.
  */
 public enum Direction {
 
@@ -42,7 +42,7 @@ public enum Direction {
     }
 
     /**
-     * Same ordering as 1.7.10's {@code ForgeDirection} / side indices (0 down, 1 up, 2 north, 3 south, 4 west, 5 east).
+     * Same ordering as 1.6.4's {@code ForgeDirection} / side indices (0 down, 1 up, 2 north, 3 south, 4 west, 5 east).
      */
     public static Direction byIndex(int index) {
         Direction[] values = values();

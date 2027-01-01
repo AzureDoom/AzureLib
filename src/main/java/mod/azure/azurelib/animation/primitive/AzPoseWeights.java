@@ -319,7 +319,7 @@ public final class AzPoseWeights {
         if (keys.isEmpty()) {
             return null;
         }
-        keys.sort(Comparator.comparingDouble(Key::tick));
+        keys.sort((a, b) -> Double.compare(a.tick(), b.tick()));
         return new Track(keys.toArray(new Key[0]));
     }
 

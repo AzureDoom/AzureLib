@@ -17,7 +17,7 @@ import mod.azure.azurelib.util.math.Mth;
  * <p>
  * <b>Author:</b> <a href="https://github.com/ZigyTheBird">ZigyTheBird</a>
  */
-public abstract class BezierEasing implements AzEasingType {
+public abstract class BezierEasing extends AzEasingType {
 
     private static final double DEFAULT_RIGHT_TIME = 0.1;
 

@@ -50,7 +50,7 @@ Create a texture for the overlay model as usual (e.g. `saddle.png`). Any area th
 ### Step 3: Create the Layer
 
 ```java
-public class SaddleLayer implements AzRenderLayer<UUID, ExampleEntity> {
+public class SaddleLayer extends AzRenderLayer<UUID, ExampleEntity> {
 
     private static final ResourceLocation MODEL =
         new ResourceLocation("yourmodid", "geo/entity/saddle.geo.json");
@@ -67,16 +67,16 @@ public class SaddleLayer implements AzRenderLayer<UUID, ExampleEntity> {
             return;
         }
 
-        var model = AzBakedModelCache.getInstance().getNullable(MODEL);
+        AzBakedModel model = AzBakedModelCache.getInstance().getNullable(MODEL);
 
         // Skip until the model is loaded, otherwise the default (empty) model is rendered.
         if (model == null) {
             return;
         }
 
-        var bufferSource = context.multiBufferSource();
-        var previousRenderType = context.renderType();
-        var layerRenderType = RenderType.entityCutoutNoCull(TEXTURE);
+        MultiBufferSource bufferSource = context.multiBufferSource();
+        RenderType previousRenderType = context.renderType();
+        RenderType layerRenderType = RenderType.entityCutoutNoCull(TEXTURE);
 
         context.setRenderType(layerRenderType);
         context.setVertexConsumer(bufferSource.getBuffer(layerRenderType));
@@ -85,8 +85,8 @@ public class SaddleLayer implements AzRenderLayer<UUID, ExampleEntity> {
             this.reRenderWithBakedModel(context, model);
         } finally {
             context.setRenderType(previousRenderType);
-            // Request the buffer again instead of restoring the old reference: the old consumer may be a shared
-            // BufferBuilder that is now building the overlay's render type.
+            // Request the buffer again instead of restoring the old reference: another layer may have
+            // flushed the batch it belonged to.
             context.setVertexConsumer(bufferSource.getBuffer(previousRenderType));
         }
     }
@@ -106,11 +106,11 @@ public class ExampleEntityRenderer extends AzEntityRenderer<ExampleEntity> {
     private static final ResourceLocation TEXTURE_LOCATION =
         new ResourceLocation("yourmodid", "textures/entity/example_entity.png");
 
-    public ExampleEntityRenderer(EntityRendererProvider.Context context) {
+    public ExampleEntityRenderer() {
         super(
             AzEntityRendererConfig.<ExampleEntity>builder(MODEL_LOCATION, TEXTURE_LOCATION)
                 .addRenderLayer(new SaddleLayer())
-                .build(), context
+                .build()
         );
     }
 }
@@ -146,7 +146,7 @@ public class SaddleAnimator extends AzEntityAnimator<ExampleEntity> {
     }
 
     @Override
-    public @NotNull ResourceLocation getAnimationLocation(ExampleEntity entity) {
+    public @Nonnull ResourceLocation getAnimationLocation(ExampleEntity entity) {
         return ANIMATIONS;
     }
 }

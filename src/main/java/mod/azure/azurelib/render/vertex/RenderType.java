@@ -17,7 +17,7 @@ import javax.annotation.Nullable;
  * Every factory is memoized per texture, so - exactly as on modern versions - two calls with the same texture return
  * the same instance and render types can be compared with {@code ==}.
  * <p>
- * On 1.7.10 a render type translates into fixed-function GL state, applied by {@link #setupRenderState()} and undone by
+ * On 1.6.4 a render type translates into fixed-function GL state, applied by {@link #setupRenderState()} and undone by
  * {@link #clearRenderState()} around each draw issued by {@link AzBufferSource}.
  */
 public final class RenderType {
@@ -214,7 +214,7 @@ public final class RenderType {
     }
 
     /**
-     * 1.7.10 draws the spectral "glowing" outline through its own entity-outline pass, so this behaves like
+     * 1.6.4 draws the spectral "glowing" outline through its own entity-outline pass, so this behaves like
      * {@link #entityCutoutNoCull(ResourceLocation)}.
      */
     public static RenderType outline(ResourceLocation texture) {

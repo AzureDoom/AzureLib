@@ -44,4 +44,9 @@ public class GetNearbyEntities extends AzQueryFunction implements MolangObjectVa
             ((AzMolangQueryContext) MolangQueryContext.current()).nearbyEntities(getArg(0), stringArg(1), true)
         );
     }
+
+    @Override
+    public IValue simplify() {
+        return this;
+    }
 }

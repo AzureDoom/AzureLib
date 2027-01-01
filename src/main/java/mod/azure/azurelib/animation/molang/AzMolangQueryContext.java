@@ -1,5 +1,6 @@
 package mod.azure.azurelib.animation.molang;
 
+import net.minecraft.command.IEntitySelector;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.entity.Entity;
@@ -12,7 +13,6 @@ import net.minecraft.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -48,7 +48,7 @@ import mod.azure.azurelib.util.math.Mth;
  * for the holder, as Bedrock attachables do, and {@code query.is_first_person} reflects the item's own view.</li>
  * </ul>
  */
-public final class AzMolangQueryContext implements MolangQueryContext {
+public final class AzMolangQueryContext extends MolangQueryContext {
 
     public static final AzMolangQueryContext INSTANCE = new AzMolangQueryContext();
 
@@ -313,7 +313,7 @@ public final class AzMolangQueryContext implements MolangQueryContext {
     /**
      * The current entity's attack target: {@link AzMolangTargetProvider#getMolangTarget()} if it implements it,
      * otherwise {@link EntityLiving#getAttackTarget()} (new AI), then {@link EntityCreature#getEntityToAttack()} (the
-     * old AI many 1.7.10 mobs still use). Resolved once per binding.
+     * old AI many 1.6.4 mobs still use). Resolved once per binding.
      */
     public Entity target() {
         if (!targetResolved) {
@@ -389,7 +389,7 @@ public final class AzMolangQueryContext implements MolangQueryContext {
         return Mth.lerp(partialTicks, entity.prevPosZ, entity.posZ);
     }
 
-    /** Eye height the way 1.7.10's look helpers compute it: {@code posY + getEyeHeight()}. */
+    /** Eye height the way 1.6.4's look helpers compute it: {@code posY + getEyeHeight()}. */
     private double eyeY(Entity entity) {
         return lerpY(entity) + entity.getEyeHeight();
     }
@@ -399,7 +399,7 @@ public final class AzMolangQueryContext implements MolangQueryContext {
     /**
      * Entities within {@code radius} blocks of the current entity, nearest first, as a Molang array.
      *
-     * @param filter      an entity id such as {@code minecraft:pig}, or {@code null} for all. 1.7.10 names entities
+     * @param filter      an entity id such as {@code minecraft:pig}, or {@code null} for all. 1.6.4 names entities
      *                    differently ({@code Pig}, {@code modid.Name}), so see {@link #matchesEntityId}
      * @param includeSelf whether the current entity itself may be included
      */
@@ -418,10 +418,16 @@ public final class AzMolangQueryContext implements MolangQueryContext {
         List<Entity> found = center.worldObj.getEntitiesWithinAABBExcludingEntity(
             includeSelf ? null : center,
             center.boundingBox.expand(clamped, clamped, clamped),
-            candidate -> candidate != null
-                && candidate.isEntityAlive()
-                && candidate.getDistanceSqToEntity(center) <= radiusSqr
-                && (wanted == null || matchesEntityId(candidate, wanted))
+            new IEntitySelector() {
+
+                @Override
+                public boolean isEntityApplicable(Entity candidate) {
+                    return candidate != null
+                        && candidate.isEntityAlive()
+                        && candidate.getDistanceSqToEntity(center) <= radiusSqr
+                        && (wanted == null || matchesEntityId(candidate, wanted));
+                }
+            }
         );
 
         if (found.isEmpty()) {
@@ -429,16 +435,18 @@ public final class AzMolangQueryContext implements MolangQueryContext {
         }
 
         List<Entity> sorted = new ArrayList<>(found);
-        sorted.sort(Comparator.comparingDouble(candidate -> candidate.getDistanceSqToEntity(center)));
+        sorted.sort(
+            (a, b) -> Double.compare(a.getDistanceSqToEntity(center), b.getDistanceSqToEntity(center))
+        );
         return MolangArray.of(sorted);
     }
 
     /**
-     * Whether {@code entity} has the given id. 1.7.10 registers entities by name rather than namespaced id, so both
+     * Whether {@code entity} has the given id. 1.6.4 registers entities by name rather than namespaced id, so both
      * sides are compared case-insensitively with the {@code minecraft:} namespace dropped and any other namespace
      * written as {@code modid.}: {@code 'minecraft:pig'} matches {@code Pig}, {@code 'mymod:raptor'} matches
      * {@code mymod.Raptor}. Names that differ from Bedrock's ({@code PigZombie}, {@code LavaSlime}) must be written the
-     * 1.7.10 way. Players match {@code 'minecraft:player'}.
+     * 1.6.4 way. Players match {@code 'minecraft:player'}.
      *
      * @param normalizedId an id passed through {@link #normalizeEntityId}
      */
@@ -507,7 +515,7 @@ public final class AzMolangQueryContext implements MolangQueryContext {
     }
 
     /**
-     * 1.7.10 has no offhand, so hand 1 is always empty.
+     * 1.6.4 has no offhand, so hand 1 is always empty.
      */
     @Override
     public double isItemEquipped(int hand) {
@@ -518,7 +526,7 @@ public final class AzMolangQueryContext implements MolangQueryContext {
     }
 
     /**
-     * 1.7.10 keeps a single height map: the height of the highest block that blocks light.
+     * 1.6.4 keeps a single height map: the height of the highest block that blocks light.
      */
     @Override
     public double heightmap(double x, double z) {
@@ -535,7 +543,7 @@ public final class AzMolangQueryContext implements MolangQueryContext {
     }
 
     /**
-     * Distance from the render view entity's eyes, which is where 1.7.10 places the first-person camera.
+     * Distance from the render view entity's eyes, which is where 1.6.4 places the first-person camera.
      */
     @Override
     public double distanceFromCamera() {

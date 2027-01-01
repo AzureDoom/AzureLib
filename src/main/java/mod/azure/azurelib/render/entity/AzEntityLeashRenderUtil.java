@@ -13,7 +13,7 @@ import mod.azure.azurelib.render.vertex.PoseStack;
 
 /**
  * Leash rendering for AzureLib entities. AzureLib's entity renderer does not extend {@code RenderLiving}, so this
- * reproduces 1.7.10's {@code RenderLiving} leash rendering. It must be called with the GL matrix translated to the
+ * reproduces 1.6.4's {@code RenderLiving} leash rendering. It must be called with the GL matrix translated to the
  * entity's render position (which is the case inside {@link AzEntityRenderer#doRender}).
  */
 public class AzEntityLeashRenderUtil {
