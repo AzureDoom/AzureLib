@@ -206,7 +206,7 @@ if (keyPropsFile.exists()) {
     publishMods {
         file = releaseJar.flatMap { it.output }
         changelog = rootProject.file('changelog.md').text
-        type = ALPHA
+        type = RELEASE
         modLoaders.add('forge')
         displayName = file.map { it.asFile.name }
 
