@@ -12,6 +12,11 @@
     "EntityMixin_AzHitboxPlatforms",
     "EntityThrowableMixin_AzHitboxes",
     "ItemStackMixin_AzAssignIdInInventory",
+    "ContainerMixin_AzIdentityStacking",
+    "EntityItemMixin_AzIdentityStacking",
+    "InventoryPlayerMixin_AzIdentityStacking",
+    "ItemStackMixin_AzIdentityStacking",
+    "TileEntityHopperMixin_AzIdentityStacking",
     "NetHandlerPlayServerMixin_AzHitboxReach"
   ],
   "client": [

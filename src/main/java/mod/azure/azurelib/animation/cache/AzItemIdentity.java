@@ -208,6 +208,63 @@ public final class AzItemIdentity {
         tag.removeTag(LEAST_KEY);
     }
 
+    public static boolean canStackIgnoringIdentity(ItemStack a, ItemStack b) {
+        if (!(a != null && !AzureLibUtil.isEmpty(a)) || !(b != null && !AzureLibUtil.isEmpty(b))) {
+            return false;
+        }
+
+        if (
+            a.getItem() != b.getItem() || a.getItemDamage() != b.getItemDamage() || !a.isStackable() || !b.isStackable()
+                || !AzIdentityRegistry.hasIdentity(a.getItem()) || Objects.equals(peek(a), peek(b))
+        ) {
+            return false;
+        }
+
+        return Objects.equals(
+            hasPersistentId(a) ? withoutIdentity(a.getTagCompound()) : a.getTagCompound(),
+            hasPersistentId(b) ? withoutIdentity(b.getTagCompound()) : b.getTagCompound()
+        );
+    }
+
+    public static boolean stackingEquals(ItemStack a, ItemStack b) {
+        return ItemStack.areItemStackTagsEqual(a, b) || canStackIgnoringIdentity(a, b);
+    }
+
+    public static void preserveMergeIdentity(ItemStack previous, ItemStack destination) {
+        if (!canStackIgnoringIdentity(previous, destination)) {
+            return;
+        }
+
+        UUID id = peek(previous);
+
+        if (id == null) {
+            clear(destination);
+        } else {
+            writeId(AzureLibUtil.getOrCreateTag(destination), id);
+            RESOLVED.remove(destination);
+        }
+    }
+
+    public static boolean clearDuplicateIdentity(ItemStack retained, ItemStack duplicate) {
+        if (
+            retained == duplicate || !(retained != null && !AzureLibUtil.isEmpty(retained)) || !(duplicate != null
+                && !AzureLibUtil.isEmpty(duplicate))
+                || retained.getItem() != duplicate.getItem() || !retained.isStackable() || !duplicate.isStackable()
+                || !AzIdentityRegistry.hasIdentity(duplicate.getItem())
+        ) {
+            return false;
+        }
+
+        UUID id = peek(retained);
+
+        if (id == null || !id.equals(peek(duplicate))) {
+            return false;
+        }
+
+        clear(duplicate);
+        return true;
+    }
+
     private static final class Resolved {
 
         private final UUID id;
