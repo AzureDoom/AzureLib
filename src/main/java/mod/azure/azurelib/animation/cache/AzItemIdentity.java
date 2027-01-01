@@ -185,6 +185,63 @@ public final class AzItemIdentity {
         return copy.getKeySet().isEmpty() ? null : copy;
     }
 
+    public static boolean canStackIgnoringIdentity(ItemStack a, ItemStack b) {
+        if (!(a != null && !a.isEmpty()) || !(b != null && !b.isEmpty())) {
+            return false;
+        }
+
+        if (
+            a.getItem() != b.getItem() || a.getItemDamage() != b.getItemDamage() || !a.isStackable() || !b.isStackable()
+                || !AzIdentityRegistry.hasIdentity(a.getItem()) || Objects.equals(peek(a), peek(b))
+        ) {
+            return false;
+        }
+
+        return Objects.equals(
+            hasPersistentId(a) ? withoutIdentity(a.getTagCompound()) : a.getTagCompound(),
+            hasPersistentId(b) ? withoutIdentity(b.getTagCompound()) : b.getTagCompound()
+        ) && a.areCapsCompatible(b);
+    }
+
+    public static boolean stackingEquals(ItemStack a, ItemStack b) {
+        return ItemStack.areItemStackTagsEqual(a, b) || canStackIgnoringIdentity(a, b);
+    }
+
+    public static void preserveMergeIdentity(ItemStack previous, ItemStack destination) {
+        if (!canStackIgnoringIdentity(previous, destination)) {
+            return;
+        }
+
+        UUID id = peek(previous);
+
+        if (id == null) {
+            clear(destination);
+        } else {
+            AzureLibUtil.getOrCreateTag(destination).setUniqueId(AzureLib.ITEM_UUID_TAG, id);
+            RESOLVED.remove(destination);
+        }
+    }
+
+    public static boolean clearDuplicateIdentity(ItemStack retained, ItemStack duplicate) {
+        if (
+            retained == duplicate || !(retained != null && !retained.isEmpty()) || !(duplicate != null && !duplicate
+                .isEmpty())
+                || retained.getItem() != duplicate.getItem() || !retained.isStackable() || !duplicate.isStackable()
+                || !AzIdentityRegistry.hasIdentity(duplicate.getItem())
+        ) {
+            return false;
+        }
+
+        UUID id = peek(retained);
+
+        if (id == null || !id.equals(peek(duplicate))) {
+            return false;
+        }
+
+        clear(duplicate);
+        return true;
+    }
+
     private static final class Resolved {
 
         private final UUID id;

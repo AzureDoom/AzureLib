@@ -11,6 +11,13 @@
     "EntityMixin_AzHitboxState",
     "EntityMixin_AzHitboxPlatforms",
     "ItemStackMixin_AzAssignIdInInventory",
+    "ContainerMixin_AzIdentityStacking",
+    "EntityItemMixin_AzIdentityStacking",
+    "InventoryPlayerMixin_AzIdentityStacking",
+    "ItemHandlerHelperMixin_AzIdentityStacking",
+    "ItemStackHandlerMixin_AzIdentityStacking",
+    "ItemStackMixin_AzIdentityStacking",
+    "TileEntityHopperMixin_AzIdentityStacking",
     "NetHandlerPlayServerMixin_AzHitboxReach",
     "ProjectileHelperMixin_AzHitboxes"
   ],

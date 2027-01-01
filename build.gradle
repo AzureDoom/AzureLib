@@ -1,3 +1,5 @@
+import groovy.json.JsonOutput
+
 plugins {
     id 'eclipse'
     id 'idea'
@@ -252,6 +254,7 @@ if (keysFile.exists()) {
 
 def curseKey = keys.getProperty('curseKey')?.trim()
 def modrinthKey = keys.getProperty('modrinthKey')?.trim()
+def discordKey = keys.getProperty('discordKey')?.trim()
 
 def requestedTasks = gradle.startParameter.taskNames.collect {
     it.tokenize(':').last().toLowerCase()
@@ -298,4 +301,65 @@ publisher {
 
     setArtifact(jar)
     setJavaVersions([JavaVersion.VERSION_1_8])
+}
+
+// Posts the release to Discord. Runs by itself after a successful publishMod, or on its own with publishDiscord.
+def publishDiscord = tasks.register('publishDiscord') {
+    group = 'publishing'
+    description = 'Posts the changelog to the Discord webhook (discordKey in key.properties).'
+
+    onlyIf('discordKey is set in key.properties') { discordKey as boolean }
+    onlyIf('the uploads succeeded') {
+        gradle.taskGraph.allTasks
+                .findAll { it.name in ['publishMod', 'publishCurseforge', 'publishModrinth'] }
+                .every { it.state.executed && it.state.failure == null }
+    }
+
+    doLast {
+        def header = "# A new version of AzureLib has been released for Minecraft ${mc_version}!\n\n".toString()
+        def suffix = '\n\n**Full changelog available on CurseForge and Modrinth below.**\n' +
+                '[CurseForge](<https://www.curseforge.com/minecraft/mc-mods/azurelib/files>) | ' +
+                "[Modrinth](<https://modrinth.com/mod/azurelib/versions?g=${mc_version}>)"
+        def text = file('changelog.md').getText('UTF-8').trim()
+
+        // Discord rejects messages over 2000 characters, so drop whole lines from the end if needed.
+        def room = 2000 - header.length() - suffix.length()
+        if (text.length() > room) {
+            def kept = new StringBuilder()
+            for (String line : text.readLines()) {
+                if (kept.length() + line.length() + 1 > room) {
+                    break
+                }
+                kept.append(line).append('\n')
+            }
+            text = kept.toString().trim()
+        }
+
+        def body = JsonOutput.toJson([
+                username        : 'Azurelib Update Bot',
+                avatar_url      : 'https://cdn.modrinth.com/data/7zlUOZvb/a722b12250c1f42c63dd269f2e4aeefd7611f8fd.png',
+                content         : header + text + suffix,
+                allowed_mentions: [parse: []]
+        ])
+
+        def connection = (HttpURLConnection) new URL(discordKey + '?wait=true').openConnection()
+        connection.requestMethod = 'POST'
+        connection.doOutput = true
+        connection.connectTimeout = 15000
+        connection.readTimeout = 15000
+        connection.setRequestProperty('Content-Type', 'application/json; charset=utf-8')
+        connection.setRequestProperty('User-Agent', "AzureLib-Gradle/${project.version}".toString())
+        connection.outputStream.withCloseable { it.write(body.getBytes('UTF-8')) }
+
+        def status = connection.responseCode
+        if (status < 200 || status >= 300) {
+            throw new GradleException("Discord post failed with HTTP ${status}: ${connection.errorStream?.getText('UTF-8')}\n" +
+                    'Any uploads already finished. Run publishDiscord to retry only the Discord post.')
+        }
+        logger.lifecycle('Posted the release to Discord.')
+    }
+}
+
+tasks.matching { it.name == 'publishMod' }.configureEach {
+    finalizedBy publishDiscord
 }
