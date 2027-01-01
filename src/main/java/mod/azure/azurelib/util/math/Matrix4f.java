@@ -250,7 +250,59 @@ public final class Matrix4f {
     }
 
     public void multiply(Quaternion quaternion) {
-        this.multiply(new Matrix4f(quaternion));
+        float i = quaternion.i(), j = quaternion.j(), k = quaternion.k(), r = quaternion.r();
+        float ii = 2.0F * i * i;
+        float jj = 2.0F * j * j;
+        float kk = 2.0F * k * k;
+        float ij = i * j, jk = j * k, ki = k * i, ir = i * r, jr = j * r, kr = k * r;
+        float q00 = 1.0F - jj - kk;
+        float q01 = 2.0F * (ij - kr);
+        float q02 = 2.0F * (ki + jr);
+        float q10 = 2.0F * (ij + kr);
+        float q11 = 1.0F - kk - ii;
+        float q12 = 2.0F * (jk - ir);
+        float q20 = 2.0F * (ki - jr);
+        float q21 = 2.0F * (jk + ir);
+        float q22 = 1.0F - ii - jj;
+        float a00 = this.m00 * q00 + this.m01 * q10 + this.m02 * q20;
+        float a01 = this.m00 * q01 + this.m01 * q11 + this.m02 * q21;
+        float a02 = this.m00 * q02 + this.m01 * q12 + this.m02 * q22;
+        float a10 = this.m10 * q00 + this.m11 * q10 + this.m12 * q20;
+        float a11 = this.m10 * q01 + this.m11 * q11 + this.m12 * q21;
+        float a12 = this.m10 * q02 + this.m11 * q12 + this.m12 * q22;
+        float a20 = this.m20 * q00 + this.m21 * q10 + this.m22 * q20;
+        float a21 = this.m20 * q01 + this.m21 * q11 + this.m22 * q21;
+        float a22 = this.m20 * q02 + this.m21 * q12 + this.m22 * q22;
+        float a30 = this.m30 * q00 + this.m31 * q10 + this.m32 * q20;
+        float a31 = this.m30 * q01 + this.m31 * q11 + this.m32 * q21;
+        float a32 = this.m30 * q02 + this.m31 * q12 + this.m32 * q22;
+        this.m00 = a00;
+        this.m01 = a01;
+        this.m02 = a02;
+        this.m10 = a10;
+        this.m11 = a11;
+        this.m12 = a12;
+        this.m20 = a20;
+        this.m21 = a21;
+        this.m22 = a22;
+        this.m30 = a30;
+        this.m31 = a31;
+        this.m32 = a32;
+    }
+
+    public void multiplyWithScale(float x, float y, float z) {
+        this.m00 *= x;
+        this.m01 *= y;
+        this.m02 *= z;
+        this.m10 *= x;
+        this.m11 *= y;
+        this.m12 *= z;
+        this.m20 *= x;
+        this.m21 *= y;
+        this.m22 *= z;
+        this.m30 *= x;
+        this.m31 *= y;
+        this.m32 *= z;
     }
 
     public void multiply(float multiplier) {
