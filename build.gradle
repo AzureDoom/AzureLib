@@ -181,6 +181,11 @@ publishing {
                         url = 'https://opensource.org/licenses/MIT'
                     }
                 }
+                withXml {
+                    asNode().dependencies.dependency.findAll {
+                        it.groupId.text() == 'net.ornithemc.osl-gen2'
+                    }.each { it.parent().remove(it) }
+                }
             }
         }
     }
