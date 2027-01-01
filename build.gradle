@@ -106,7 +106,7 @@ if (keyPropsFile.exists()) {
         releaseProp.load(new FileInputStream(keyPropsFile))
         file = remapJar.archiveFile
         changelog = rootProject.file("changelog.md").text
-        type = ALPHA
+        type = RELEASE
         modLoaders.add("ornithe")
         displayName = file.map { it.asFile.name }
 
