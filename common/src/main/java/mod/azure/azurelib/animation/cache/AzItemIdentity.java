@@ -168,6 +168,64 @@ public final class AzItemIdentity {
         return ItemStack.matches(strippedA, strippedB);
     }
 
+    public static boolean canStackIgnoringIdentity(ItemStack a, ItemStack b) {
+        if (!(a != null && !a.isEmpty()) || !(b != null && !b.isEmpty())) {
+            return false;
+        }
+
+        if (
+            a.getItem() != b.getItem() || !a.isStackable() || !b.isStackable()
+                || !AzIdentityRegistry.hasIdentity(a.getItem()) || Objects.equals(peek(a), peek(b))
+        ) {
+            return false;
+        }
+
+        var strippedA = a.copy();
+        var strippedB = b.copy();
+        clear(strippedA);
+        clear(strippedB);
+        return ItemStack.isSameItemSameTags(strippedA, strippedB);
+    }
+
+    public static boolean stackingEquals(ItemStack a, ItemStack b) {
+        return ItemStack.isSameItemSameTags(a, b) || canStackIgnoringIdentity(a, b);
+    }
+
+    public static void preserveMergeIdentity(ItemStack previous, ItemStack destination) {
+        if (!canStackIgnoringIdentity(previous, destination)) {
+            return;
+        }
+
+        UUID id = peek(previous);
+
+        if (id == null) {
+            clear(destination);
+        } else {
+            destination.getOrCreateTag().putUUID(AzureLib.ITEM_UUID_TAG, id);
+            RESOLVED.remove(destination);
+        }
+    }
+
+    public static boolean clearDuplicateIdentity(ItemStack retained, ItemStack duplicate) {
+        if (
+            retained == duplicate || !(retained != null && !retained.isEmpty()) || !(duplicate != null && !duplicate
+                .isEmpty())
+                || retained.getItem() != duplicate.getItem() || !retained.isStackable() || !duplicate.isStackable()
+                || !AzIdentityRegistry.hasIdentity(duplicate.getItem())
+        ) {
+            return false;
+        }
+
+        UUID id = peek(retained);
+
+        if (id == null || !id.equals(peek(duplicate))) {
+            return false;
+        }
+
+        clear(duplicate);
+        return true;
+    }
+
     private static UUID fromInts(int[] bits) {
         return new UUID(
             (long) bits[0] << 32 | bits[1] & 0xFFFFFFFFL,
