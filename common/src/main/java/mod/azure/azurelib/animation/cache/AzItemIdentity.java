@@ -142,4 +142,54 @@ public final class AzItemIdentity {
         clear(strippedB);
         return ItemStack.matches(strippedA, strippedB);
     }
+
+    public static boolean canStackIgnoringIdentity(ItemStack a, ItemStack b) {
+        if (a == null || b == null || a.isEmpty() || b.isEmpty()) {
+            return false;
+        }
+
+        if (
+            a.getItem() != b.getItem() || !a.isStackable() || !b.isStackable()
+                || !AzIdentityRegistry.hasIdentity(a.getItem()) || Objects.equals(peek(a), peek(b))
+        ) {
+            return false;
+        }
+
+        var strippedA = a.copy();
+        var strippedB = b.copy();
+        clear(strippedA);
+        clear(strippedB);
+        return ItemStack.isSameItemSameComponents(strippedA, strippedB);
+    }
+
+    public static void preserveMergeIdentity(ItemStack previous, ItemStack destination) {
+        if (!canStackIgnoringIdentity(previous, destination)) {
+            return;
+        }
+
+        UUID id = peek(previous);
+
+        if (id == null) {
+            clear(destination);
+        } else {
+            destination.set(AzureLib.AZ_ID.get(), id);
+            TRANSIENT.remove(destination);
+        }
+    }
+
+    public static void clearDuplicateIdentity(ItemStack retained, ItemStack duplicate) {
+        if (
+            retained == null || duplicate == null || retained == duplicate || retained.isEmpty() || duplicate.isEmpty()
+                || retained.getItem() != duplicate.getItem() || !retained.isStackable() || !duplicate.isStackable()
+                || !AzIdentityRegistry.hasIdentity(duplicate.getItem())
+        ) {
+            return;
+        }
+
+        UUID id = peek(retained);
+
+        if (id != null && id.equals(peek(duplicate))) {
+            clear(duplicate);
+        }
+    }
 }
