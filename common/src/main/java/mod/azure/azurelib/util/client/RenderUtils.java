@@ -3,6 +3,7 @@ package mod.azure.azurelib.util.client;
 import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
@@ -18,6 +19,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.nio.FloatBuffer;
 
 import mod.azure.azurelib.AzureLib;
 import mod.azure.azurelib.cache.object.GeoCube;
@@ -36,6 +39,14 @@ public final class RenderUtils {
 
     private static final Quaternion QZ = new Quaternion(0, 0, 0, 1);
 
+    private static final Matrix4f POSE_ROTATION = new Matrix4f();
+
+    private static final Matrix3f NORMAL_ROTATION = new Matrix3f();
+
+    private static final FloatBuffer POSE_ROTATION_BUFFER = FloatBuffer.wrap(new float[16]);
+
+    private static final FloatBuffer NORMAL_ROTATION_BUFFER = FloatBuffer.wrap(new float[9]);
+
     public static void translateMatrixToBone(PoseStack poseStack, AzBone bone) {
         poseStack.translate(-bone.getPosX() / 16f, bone.getPosY() / 16f, bone.getPosZ() / 16f);
     }
@@ -47,15 +58,15 @@ public final class RenderUtils {
 
         if (rz != 0f) {
             setQuatFromRotZ(QZ, rz);
-            poseStack.mulPose(QZ);
+            rotatePose(poseStack, QZ);
         }
         if (ry != 0f) {
             setQuatFromRotY(QY, ry);
-            poseStack.mulPose(QY);
+            rotatePose(poseStack, QY);
         }
         if (rx != 0f) {
             setQuatFromRotX(QX, rx);
-            poseStack.mulPose(QX);
+            rotatePose(poseStack, QX);
         }
     }
 
@@ -64,20 +75,28 @@ public final class RenderUtils {
 
         if (rotation.z() != 0f) {
             setQuatFromRotZ(QZ, (float) rotation.z());
-            poseStack.mulPose(QZ);
+            rotatePose(poseStack, QZ);
         }
         if (rotation.y() != 0f) {
             setQuatFromRotY(QY, (float) rotation.y());
-            poseStack.mulPose(QY);
+            rotatePose(poseStack, QY);
         }
         if (rotation.x() != 0f) {
             setQuatFromRotX(QX, (float) rotation.x());
-            poseStack.mulPose(QX);
+            rotatePose(poseStack, QX);
         }
     }
 
     public static void scaleMatrixForBone(PoseStack poseStack, AzBone bone) {
-        poseStack.scale(bone.getScaleX(), bone.getScaleY(), bone.getScaleZ());
+        var x = bone.getScaleX();
+        var y = bone.getScaleY();
+        var z = bone.getScaleZ();
+
+        if (x == 1f && y == 1f && z == 1f) {
+            return;
+        }
+
+        poseStack.scale(x, y, z);
     }
 
     public static void translateToPivotPoint(PoseStack poseStack, GeoCube cube) {
@@ -155,6 +174,45 @@ public final class RenderUtils {
     public static Matrix4f translateMatrixInPlace(Matrix4f matrix, Vector3f vector) {
         matrix.translate(vector);
         return matrix;
+    }
+
+    private static void rotatePose(PoseStack poseStack, Quaternion q) {
+        var i = q.i();
+        var j = q.j();
+        var k = q.k();
+        var r = q.r();
+        var ii = 2f * i * i;
+        var jj = 2f * j * j;
+        var kk = 2f * k * k;
+        var ij = i * j;
+        var jk = j * k;
+        var ki = k * i;
+        var ir = i * r;
+        var jr = j * r;
+        var kr = k * r;
+
+        setRotation(0, 0, 1f - jj - kk);
+        setRotation(1, 1, 1f - kk - ii);
+        setRotation(2, 2, 1f - ii - jj);
+        setRotation(1, 0, 2f * (ij + kr));
+        setRotation(0, 1, 2f * (ij - kr));
+        setRotation(2, 0, 2f * (ki - jr));
+        setRotation(0, 2, 2f * (ki + jr));
+        setRotation(2, 1, 2f * (jk + ir));
+        setRotation(1, 2, 2f * (jk - ir));
+        POSE_ROTATION_BUFFER.put(15, 1f);
+
+        POSE_ROTATION.load(POSE_ROTATION_BUFFER);
+        NORMAL_ROTATION.load(NORMAL_ROTATION_BUFFER);
+
+        var last = poseStack.last();
+        last.pose().multiply(POSE_ROTATION);
+        last.normal().mul(NORMAL_ROTATION);
+    }
+
+    private static void setRotation(int row, int column, float value) {
+        POSE_ROTATION_BUFFER.put(column * 4 + row, value);
+        NORMAL_ROTATION_BUFFER.put(column * 3 + row, value);
     }
 
     private static void setQuatFromRotX(Quaternion q, float angleRad) {
