@@ -1,14 +1,14 @@
-v4.1.17
+v4.1.18
 
 ### Additions
 - N/A
 
 ### Fixes
-- Fixed animations continuing to play while the game is tick-frozen, including support for advancing animations with /tick step and smoothly resuming playback with /tick unfreeze.
-- Fixed first-person animated arms disappearing or flickering during transitions between animations.
+- Fixed identity-registered animated items being unable to stack due to differing AzureLib UUIDs.
+- Fixed duplicate animation identities when partially splitting item stacks.
 
 ### Changes
-- N/A
+- Improved animation identity handling when merging, splitting, and transferring item stacks while preserving normal item metadata comparisons.
 
 ### Developer Notes
-- N/A
+- AzureLib item identities are now ignored during supported stacking operations while remaining intact for animation dispatch and inventory synchronization.
