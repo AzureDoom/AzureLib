@@ -1,15 +1,14 @@
-v1.1.19
+v1.1.20
 
 ### Additions
-- N/A
+- Added client-side compatibility with legacy and newer ReachFix versions for animated entity hitboxes.
 
 ### Fixes
-- Fixed identity-registered animated items being unable to stack due to differing AzureLib UUIDs.
-- Fixed duplicate animation identities when partially splitting item stacks.
+- Fixed a startup crash when using AzureLib alongside older ReachFix versions, including ReachFix 1.0.8 used by RLCraft.
+- Fixed custom animated hitbox targeting being bypassed when ReachFix replaces vanilla entity targeting.
 
 ### Changes
-- Improved animation identity handling when merging, splitting, and transferring item stacks while preserving normal item metadata comparisons.
-- Large models no longer create several megabytes of garbage every frame.
+- Integrated AzureLib's custom hitbox picking with ReachFix's own targeting logic while preserving its reach calculations, block obstruction checks, and vehicle interaction rules.
 
 ### Developer Notes
-- AzureLib item identities are now ignored during supported stacking operations while remaining intact for animation dispatch and inventory synchronization.
+- Existing vanilla hitbox targeting and server-side ReachFix compatibility remain unchanged.
