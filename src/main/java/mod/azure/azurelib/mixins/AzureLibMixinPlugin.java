@@ -17,16 +17,28 @@ public final class AzureLibMixinPlugin implements IMixinConfigPlugin {
 
     private static final String REACHFIX_HOOK_RESOURCE = "meldexun/reachfix/hook/NetHandlerPlayServerHook.class";
 
+    private static final String REACHFIX_CLIENT_HOOK_RESOURCE =
+        "meldexun/reachfix/hook/client/EntityRendererHook.class";
+
     private static final String VANILLA_REACH_MIXIN =
         "mod.azure.azurelib.mixins.NetHandlerPlayServerMixin_AzHitboxReach";
 
     private static final String REACHFIX_REACH_MIXIN = "compat.reachfix.ReachFixHookMixin_AzHitboxReach";
 
+    private static final String VANILLA_PICK_MIXIN =
+        "mod.azure.azurelib.mixins.EntityRendererMixin_AzHitboxPick";
+
+    private static final String REACHFIX_PICK_MIXIN =
+        "mod.azure.azurelib.mixins.compat.reachfix.ReachFixHookMixin_AzHitboxPick";
+
     private boolean reachFixPresent;
+
+    private boolean reachFixClientPresent;
 
     @Override
     public void onLoad(String mixinPackage) {
         reachFixPresent = hasResource(REACHFIX_HOOK_RESOURCE);
+        reachFixClientPresent = hasResource(REACHFIX_CLIENT_HOOK_RESOURCE);
         if (reachFixPresent) {
             LOGGER.info("ReachFix detected, using ReachFix-compatible hitbox reach check");
         }
@@ -48,6 +60,14 @@ public final class AzureLibMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (VANILLA_PICK_MIXIN.equals(mixinClassName)) {
+            return !reachFixClientPresent;
+        }
+
+        if (REACHFIX_PICK_MIXIN.equals(mixinClassName)) {
+            return reachFixClientPresent;
+        }
+
         return !(reachFixPresent && VANILLA_REACH_MIXIN.equals(mixinClassName));
     }
 

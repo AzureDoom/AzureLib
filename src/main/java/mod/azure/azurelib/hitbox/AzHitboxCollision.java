@@ -89,8 +89,12 @@ public final class AzHitboxCollision {
     }
 
     public static AxisAlignedBB captureCandidate(Entity candidate, AxisAlignedBB boundingBox) {
-        CONTEXT.get().candidate = candidate;
+        captureCandidate(candidate);
         return boundingBox;
+    }
+
+    public static void captureCandidate(Entity candidate) {
+        CONTEXT.get().candidate = candidate;
     }
 
     @Nullable

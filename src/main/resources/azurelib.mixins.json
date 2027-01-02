@@ -25,6 +25,7 @@
     "BlockEntityMixin_AzBlockEntityAnimatorCache",
     "EntityMixin_AzEntityAnimatorCache",
     "EntityRendererMixin_AzHitboxPick",
+    "compat.reachfix.ReachFixHookMixin_AzHitboxPick",
     "ForgeHooksClientMixin",
     "ItemMixin_AzIdentityReequip",
     "ItemStackMixin_AzItemAnimatorCache",
